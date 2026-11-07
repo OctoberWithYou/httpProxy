@@ -32,6 +32,9 @@ public class HttpProxyApplication {
       startServer(args);
     } else if (ROLE_CLIENT.equals(args[0])) {
       startClient(args);
+    } else {
+      log.error("未知角色: {}", args[0]);
+      printUsage();
     }
   }
 
@@ -51,9 +54,14 @@ public class HttpProxyApplication {
 
   /** 服务端：先起隧道监听线程，再启动 HTTPS 入口（入口内部会等待首个隧道连接） */
   private static void startServer(final String[] args) throws Exception {
-    if (args.length > 1) {
-      HttpServerProxy.port = Integer.parseInt(args[1]);
-      Server.port = Integer.parseInt(args[2]);
+    if (args.length >= 2) {
+      HttpServerProxy.port = parsePort(args[1], HttpServerProxy.port);
+    }
+    if (args.length >= 3) {
+      Server.port = parsePort(args[2], Server.port);
+    }
+    if (args.length > 3) {
+      log.warn("忽略多余参数，server 用法: server [httpsPort tcpPort]");
     }
     log.info("Starting server...");
     // 线程名保持默认，既有日志按 [Thread-N] 检索
@@ -73,11 +81,32 @@ public class HttpProxyApplication {
   /** 客户端：连接代理服务器，并可选指定本地目标服务 */
   private static void startClient(final String[] args) throws Exception {
     log.info("Starting client...");
-    if (args.length > 2) {
+    if (args.length == 2) {
+      Client.start(args[1]);
+      return;
+    }
+    if (args.length == 5) {
       HttpClientProxy.schema = args[2];
       HttpClientProxy.targetHost = args[3];
       HttpClientProxy.targetPort = args[4];
+      Client.start(args[1]);
+      return;
     }
-    Client.start(args[1]);
+    log.error("client 参数不完整，需要: client proxyIp[:port] [schema host port]");
+    printUsage();
+  }
+
+  /** 解析端口；非法值告警并回退默认端口 */
+  static int parsePort(final String raw, final int fallback) {
+    try {
+      final int port = Integer.parseInt(raw);
+      if (port > 0 && port <= 65535) {
+        return port;
+      }
+    } catch (NumberFormatException ignored) {
+      // 落到下面的告警
+    }
+    log.warn("无效端口 '{}'，使用默认 {}", raw, fallback);
+    return fallback;
   }
 }
