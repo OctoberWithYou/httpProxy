@@ -3,8 +3,11 @@ package com.httpproxy;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -15,7 +18,7 @@ import lombok.extern.slf4j.Slf4j;
  * IP 白名单管理。
  *
  * <p>配置文件每行一个条目，支持单个 IP 与 CIDR（如 {@code 192.168.1.1}、{@code 10.0.0.0/24}）， 也支持逗号分隔与 {@code #}
- * 注释；文件为空或不存在时白名单关闭（放行全部）。
+ * 注释；文件为空或不存在时白名单关闭（放行全部）。启动阶段文件不存在会自动创建空模板，运行中删除则保留当前规则。
  *
  * <p>热加载：守护线程每 10 秒轮询一次，内容未变化时不做任何替换。
  */
@@ -27,6 +30,13 @@ public class IpWhitelist {
 
   /** 配置文件路径常量形式，避免轮询时重复解析字符串 */
   private static final Path CONFIG_PATH = Path.of(CONFIG_FILE);
+
+  /** 配置文件不存在时自动创建的默认模板（无有效规则，即放行全部） */
+  private static final String DEFAULT_CONFIG =
+      "# IP 白名单配置文件\n"
+          + "# 支持单 IP 和 CIDR 格式，例如 192.168.1.100 或 10.0.0.0/8\n"
+          + "# 修改后 10 秒内自动生效\n"
+          + "# 文件为空或没有有效 IP 时允许所有 IP\n";
 
   /** 轮询间隔（毫秒） */
   private static final int POLL_INTERVAL = 10000;
@@ -50,7 +60,7 @@ public class IpWhitelist {
 
   /** 初始化 IP 白名单并启动热加载线程 */
   public static void init() {
-    loadFromFile();
+    loadFromFile(true);
     startHotReloadThread();
   }
 
@@ -62,7 +72,7 @@ public class IpWhitelist {
               while (true) {
                 try {
                   Thread.sleep(POLL_INTERVAL);
-                  loadFromFile();
+                  loadFromFile(false);
                 } catch (InterruptedException e) {
                   log.info("Hot reload thread interrupted");
                   break;
@@ -79,13 +89,24 @@ public class IpWhitelist {
     log.info("IP whitelist hot reload thread started (interval: {}ms)", POLL_INTERVAL);
   }
 
-  /** 从配置文件加载；文件不存在时保留当前规则 */
-  private static void loadFromFile() {
+  /** 从配置文件加载；启动时文件不存在会创建默认模板，运行中删除则保留当前规则 */
+  private static void loadFromFile(final boolean initial) {
     if (!Files.exists(CONFIG_PATH)) {
-      if (enabled) {
-        log.debug("Config file not found: {}, keeping current whitelist", CONFIG_FILE);
+      if (!initial) {
+        if (enabled) {
+          log.debug("Config file not found: {}, keeping current whitelist", CONFIG_FILE);
+        }
+        return;
       }
-      return;
+      if (createDefaultIfMissing(CONFIG_PATH)) {
+        log.info("IP 白名单配置文件不存在，已创建默认文件: {}", CONFIG_PATH.toAbsolutePath());
+      }
+      if (!Files.exists(CONFIG_PATH)) {
+        if (enabled) {
+          log.debug("Config file not found: {}, keeping current whitelist", CONFIG_FILE);
+        }
+        return;
+      }
     }
 
     try {
@@ -221,6 +242,28 @@ public class IpWhitelist {
       return false;
     }
     return false;
+  }
+
+  /** 配置文件不存在时创建默认模板；返回是否由本次调用创建 */
+  static boolean createDefaultIfMissing(final Path path) {
+    if (Files.exists(path)) {
+      return false;
+    }
+    try {
+      Files.writeString(
+          path,
+          DEFAULT_CONFIG,
+          StandardCharsets.UTF_8,
+          StandardOpenOption.CREATE_NEW,
+          StandardOpenOption.WRITE);
+      return true;
+    } catch (FileAlreadyExistsException e) {
+      // 另一个进程同时创建，直接使用现有文件
+      return false;
+    } catch (IOException e) {
+      log.warn("创建 IP 白名单配置文件失败: {}", e.getMessage());
+      return false;
+    }
   }
 
   /** 获取白名单配置摘要 */

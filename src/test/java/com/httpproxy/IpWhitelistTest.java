@@ -2,8 +2,12 @@ package com.httpproxy;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class IpWhitelistTest {
 
@@ -163,5 +167,14 @@ class IpWhitelistTest {
 
     assertTrue(IpWhitelist.isAllowed("192.168.1.10"));
     assertFalse(IpWhitelist.isAllowed("8.8.8.8"));
+  }
+
+  @Test
+  void createsDefaultConfigWhenMissing(@TempDir final Path directory) throws IOException {
+    final Path file = directory.resolve("ip-whitelist.txt");
+
+    assertTrue(IpWhitelist.createDefaultIfMissing(file));
+    assertTrue(Files.readString(file).contains("IP 白名单"));
+    assertFalse(IpWhitelist.createDefaultIfMissing(file));
   }
 }

@@ -2,8 +2,11 @@ package com.httpproxy;
 
 import com.httpproxy.util.SocketProtocol;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.extern.slf4j.Slf4j;
 
@@ -13,7 +16,8 @@ import lombok.extern.slf4j.Slf4j;
  * <p>配置文件默认 {@code compression-level.txt}，每 10 秒轮询一次；内容变化且合法时，更新全局级别， 并对所有活动隧道在 zstd 帧边界重开压缩流（接收端
  * continuous 模式可继续读取），无需重启。
  *
- * <p>格式：{@code level=22} 或单独一行 {@code 22}，支持 {@code #} 注释。文件不存在时使用默认级别 12。
+ * <p>格式：{@code level=22} 或单独一行 {@code 22}，支持 {@code #} 注释。启动时文件不存在会自动创建 {@code level=22}
+ * 模板；创建失败时使用默认级别 12。
  */
 @Slf4j
 public final class CompressionConfig {
@@ -21,6 +25,8 @@ public final class CompressionConfig {
   private static final String CONFIG_FILE = "compression-level.txt";
   private static final Path CONFIG_PATH = Path.of(CONFIG_FILE);
   private static final long POLL_INTERVAL = resolvePollMillis();
+  private static final String DEFAULT_CONFIG =
+      "# zstd 压缩级别配置\n" + "# 范围 1-22，修改后 10 秒内自动生效\n" + "# 越高压缩比越好，CPU 越高；22 为最高\n" + "level=22\n";
 
   private static final AtomicBoolean STARTED = new AtomicBoolean(false);
   private static volatile String lastContent = null;
@@ -38,14 +44,19 @@ public final class CompressionConfig {
 
   private static void loadFromFile(final boolean initial) {
     if (!Files.exists(CONFIG_PATH)) {
-      if (initial) {
+      if (!initial) {
+        return;
+      }
+      if (createDefaultIfMissing(CONFIG_PATH)) {
+        log.info("压缩配置文件不存在，已创建默认文件: {} (level=22)", CONFIG_PATH.toAbsolutePath());
+      }
+      if (!Files.exists(CONFIG_PATH)) {
         log.info(
-            "压缩配置文件 {} 不存在，使用默认 level={}, 窗口={}",
-            CONFIG_FILE,
+            "压缩配置文件创建失败，使用默认 level={}, 窗口={}",
             SocketProtocol.compressionLevel(),
             SocketProtocol.windowLabel());
+        return;
       }
-      return;
     }
     try {
       final String content = Files.readString(CONFIG_PATH).trim();
@@ -132,5 +143,27 @@ public final class CompressionConfig {
   private static long resolvePollMillis() {
     final Long seconds = Long.getLong("httpproxy.compression.reload.seconds");
     return (seconds != null && seconds > 0 ? seconds : 10L) * 1000L;
+  }
+
+  /** 配置文件不存在时创建默认模板；返回是否由本次调用创建 */
+  static boolean createDefaultIfMissing(final Path path) {
+    if (Files.exists(path)) {
+      return false;
+    }
+    try {
+      Files.writeString(
+          path,
+          DEFAULT_CONFIG,
+          StandardCharsets.UTF_8,
+          StandardOpenOption.CREATE_NEW,
+          StandardOpenOption.WRITE);
+      return true;
+    } catch (FileAlreadyExistsException e) {
+      // 另一个进程同时创建，直接使用现有文件
+      return false;
+    } catch (IOException e) {
+      log.warn("创建压缩配置文件失败: {}", e.getMessage());
+      return false;
+    }
   }
 }
