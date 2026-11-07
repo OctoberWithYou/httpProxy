@@ -30,6 +30,7 @@ public class HttpServerProxy {
   private HttpServerProxy() {}
 
   public static void start() throws Exception {
+    CompressionConfig.init();
     Monitor.start("server");
     log.info("Starting HttpServerProxy...");
 

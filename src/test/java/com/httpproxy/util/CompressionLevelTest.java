@@ -70,6 +70,31 @@ class CompressionLevelTest {
     }
   }
 
+  @Test
+  void activeStreamLevelChangeRollsOverAtFrameBoundary() throws IOException {
+    final int previous = SocketProtocol.compressionLevel();
+    try {
+      SocketProtocol.setCompressionLevel(12);
+      final byte[] first = repetitivePayload(20_000);
+      final byte[] second = repetitivePayload(30_000);
+      final ByteArrayOutputStream out = new ByteArrayOutputStream();
+      try (SocketProtocol sender = new SocketProtocol(new ByteArrayInputStream(new byte[0]), out)) {
+        sender.send(Packet.request(1L, first));
+        sender.applyCompressionLevel(22);
+        sender.send(Packet.request(2L, second));
+      }
+
+      try (SocketProtocol receiver =
+          new SocketProtocol(
+              new ByteArrayInputStream(out.toByteArray()), new ByteArrayOutputStream())) {
+        assertArrayEquals(first, receiver.receive().payload());
+        assertArrayEquals(second, receiver.receive().payload());
+      }
+    } finally {
+      SocketProtocol.setCompressionLevel(previous);
+    }
+  }
+
   private static byte[] repetitivePayload(final int size) {
     final StringBuilder text = new StringBuilder(size + 64);
     for (int i = 0; text.length() < size; i++) {

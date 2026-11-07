@@ -52,6 +52,7 @@ public class Server {
   private Server() {}
 
   public static void start() throws Exception {
+    CompressionConfig.init();
     final SSLContext sslContext = initSSLContext(KEYSTORE_PATH, KEYSTORE_PASSWORD);
     final var sslServerSocketFactory = sslContext.getServerSocketFactory();
 

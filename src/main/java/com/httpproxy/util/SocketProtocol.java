@@ -11,6 +11,8 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
 import lombok.extern.slf4j.Slf4j;
@@ -35,10 +37,13 @@ public class SocketProtocol implements Closeable {
 
   private static volatile int compressionLevel = DEFAULT_COMPRESSION_LEVEL;
 
+  /** 当前进程内所有活动隧道，配置热更新时逐个切换压缩级别 */
+  private static final Set<SocketProtocol> ACTIVE_PROTOCOLS = ConcurrentHashMap.newKeySet();
+
   private final CountingInputStream countingInput;
   private final CountingOutputStream countingOutput;
   private final ZstdInputStreamNoFinalizer inputStream;
-  private final ZstdOutputStreamNoFinalizer outputStream;
+  private ZstdOutputStreamNoFinalizer outputStream;
   private final AtomicBoolean closed = new AtomicBoolean(false);
   private final ReentrantLock inputStreamLock = new ReentrantLock();
   private final ReentrantLock outputStreamLock = new ReentrantLock();
@@ -54,10 +59,49 @@ public class SocketProtocol implements Closeable {
     this.countingInput = new CountingInputStream(rawInput);
     this.countingOutput = new CountingOutputStream(rawOutput);
     this.inputStream = new ZstdInputStreamNoFinalizer(countingInput);
+    // 接收端必须能连续读取多个 zstd 帧，配置热更新会在帧边界重开压缩流
+    this.inputStream.setContinuous(true);
     this.outputStream = new ZstdOutputStreamNoFinalizer(countingOutput, level);
     this.outputStream.setCloseFrameOnFlush(false);
     this.outputStream.setWindowLog(windowLogFor(level));
+    ACTIVE_PROTOCOLS.add(this);
     Monitor.tunnelOpened();
+  }
+
+  /** 结束当前 zstd 帧，用新级别重开一条压缩帧；接收端 continuous 模式可无缝继续读 */
+  public void applyCompressionLevel(final int level) throws IOException {
+    if (closed.get()) {
+      return;
+    }
+    outputStreamLock.lock();
+    try {
+      outputStream.closeWithoutClosingParentStream();
+      final ZstdOutputStreamNoFinalizer next =
+          new ZstdOutputStreamNoFinalizer(countingOutput, level);
+      next.setCloseFrameOnFlush(false);
+      next.setWindowLog(windowLogFor(level));
+      outputStream = next;
+    } finally {
+      outputStreamLock.unlock();
+    }
+  }
+
+  /** 将新级别应用到当前进程内所有活动连接，返回成功数量 */
+  public static int applyCompressionLevelToActive(final int level) {
+    int applied = 0;
+    for (final SocketProtocol protocol : ACTIVE_PROTOCOLS) {
+      try {
+        protocol.applyCompressionLevel(level);
+        applied++;
+      } catch (Exception e) {
+        log.warn("动态调整压缩级别失败，当前连接保持原级别: {}", e.getMessage());
+      }
+    }
+    return applied;
+  }
+
+  public static int activeCount() {
+    return ACTIVE_PROTOCOLS.size();
   }
 
   /** 当前压缩级别 */
@@ -158,6 +202,7 @@ public class SocketProtocol implements Closeable {
     if (!closed.compareAndSet(false, true)) {
       return;
     }
+    ACTIVE_PROTOCOLS.remove(this);
     Monitor.tunnelClosed();
     IOException failure = null;
     outputStreamLock.lock();

@@ -39,6 +39,7 @@ public class Client {
   private Client() {}
 
   public static void start(final String serverAddress) throws Exception {
+    CompressionConfig.init();
     Monitor.start("client");
     final ServerEndpoint endpoint = parseServerAddress(serverAddress);
 
