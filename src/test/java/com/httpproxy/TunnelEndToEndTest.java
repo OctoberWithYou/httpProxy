@@ -188,6 +188,8 @@ class TunnelEndToEndTest {
       throws IOException {
     final List<String> command = new ArrayList<>();
     command.add(java);
+    // 两个子进程共用临时目录，关闭监控避免 metrics.log/metrics.db 互相争用
+    command.add("-Dhttpproxy.metrics.enabled=false");
     command.add("-cp");
     command.add(classpath);
     command.add("com.httpproxy.HttpProxyApplication");
@@ -230,6 +232,11 @@ class TunnelEndToEndTest {
             .redirectOutput(dir.resolve("keytool.log").toFile())
             .start();
     final boolean finished = process.waitFor(30, TimeUnit.SECONDS);
+    if (!finished) {
+      // 超时后必须销毁进程，避免 keytool 残留卡住临时目录清理
+      process.destroyForcibly();
+      process.waitFor(5, TimeUnit.SECONDS);
+    }
     Assumptions.assumeTrue(
         finished && process.exitValue() == 0, "keytool unavailable; skipping E2E test");
   }

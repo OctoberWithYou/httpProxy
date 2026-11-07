@@ -26,7 +26,7 @@ import lombok.extern.slf4j.Slf4j;
  * <p>汇总线程只把快照放进有界队列，写库由独立线程完成；队列满时直接丢弃并计数，绝不阻塞业务。 SQLite 使用 WAL + 批量事务，表结构面向时间序列查询：
  *
  * <ul>
- *   <li>{@code metric_samples(ts, role, kind, name, dim, value)}：总/增量/速率/gauge/分桶；
+ *   <li>{@code metric_samples(ts, role, kind, name, dim, value)}：增量/速率/gauge/分桶；
  *   <li>{@code ip_usage}、{@code path_usage}：每个周期的 Top N + overflow；
  *   <li>{@code error_stats}：错误分类计数。
  * </ul>
@@ -103,9 +103,10 @@ public final class SqliteMetricsStore implements AutoCloseable {
    * 查询某个时间点之后、按指标名聚合的增量总量，用于文件里的 1m/10m/1h/24h 趋势。
    *
    * @param sinceSeconds epoch 秒
+   * @param role 指标角色（server/client），避免两个进程写同一数据库时趋势互相污染
    * @return name -> 增量总和；数据库未就绪时返回空 map
    */
-  public Map<String, Long> trendTotals(final long sinceSeconds) {
+  public Map<String, Long> trendTotals(final long sinceSeconds, final String role) {
     final Map<String, Long> result = new HashMap<>();
     if (!schemaReady) {
       return result;
@@ -115,8 +116,9 @@ public final class SqliteMetricsStore implements AutoCloseable {
       try (PreparedStatement statement =
           connection.prepareStatement(
               "SELECT name, SUM(value) FROM metric_samples "
-                  + "WHERE kind='delta' AND ts >= ? GROUP BY name")) {
+                  + "WHERE kind='delta' AND ts >= ? AND role = ? GROUP BY name")) {
         statement.setLong(1, sinceSeconds);
+        statement.setString(2, role);
         try (ResultSet rows = statement.executeQuery()) {
           while (rows.next()) {
             result.put(rows.getString(1), rows.getLong(2));
@@ -222,10 +224,20 @@ public final class SqliteMetricsStore implements AutoCloseable {
         connection.commit();
       }
     } catch (SQLException e) {
-      connection.rollback();
+      // rollback 失败不能覆盖原始的 commit/写入异常
+      try {
+        connection.rollback();
+      } catch (SQLException rollbackFailure) {
+        e.addSuppressed(rollbackFailure);
+      }
       throw e;
     } finally {
-      connection.setAutoCommit(true);
+      // 恢复自动提交失败也不能覆盖原始异常，只记录调试日志
+      try {
+        connection.setAutoCommit(true);
+      } catch (SQLException restoreFailure) {
+        log.debug("Metrics connection autoCommit restore failed: {}", restoreFailure.getMessage());
+      }
     }
     maybeRetention(connection);
   }
@@ -234,7 +246,7 @@ public final class SqliteMetricsStore implements AutoCloseable {
       throws SQLException {
     final long ts = snapshot.ts();
     final String role = snapshot.role();
-    insertMap(statement, ts, role, "total", snapshot.totals(), null);
+    // 累计 totals 不再每周期落库：趋势统一基于 delta 计算，避免数据库无限膨胀
     insertMap(statement, ts, role, "delta", snapshot.deltas(), null);
     insertMap(statement, ts, role, "gauge", snapshot.gauges(), null);
     insertMap(statement, ts, role, "gaugePeak", snapshot.gaugePeaks(), null);
@@ -291,6 +303,10 @@ public final class SqliteMetricsStore implements AutoCloseable {
       final String dim,
       final double value)
       throws SQLException {
+    if (value == 0.0d) {
+      // 零值没有信息量，跳过写入以控制 SQLite 体积
+      return;
+    }
     statement.setLong(1, ts);
     statement.setString(2, role);
     statement.setString(3, kind);
@@ -302,6 +318,10 @@ public final class SqliteMetricsStore implements AutoCloseable {
 
   private void insertIps(final PreparedStatement statement, final MetricsSnapshot snapshot)
       throws SQLException {
+    if (snapshot.ipsFromPreviousPeriod()) {
+      // 最近一次非空快照已落过库，文件名/面板继续展示，但不要按新 ts 重复写一份
+      return;
+    }
     for (final MetricsSnapshot.IpRow row : snapshot.ips()) {
       statement.setLong(1, snapshot.ts());
       statement.setString(2, snapshot.role());
@@ -318,6 +338,10 @@ public final class SqliteMetricsStore implements AutoCloseable {
 
   private void insertPaths(final PreparedStatement statement, final MetricsSnapshot snapshot)
       throws SQLException {
+    if (snapshot.pathsFromPreviousPeriod()) {
+      // 同上：避免空闲周期反复写入最近一次非空快照
+      return;
+    }
     for (final MetricsSnapshot.PathRow row : snapshot.paths()) {
       statement.setLong(1, snapshot.ts());
       statement.setString(2, snapshot.role());
@@ -406,6 +430,9 @@ public final class SqliteMetricsStore implements AutoCloseable {
       statement.execute(
           "CREATE INDEX IF NOT EXISTS idx_metric_samples_name_ts " + "ON metric_samples(name, ts)");
       statement.execute("CREATE INDEX IF NOT EXISTS idx_metric_samples_ts ON metric_samples(ts)");
+      // 趋势查询固定按 kind='delta' + ts 范围过滤，复合索引避免全表扫描
+      statement.execute(
+          "CREATE INDEX IF NOT EXISTS idx_metric_samples_kind_ts ON metric_samples(kind, ts)");
       statement.execute(
           "CREATE TABLE IF NOT EXISTS ip_usage("
               + "ts INTEGER NOT NULL, role TEXT NOT NULL, ip TEXT NOT NULL, "

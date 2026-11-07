@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -35,8 +36,13 @@ import lombok.extern.slf4j.Slf4j;
 public final class Monitor {
 
   private static final AtomicBoolean STARTED = new AtomicBoolean(false);
+  private static final AtomicBoolean SHUTDOWN_HOOK_REGISTERED = new AtomicBoolean(false);
   private static final Object REPORT_LOCK = new Object();
-  private static final Map<String, Long> LAST_TOTALS = new HashMap<>();
+  private static final Map<String, Long> LAST_TOTALS = new ConcurrentHashMap<>();
+
+  /** 标准 HTTP 方法；其余方法统一归入 OTHER，避免 METHODS 基数无界增长 */
+  private static final Set<String> STANDARD_METHODS =
+      Set.of("GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", "TRACE", "CONNECT");
 
   private static volatile boolean enabled = false;
   private static volatile MetricsConfig config;
@@ -45,7 +51,8 @@ public final class Monitor {
   private static volatile SqliteMetricsStore store;
   private static volatile RateWindow rateWindow;
   private static volatile String role = "unknown";
-  private static volatile ScheduledExecutorService scheduler;
+  private static volatile ScheduledExecutorService sampleScheduler;
+  private static volatile ScheduledExecutorService reportScheduler;
 
   private static final LongAdder HTTP_REQUESTS = new LongAdder();
   private static final LongAdder HTTP_BLOCKED = new LongAdder();
@@ -175,21 +182,28 @@ public final class Monitor {
     fileWriter = new MetricsFileWriter(config.file());
     store = new SqliteMetricsStore(config);
     store.start();
-    Runtime.getRuntime().addShutdownHook(new Thread(store::close, "metrics-shutdown"));
+    if (SHUTDOWN_HOOK_REGISTERED.compareAndSet(false, true)) {
+      // hook 每次读取当前 store，支持测试中 stop 后重新 start
+      Runtime.getRuntime()
+          .addShutdownHook(
+              new Thread(
+                  () -> {
+                    final SqliteMetricsStore current = store;
+                    if (current != null) {
+                      current.close();
+                    }
+                  },
+                  "metrics-shutdown"));
+    }
     rateWindow = new RateWindow(RATE_NAMES, RATE_SUPPLIERS);
     registerBuiltInGauges();
     enabled = true;
 
-    final ScheduledExecutorService executor =
-        Executors.newSingleThreadScheduledExecutor(
-            runnable -> {
-              final Thread thread = new Thread(runnable, "metrics-scheduler");
-              thread.setDaemon(true);
-              return thread;
-            });
-    scheduler = executor;
-    executor.scheduleAtFixedRate(Monitor::sample, 1L, 1L, TimeUnit.SECONDS);
-    executor.scheduleAtFixedRate(
+    // 采样与汇总拆成两个独立调度器：趋势查询较慢时不会拖住 1 秒采样
+    sampleScheduler = newScheduler("metrics-sampler");
+    reportScheduler = newScheduler("metrics-reporter");
+    sampleScheduler.scheduleAtFixedRate(Monitor::sample, 1L, 1L, TimeUnit.SECONDS);
+    reportScheduler.scheduleAtFixedRate(
         Monitor::report, config.intervalSeconds(), config.intervalSeconds(), TimeUnit.SECONDS);
     log.info(
         "指标监控已启动: 角色={}, 周期={}s, 文件={}, 数据库={}",
@@ -199,17 +213,112 @@ public final class Monitor {
         config.database().toAbsolutePath());
   }
 
-  /** 停止监控（主要用于测试与优雅关闭） */
+  /** 停止监控并复位静态状态，使测试可以重新 start */
   public static void stop() {
     enabled = false;
-    final ScheduledExecutorService currentScheduler = scheduler;
-    if (currentScheduler != null) {
-      currentScheduler.shutdownNow();
+    shutdown(sampleScheduler);
+    shutdown(reportScheduler);
+    // 与 report 互斥后再关闭 store/复位字段，避免 report 正在写文件或落库时被抽空
+    synchronized (REPORT_LOCK) {
+      final SqliteMetricsStore currentStore = store;
+      if (currentStore != null) {
+        currentStore.close();
+      }
+      resetFields();
+      resetCounters();
     }
-    final SqliteMetricsStore currentStore = store;
-    if (currentStore != null) {
-      currentStore.close();
+    STARTED.set(false);
+  }
+
+  private static ScheduledExecutorService newScheduler(final String threadName) {
+    return Executors.newSingleThreadScheduledExecutor(
+        runnable -> {
+          final Thread thread = new Thread(runnable, threadName);
+          thread.setDaemon(true);
+          return thread;
+        });
+  }
+
+  private static void shutdown(final ScheduledExecutorService executor) {
+    if (executor == null) {
+      return;
     }
+    executor.shutdownNow();
+    try {
+      executor.awaitTermination(2L, TimeUnit.SECONDS);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+    }
+  }
+
+  private static void resetFields() {
+    // config 保留：停止瞬间可能仍有已通过 enabled 检查的业务线程读取 maxIps/maxPaths，
+    // 下次 start 会用系统属性重新构造，不影响测试重启。
+    formatter = null;
+    fileWriter = null;
+    store = null;
+    rateWindow = null;
+    role = "unknown";
+    sampleScheduler = null;
+    reportScheduler = null;
+    lastIps = List.of();
+    lastPaths = List.of();
+    LAST_TOTALS.clear();
+    GAUGE_PEAKS.clear();
+  }
+
+  private static void resetCounters() {
+    HTTP_REQUESTS.reset();
+    HTTP_BLOCKED.reset();
+    HTTP_REQUEST_BYTES.reset();
+    HTTP_RESPONSE_BYTES.reset();
+    SSE_EVENTS.reset();
+    SSE_BYTES.reset();
+    SSE_STREAMS_STARTED.reset();
+    SSE_STREAMS_COMPLETED.reset();
+    SSE_STREAMS_ABORTED.reset();
+    REQUESTS_COMPLETED.reset();
+    REQUESTS_FAILED.reset();
+    REQUESTS_DURATION_MS.reset();
+    REQUESTS_IN_FLIGHT.set(0L);
+    REQUESTS_IN_FLIGHT_PEAK.set(0L);
+    for (int i = 0; i < TUNNEL_PACKETS_OUT_BY_TYPE.length; i++) {
+      TUNNEL_PACKETS_OUT_BY_TYPE[i].reset();
+      TUNNEL_PACKETS_IN_BY_TYPE[i].reset();
+    }
+    TUNNEL_OPENS.reset();
+    TUNNEL_CLOSES.reset();
+    TUNNEL_PACKETS_OUT.reset();
+    TUNNEL_PACKETS_IN.reset();
+    TUNNEL_BYTES_OUT.reset();
+    TUNNEL_BYTES_IN.reset();
+    TUNNEL_PAYLOAD_OUT.reset();
+    TUNNEL_PAYLOAD_IN.reset();
+    TUNNEL_HEARTBEATS_OUT.reset();
+    TUNNEL_HEARTBEATS_IN.reset();
+    TARGET_REQUESTS.reset();
+    TARGET_REQUEST_BYTES.reset();
+    TARGET_RESPONSE_BYTES.reset();
+    TARGET_SSE_EVENTS.reset();
+    TARGET_SSE_BYTES.reset();
+    TARGET_FAILURES.reset();
+    TARGET_IN_FLIGHT.set(0L);
+    TARGET_IN_FLIGHT_PEAK.set(0L);
+    ERRORS.reset();
+    ERROR_CATEGORIES.clear();
+    METHODS.clear();
+    for (int i = 0; i < STATUS_CODES.length(); i++) {
+      STATUS_CODES.set(i, 0L);
+      TARGET_STATUS_CODES.set(i, 0L);
+    }
+    SERVER_LATENCY.reset();
+    TARGET_LATENCY.reset();
+    SSE_DURATION.reset();
+    REQUEST_SIZE.reset();
+    RESPONSE_SIZE.reset();
+    TARGET_RESPONSE_SIZE.reset();
+    IP_MAP.set(new ConcurrentHashMap<>());
+    PATH_MAP.set(new ConcurrentHashMap<>());
   }
 
   public static boolean isEnabled() {
@@ -228,7 +337,7 @@ public final class Monitor {
     HTTP_REQUESTS.increment();
     final long inFlight = REQUESTS_IN_FLIGHT.incrementAndGet();
     REQUESTS_IN_FLIGHT_PEAK.accumulateAndGet(inFlight, Math::max);
-    METHODS.computeIfAbsent(context.method(), key -> new LongAdder()).increment();
+    METHODS.computeIfAbsent(normalizeMethod(context.method()), key -> new LongAdder()).increment();
     REQUEST_SIZE.record(context.requestBytes());
 
     final IpUsage ip = ipUsage(context.ip());
@@ -246,7 +355,8 @@ public final class Monitor {
     if (!enabled) {
       return;
     }
-    HTTP_REQUESTS.increment();
+    // 被拦截的请求不计入 http.requests，保持“总请求/方法/状态”口径一致；
+    // 面板通过独立的 blocked 字段展示拦截量。
     HTTP_BLOCKED.increment();
     ipUsage(ip).blocked.increment();
   }
@@ -309,6 +419,39 @@ public final class Monitor {
       return;
     }
     SSE_STREAMS_ABORTED.increment();
+  }
+
+  /**
+   * 单个 SSE 流的生命周期标记。
+   *
+   * <p>只有响应头成功发送后（{@link #markStarted(int)}）才允许记录 aborted，从而保证 aborted 不会大于 started；重复的异常回调也只会记一次。
+   */
+  public static final class SseStreamTracker {
+    private final AtomicBoolean headersSent = new AtomicBoolean(false);
+
+    public void markStarted(final int status) {
+      headersSent.set(true);
+      Monitor.sseStreamStarted(status);
+    }
+
+    /** 头已发送时记录一次中断；返回是否实际记录 */
+    public boolean abortIfStarted() {
+      if (headersSent.compareAndSet(true, false)) {
+        Monitor.sseStreamAborted();
+        return true;
+      }
+      return false;
+    }
+
+    /** SSE 正常结束，复位标记，确保收尾阶段异常不会误记 aborted */
+    public void complete() {
+      headersSent.set(false);
+    }
+
+    /** 响应头是否已经发送 */
+    public boolean headersSent() {
+      return headersSent.get();
+    }
   }
 
   /** 请求异常/中断 */
@@ -433,6 +576,11 @@ public final class Monitor {
     return inetAddress != null ? inetAddress.getHostAddress() : address.getHostString();
   }
 
+  /** 标准方法原样保留，其余（包括 null/空值）统一归入 OTHER，避免指标基数无界增长 */
+  static String normalizeMethod(final String method) {
+    return method != null && STANDARD_METHODS.contains(method) ? method : "OTHER";
+  }
+
   /** 将纯数字路径段替换成 #，避免 /users/123 这类路径把基数打爆；v1 这类段保留 */
   public static String normalizePath(final String path) {
     if (path == null || path.isEmpty()) {
@@ -513,23 +661,31 @@ public final class Monitor {
       return;
     }
     synchronized (REPORT_LOCK) {
+      // stop() 在同一个锁内关闭/清空这些字段；这里先捕获局部引用，null 表示已停止
+      final MetricsFormatter currentFormatter = formatter;
+      final MetricsFileWriter currentFileWriter = fileWriter;
+      final SqliteMetricsStore currentStore = store;
+      if (currentFormatter == null || currentFileWriter == null || currentStore == null) {
+        return;
+      }
       try {
-        final MetricsSnapshot snapshot = buildSnapshot();
-        fileWriter.write(formatter.format(snapshot));
-        store.offer(snapshot);
+        final MetricsSnapshot snapshot = buildSnapshot(currentStore, currentFileWriter);
+        currentFileWriter.write(currentFormatter.format(snapshot));
+        currentStore.offer(snapshot);
       } catch (Throwable e) {
         log.warn("指标汇总失败: {}", e.getMessage());
       }
     }
   }
 
-  private static MetricsSnapshot buildSnapshot() {
+  private static MetricsSnapshot buildSnapshot(
+      final SqliteMetricsStore currentStore, final MetricsFileWriter currentFileWriter) {
     final long nowMillis = System.currentTimeMillis();
     final long nowSeconds = nowMillis / 1000L;
     final Map<String, Long> totals = currentTotals();
     final Map<String, Long> deltas = computeDeltas(totals);
     final Map<String, Double> rates = computeRates();
-    final Map<String, Long> trends = computeTrends(nowSeconds);
+    final Map<String, Long> trends = computeTrends(nowSeconds, currentStore);
     final List<Long> requestSeries = rateWindow.series("http.requests", 60);
     final List<Long> sseSeries = rateWindow.series("sse.events", 60);
     final Map<String, Long> gauges = computeGauges();
@@ -556,18 +712,18 @@ public final class Monitor {
       tunnelIn.put(types[i].name(), TUNNEL_PACKETS_IN_BY_TYPE[i].sum());
     }
 
-    final List<MetricsSnapshot.IpRow> ips = snapshotIps();
-    final List<MetricsSnapshot.PathRow> paths = snapshotPaths();
+    final TopRows<MetricsSnapshot.IpRow> ips = snapshotIps();
+    final TopRows<MetricsSnapshot.PathRow> paths = snapshotPaths();
 
     final MetricsSnapshot.JvmSnapshot jvm = jvmSnapshot();
     final MetricsSnapshot.StorageSnapshot storage =
         new MetricsSnapshot.StorageSnapshot(
-            store.queued(),
-            store.written(),
-            store.dropped(),
-            store.lastWriteMs(),
-            fileWriter.failures(),
-            fileWriter.file().toString(),
+            currentStore.queued(),
+            currentStore.written(),
+            currentStore.dropped(),
+            currentStore.lastWriteMs(),
+            currentFileWriter.failures(),
+            currentFileWriter.file().toString(),
             config.database().toAbsolutePath().toString());
 
     return new MetricsSnapshot(
@@ -589,8 +745,10 @@ public final class Monitor {
         buckets,
         tunnelOut,
         tunnelIn,
-        ips,
-        paths,
+        ips.rows(),
+        paths.rows(),
+        ips.fromPreviousPeriod(),
+        paths.fromPreviousPeriod(),
         jvm,
         storage);
   }
@@ -656,21 +814,26 @@ public final class Monitor {
     return rates;
   }
 
-  private static Map<String, Long> computeTrends(final long nowSeconds) {
+  private static Map<String, Long> computeTrends(
+      final long nowSeconds, final SqliteMetricsStore currentStore) {
     final Map<String, Long> trends = new HashMap<>();
-    if (store == null) {
+    if (currentStore == null) {
       return trends;
     }
-    mergeTrend(trends, nowSeconds - 60L, "1m");
-    mergeTrend(trends, nowSeconds - 600L, "10m");
-    mergeTrend(trends, nowSeconds - 3600L, "1h");
-    mergeTrend(trends, nowSeconds - 86400L, "24h");
+    mergeTrend(trends, currentStore, nowSeconds - 60L, "1m");
+    mergeTrend(trends, currentStore, nowSeconds - 600L, "10m");
+    mergeTrend(trends, currentStore, nowSeconds - 3600L, "1h");
+    mergeTrend(trends, currentStore, nowSeconds - 86400L, "24h");
     return trends;
   }
 
   private static void mergeTrend(
-      final Map<String, Long> target, final long sinceSeconds, final String window) {
-    for (final Map.Entry<String, Long> entry : store.trendTotals(sinceSeconds).entrySet()) {
+      final Map<String, Long> target,
+      final SqliteMetricsStore currentStore,
+      final long sinceSeconds,
+      final String window) {
+    for (final Map.Entry<String, Long> entry :
+        currentStore.trendTotals(sinceSeconds, role).entrySet()) {
       target.put(entry.getKey() + "@" + window, entry.getValue());
     }
   }
@@ -731,7 +894,7 @@ public final class Monitor {
     target.put(prefix + ".total", counter.count());
   }
 
-  private static List<MetricsSnapshot.IpRow> snapshotIps() {
+  private static TopRows<MetricsSnapshot.IpRow> snapshotIps() {
     final ConcurrentHashMap<String, IpUsage> previous = IP_MAP.getAndSet(new ConcurrentHashMap<>());
     final List<MetricsSnapshot.IpRow> rows = new ArrayList<>(previous.size());
     previous.forEach(
@@ -749,11 +912,13 @@ public final class Monitor {
     final List<MetricsSnapshot.IpRow> top = topWithOverflow(rows, config.storeTopIps());
     if (!top.isEmpty()) {
       lastIps = top;
+      return new TopRows<>(top, false);
     }
-    return lastIps;
+    // 本周期没有任何 IP 数据时沿用最近一次非空快照，并标记来源，避免面板静默展示陈旧数据
+    return new TopRows<>(lastIps, !lastIps.isEmpty());
   }
 
-  private static List<MetricsSnapshot.PathRow> snapshotPaths() {
+  private static TopRows<MetricsSnapshot.PathRow> snapshotPaths() {
     final ConcurrentHashMap<String, PathUsage> previous =
         PATH_MAP.getAndSet(new ConcurrentHashMap<>());
     final List<MetricsSnapshot.PathRow> rows = new ArrayList<>(previous.size());
@@ -770,9 +935,13 @@ public final class Monitor {
     final List<MetricsSnapshot.PathRow> top = topPathsWithOverflow(rows, config.storeTopPaths());
     if (!top.isEmpty()) {
       lastPaths = top;
+      return new TopRows<>(top, false);
     }
-    return lastPaths;
+    return new TopRows<>(lastPaths, !lastPaths.isEmpty());
   }
+
+  /** 一组 Top 数据及其是否来自最近一次非空快照 */
+  private record TopRows<T>(List<T> rows, boolean fromPreviousPeriod) {}
 
   private static List<MetricsSnapshot.IpRow> topWithOverflow(
       final List<MetricsSnapshot.IpRow> rows, final int limit) {

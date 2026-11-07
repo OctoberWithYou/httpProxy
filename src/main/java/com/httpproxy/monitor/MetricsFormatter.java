@@ -13,6 +13,7 @@ import java.util.Map;
 public final class MetricsFormatter {
 
   private static final String LINE = "━".repeat(80);
+  private static final String DIVIDER = "─".repeat(80);
   private static final DateTimeFormatter TIME_FORMAT =
       DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault());
 
@@ -43,7 +44,7 @@ public final class MetricsFormatter {
     final Map<String, Long> classes = snapshot.statusClasses();
     final boolean server = "server".equals(snapshot.role());
 
-    final StringBuilder out = new StringBuilder(6144);
+    final StringBuilder out = new StringBuilder(8192);
     out.append(LINE).append('\n');
     out.append("  HTTP 代理监控快照\n");
     out.append("  ")
@@ -55,42 +56,27 @@ public final class MetricsFormatter {
         .append("s  ·  运行 ")
         .append(uptime(snapshot.uptimeSeconds()))
         .append('\n');
-    out.append("  状态  ").append(health(snapshot)).append('\n');
     out.append("  说明  ")
         .append(server ? "服务端侧指标；目标端指标见客户端 metrics.log" : "客户端侧指标；请求/SSE 指标见服务端 metrics.log")
         .append('\n');
     out.append(LINE).append('\n');
 
+    // 概览：只放最关键的容量/健康/趋势信号，尽量一屏看完
+    section(out, "概览");
+    if (server) {
+      appendServerOverview(out, snapshot, totals, deltas, gauges, peaks);
+    } else {
+      appendClientOverview(out, snapshot, totals, deltas, gauges, peaks);
+    }
+
+    out.append('\n').append(DIVIDER).append('\n');
+    section(out, "详细指标");
+
     if (server) {
       section(out, "请求");
-      row(
-          out,
-          "总请求",
-          number(get(totals, "http.requests"))
-              + "  (+"
-              + number(get(deltas, "http.requests"))
-              + ")");
-      row(
-          out,
-          "在途",
-          get(gauges, "requests.inFlight") + "  (峰值 " + get(peaks, "requests.inFlight") + ")");
-      row(
-          out,
-          "完成 / 失败",
-          number(get(totals, "requests.completed"))
-              + " / "
-              + number(get(totals, "requests.failed")));
-      row(
-          out,
-          "速率",
-          "1s "
-              + rate(getRate(snapshot, "http.requests", "1s"))
-              + "  ·  10s "
-              + rate(getRate(snapshot, "http.requests", "10s"))
-              + "  ·  1m "
-              + rate(getRate(snapshot, "http.requests", "1m")));
       row(out, "方法", joinCounts(snapshot.methods()));
       row(out, "状态", statusLine(classes, ""));
+      row(out, "拦截", number(get(totals, "http.blocked")));
       row(
           out,
           "字节",
@@ -167,6 +153,49 @@ public final class MetricsFormatter {
           sparkLine(snapshot.sseSeries()) + "  峰值 " + seriesPeak(snapshot.sseSeries()) + "/s");
     }
 
+    // 客户端详细区也先展示目标端，再展示隧道，与概览主次一致
+    if (!server) {
+      section(out, "目标端");
+      row(
+          out,
+          "请求",
+          number(get(totals, "target.requests"))
+              + "  ·  在途 "
+              + get(gauges, "target.inFlight")
+              + " (峰值 "
+              + get(peaks, "target.inFlight")
+              + ")"
+              + "  ·  失败 "
+              + number(get(totals, "target.failures")));
+      row(out, "状态", statusLine(classes, "target."));
+      row(
+          out,
+          "字节",
+          "请求 "
+              + bytes(get(totals, "target.requestBytes"))
+              + "  ·  响应 "
+              + bytes(get(totals, "target.responseBytes")));
+      row(
+          out,
+          "SSE",
+          "事件 "
+              + number(get(totals, "target.sseEvents"))
+              + "  ·  字节 "
+              + bytes(get(totals, "target.sseBytes")));
+      row(out, "延迟分桶", bucketLine(buckets, "latency.target", LATENCY_LABELS));
+      row(
+          out,
+          "延迟",
+          "平均 "
+              + avg(get(totals, "latency.target.sumMs"), get(totals, "latency.target.count"), "ms")
+              + "  ·  最大 "
+              + ms(get(gauges, "latency.target.maxMs")));
+
+      section(out, "趋势");
+      row(out, "目标请求", trendLine(snapshot, "target.requests", false));
+      row(out, "错误", trendLine(snapshot, "errors", false));
+    }
+
     section(out, "隧道");
     row(out, "帧出", frameLine(snapshot.tunnelPacketsOut()));
     row(out, "帧入", frameLine(snapshot.tunnelPacketsIn()));
@@ -223,49 +252,11 @@ public final class MetricsFormatter {
               + ")");
     }
 
-    if (!server) {
-      section(out, "目标端");
-      row(
-          out,
-          "请求",
-          number(get(totals, "target.requests"))
-              + "  ·  在途 "
-              + get(gauges, "target.inFlight")
-              + " (峰值 "
-              + get(peaks, "target.inFlight")
-              + ")"
-              + "  ·  失败 "
-              + number(get(totals, "target.failures")));
-      row(out, "状态", statusLine(classes, "target."));
-      row(
-          out,
-          "字节",
-          "请求 "
-              + bytes(get(totals, "target.requestBytes"))
-              + "  ·  响应 "
-              + bytes(get(totals, "target.responseBytes")));
-      row(
-          out,
-          "SSE",
-          "事件 "
-              + number(get(totals, "target.sseEvents"))
-              + "  ·  字节 "
-              + bytes(get(totals, "target.sseBytes")));
-      row(
-          out,
-          "延迟",
-          "平均 "
-              + avg(get(totals, "latency.target.sumMs"), get(totals, "latency.target.count"), "ms")
-              + "  ·  最大 "
-              + ms(get(gauges, "latency.target.maxMs")));
-
-      section(out, "趋势");
-      row(out, "目标请求", trendLine(snapshot, "target.requests", false));
-      row(out, "错误", trendLine(snapshot, "errors", false));
-    }
-
     if (server) {
-      section(out, "IP TOP " + topIps);
+      section(out, "IP TOP " + topIps + (snapshot.ipsFromPreviousPeriod() ? "（最近一次非空快照）" : ""));
+      if (snapshot.ipsFromPreviousPeriod()) {
+        out.append("  注：本周期无 IP 数据，以下为最近一次非空快照\n");
+      }
       out.append("  ")
           .append(padRight("IP", 22))
           .append(padLeft("请求", 10))
@@ -292,7 +283,10 @@ public final class MetricsFormatter {
         }
       }
 
-      section(out, "路径 TOP " + topPaths);
+      section(out, "路径 TOP " + topPaths + (snapshot.pathsFromPreviousPeriod() ? "（最近一次非空快照）" : ""));
+      if (snapshot.pathsFromPreviousPeriod()) {
+        out.append("  注：本周期无路径数据，以下为最近一次非空快照\n");
+      }
       out.append("  ")
           .append(padRight("路径", 44))
           .append(padLeft("请求", 10))
@@ -351,6 +345,109 @@ public final class MetricsFormatter {
     return out.toString();
   }
 
+  /** 服务端概览：请求/SSE 为主 */
+  private static void appendServerOverview(
+      final StringBuilder out,
+      final MetricsSnapshot snapshot,
+      final Map<String, Long> totals,
+      final Map<String, Long> deltas,
+      final Map<String, Long> gauges,
+      final Map<String, Long> peaks) {
+    row(out, "状态", health(snapshot));
+    row(
+        out,
+        "总请求",
+        number(get(totals, "http.requests")) + "  (+" + number(get(deltas, "http.requests")) + ")");
+    row(out, "在途 / 峰值", get(gauges, "requests.inFlight") + " / " + get(peaks, "requests.inFlight"));
+    row(out, "失败", number(get(totals, "requests.failed")));
+    row(out, "拦截", number(get(totals, "http.blocked")));
+    row(
+        out,
+        "速率",
+        "10s "
+            + rate(getRate(snapshot, "http.requests", "10s"))
+            + "  ·  1m "
+            + rate(getRate(snapshot, "http.requests", "1m")));
+    row(
+        out,
+        "延迟",
+        "平均 "
+            + avg(get(totals, "latency.server.sumMs"), get(totals, "latency.server.count"), "ms")
+            + "  ·  最大 "
+            + ms(get(gauges, "latency.server.maxMs")));
+    row(
+        out,
+        "响应 / 错误",
+        bytes(get(totals, "http.responseBytes")) + "  ·  错误 " + number(get(totals, "errors")));
+    row(
+        out,
+        "SSE",
+        "事件 "
+            + number(get(totals, "sse.events"))
+            + "  ·  中断 "
+            + number(get(totals, "sse.streams.aborted")));
+    row(out, "隧道", tunnelSummary(totals, gauges));
+    row(out, "趋势 请求", compactTrendLine(snapshot, "http.requests", false));
+    row(out, "趋势 字节", compactTrendLine(snapshot, "http.requestBytes", true));
+    row(out, "趋势 错误", compactTrendLine(snapshot, "errors", false));
+  }
+
+  /** 客户端概览：目标端请求/延迟/失败为主 */
+  private static void appendClientOverview(
+      final StringBuilder out,
+      final MetricsSnapshot snapshot,
+      final Map<String, Long> totals,
+      final Map<String, Long> deltas,
+      final Map<String, Long> gauges,
+      final Map<String, Long> peaks) {
+    row(out, "状态", health(snapshot));
+    row(
+        out,
+        "目标请求",
+        number(get(totals, "target.requests"))
+            + "  (+"
+            + number(get(deltas, "target.requests"))
+            + ")");
+    row(out, "在途 / 峰值", get(gauges, "target.inFlight") + " / " + get(peaks, "target.inFlight"));
+    row(out, "失败", number(get(totals, "target.failures")));
+    row(
+        out,
+        "速率",
+        "10s "
+            + rate(getRate(snapshot, "target.requests", "10s"))
+            + "  ·  1m "
+            + rate(getRate(snapshot, "target.requests", "1m")));
+    row(
+        out,
+        "延迟",
+        "平均 "
+            + avg(get(totals, "latency.target.sumMs"), get(totals, "latency.target.count"), "ms")
+            + "  ·  最大 "
+            + ms(get(gauges, "latency.target.maxMs")));
+    row(
+        out,
+        "响应 / 错误",
+        bytes(get(totals, "target.responseBytes")) + "  ·  错误 " + number(get(totals, "errors")));
+    row(
+        out,
+        "SSE",
+        "事件 "
+            + number(get(totals, "target.sseEvents"))
+            + "  ·  字节 "
+            + bytes(get(totals, "target.sseBytes")));
+    row(out, "隧道", tunnelSummary(totals, gauges));
+    row(out, "趋势 目标请求", compactTrendLine(snapshot, "target.requests", false));
+    row(out, "趋势 错误", compactTrendLine(snapshot, "errors", false));
+  }
+
+  private static String tunnelSummary(
+      final Map<String, Long> totals, final Map<String, Long> gauges) {
+    return "压缩率 "
+        + ratio(get(totals, "tunnel.bytesOut"), get(totals, "tunnel.payloadOut"))
+        + "  ·  活跃 "
+        + get(gauges, "tunnel.active");
+  }
+
   private static void section(final StringBuilder out, final String title) {
     out.append('\n').append("▌ ").append(title).append('\n');
   }
@@ -374,6 +471,19 @@ public final class MetricsFormatter {
         + "  ·  1小时 "
         + trendValue(snapshot, metric, "1h", byteMetric)
         + "  ·  24小时 "
+        + trendValue(snapshot, metric, "24h", byteMetric);
+  }
+
+  /** 概览用紧凑趋势：1m / 10m / 1h / 24h */
+  private static String compactTrendLine(
+      final MetricsSnapshot snapshot, final String metric, final boolean byteMetric) {
+    return "1m "
+        + trendValue(snapshot, metric, "1m", byteMetric)
+        + "  ·  10m "
+        + trendValue(snapshot, metric, "10m", byteMetric)
+        + "  ·  1h "
+        + trendValue(snapshot, metric, "1h", byteMetric)
+        + "  ·  24h "
         + trendValue(snapshot, metric, "24h", byteMetric);
   }
 

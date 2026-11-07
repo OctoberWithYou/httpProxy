@@ -13,6 +13,7 @@ import com.sun.net.httpserver.HttpHandler;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -185,6 +186,8 @@ public class ForwardRequestHandler implements HttpHandler {
   /** 构造单个 session 的响应回调 */
   private Function<Packet, Void> receiveCallback(
       final long sessionId, final HttpExchange exchange, final RequestContext context) {
+    // 每个 session 一个标记，跨 SSE 多个数据包复用：只有响应头成功发送后才允许记 aborted
+    final Monitor.SseStreamTracker sseTracker = new Monitor.SseStreamTracker();
     return receive -> {
       HttpResponseRecord response = null;
       try {
@@ -216,15 +219,13 @@ public class ForwardRequestHandler implements HttpHandler {
             response.body() != null);
 
         if (response.isSse()) {
-          handleSseResponse(exchange, receive.sessionId(), response, context);
+          handleSseResponse(exchange, receive.sessionId(), response, context, sseTracker);
         } else {
           handleNormalResponse(exchange, receive.sessionId(), response, context);
         }
         return null;
       } catch (Throwable e) {
-        if (response != null && response.isSse()) {
-          Monitor.sseStreamAborted();
-        }
+        sseTracker.abortIfStarted();
         Monitor.requestAborted(context, "handle.error");
         log.error(
             "Error handling request: sessionId={}, error={}",
@@ -242,7 +243,8 @@ public class ForwardRequestHandler implements HttpHandler {
       final HttpExchange exchange,
       final long sessionId,
       final HttpResponseRecord response,
-      final RequestContext context)
+      final RequestContext context,
+      final Monitor.SseStreamTracker sseTracker)
       throws IOException {
     if (!response.isSseEnd() && response.headers() != null) {
       log.debug("SSE stream start: setting headers");
@@ -251,7 +253,7 @@ public class ForwardRequestHandler implements HttpHandler {
           "SSE stream start: sending response headers with statusCode={}, contentLength=0 (chunked)",
           response.statusCode());
       exchange.sendResponseHeaders(response.statusCode(), 0); // chunked 模式
-      Monitor.sseStreamStarted(response.statusCode());
+      sseTracker.markStarted(response.statusCode());
       log.debug("SSE stream start: headers sent successfully");
     } else if (!response.isSseEnd() && response.body() != null) {
       log.debug("SSE event: writing body length={}", response.body().length);
@@ -264,6 +266,7 @@ public class ForwardRequestHandler implements HttpHandler {
       exchange.close();
       TASKS.remove(sessionId);
       Monitor.sseStreamCompleted(context);
+      sseTracker.complete();
       log.debug("SSE stream end: task removed for sessionId={}", sessionId);
       return;
     }
@@ -314,7 +317,7 @@ public class ForwardRequestHandler implements HttpHandler {
       final HttpExchange exchange, final Map<String, List<String>> headers) {
     final Headers responseHeaders = exchange.getResponseHeaders();
     for (final Map.Entry<String, List<String>> entry : headers.entrySet()) {
-      final String headerName = entry.getKey().toLowerCase();
+      final String headerName = entry.getKey().toLowerCase(Locale.ROOT);
       if (HeaderPolicy.isHopByHopResponseHeader(headerName)) {
         log.debug("Skipping hop-by-hop header: {}", headerName);
         continue;

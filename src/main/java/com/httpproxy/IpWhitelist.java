@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.regex.Pattern;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -30,6 +31,9 @@ public class IpWhitelist {
   /** 轮询间隔（毫秒） */
   private static final int POLL_INTERVAL = 10000;
 
+  /** IPv4 去端口正则，热路径预编译避免每次请求重复编译 */
+  private static final Pattern IPV4_WITH_PORT = Pattern.compile("^[\\d.]+:\\d+$");
+
   /** 允许的 IP 列表 */
   private static volatile Set<String> allowedIpSet = new HashSet<>();
 
@@ -39,8 +43,8 @@ public class IpWhitelist {
   /** 是否启用白名单 */
   @Getter private static volatile boolean enabled = false;
 
-  /** 上次配置内容（用于检测变化） */
-  private static String lastConfigContent = null;
+  /** 上次配置内容（用于检测变化；只在解析成功后更新） */
+  private static volatile String lastConfigContent = null;
 
   private IpWhitelist() {}
 
@@ -62,6 +66,10 @@ public class IpWhitelist {
                 } catch (InterruptedException e) {
                   log.info("Hot reload thread interrupted");
                   break;
+                } catch (RuntimeException e) {
+                  // 任何未预期异常都不能终止热加载线程；下一轮继续尝试
+                  log.warn(
+                      "IP whitelist hot reload failed, keeping current rules: {}", e.getMessage());
                 }
               }
             },
@@ -87,16 +95,29 @@ public class IpWhitelist {
         return;
       }
 
-      lastConfigContent = content;
       log.info("Loading IP whitelist from file: {}", CONFIG_FILE);
-      loadFromString(content);
+      // 解析失败（例如非法 CIDR）时保留旧规则，且不更新 lastConfigContent，
+      // 这样下一轮轮询还会继续尝试这份配置，而不是静默跳过。
+      applyFromString(content);
+      lastConfigContent = content;
     } catch (IOException e) {
       log.warn("Failed to read config file: {}", e.getMessage());
+    } catch (RuntimeException e) {
+      log.warn("Invalid IP whitelist config, keeping current rules: {}", e.getMessage());
     }
   }
 
-  /** 从字符串加载配置（供测试使用） */
+  /** 从字符串加载配置（供测试使用）；非法配置会被忽略并保留旧规则 */
   public static void loadFromString(final String ips) {
+    try {
+      applyFromString(ips);
+    } catch (RuntimeException e) {
+      log.warn("Invalid IP whitelist config, keeping current rules: {}", e.getMessage());
+    }
+  }
+
+  /** 实际应用配置；解析失败时抛出 RuntimeException，调用方负责保留旧规则 */
+  private static void applyFromString(final String ips) {
     if (ips == null || ips.isBlank()) {
       enabled = false;
       log.info("IP whitelist disabled");
@@ -173,7 +194,7 @@ public class IpWhitelist {
     // 去除端口（IPv6 形如 [::1]:8080）
     if (ip.startsWith("[") && ip.contains("]:")) {
       ip = ip.substring(1, ip.indexOf("]:"));
-    } else if (!ip.startsWith("[") && ip.matches("^[\\d.]+:\\d+$")) {
+    } else if (!ip.startsWith("[") && IPV4_WITH_PORT.matcher(ip).matches()) {
       // 去除端口（IPv4 形如 1.2.3.4:8080）
       ip = ip.substring(0, ip.lastIndexOf(":"));
     }
@@ -183,9 +204,14 @@ public class IpWhitelist {
 
   /** 逐个 CIDR 网段匹配；非法地址按原逻辑告警并拒绝 */
   private static boolean matchesCidr(final String clientIp, final String ip) {
+    final Set<CidrBlock> cidrBlocks = allowedCidrSet;
+    if (cidrBlocks.isEmpty()) {
+      // 没有配置 CIDR 时不要做任何 DNS/IP 解析
+      return false;
+    }
     try {
       final InetAddress addr = InetAddress.getByName(ip);
-      for (final CidrBlock cidr : allowedCidrSet) {
+      for (final CidrBlock cidr : cidrBlocks) {
         if (cidr.contains(addr)) {
           return true;
         }
@@ -222,13 +248,21 @@ public class IpWhitelist {
     CidrBlock(final String cidr) {
       this.cidr = cidr;
       final String[] parts = cidr.split("/");
+      if (parts.length != 2) {
+        throw new IllegalArgumentException("Invalid CIDR: " + cidr);
+      }
       try {
         final InetAddress addr = InetAddress.getByName(parts[0]);
         this.network = addr.getAddress();
         final int prefixLen = Integer.parseInt(parts[1]);
+        if (prefixLen < 0 || prefixLen > network.length * 8) {
+          throw new IllegalArgumentException("Invalid CIDR prefix: " + cidr);
+        }
         this.mask = createMask(network.length, prefixLen);
+      } catch (RuntimeException e) {
+        throw new IllegalArgumentException("Invalid CIDR: " + cidr, e);
       } catch (Exception e) {
-        throw new IllegalArgumentException("Invalid CIDR: " + cidr);
+        throw new IllegalArgumentException("Invalid CIDR: " + cidr, e);
       }
     }
 

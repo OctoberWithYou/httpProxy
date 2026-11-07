@@ -240,16 +240,18 @@ watch -n 1 cat metrics.log
 
 ### 历史趋势 `metrics.db`
 
-SQLite 每 10 秒异步写入一批增量数据，默认保留 7 天。主要表：
+SQLite 每 10 秒异步写入一批数据，默认保留 7 天。历史数据**以 delta（周期增量）为主**：不再重复写入累计 totals，趋势统一按 delta 聚合；当前值为 0 的指标直接跳过，以控制数据库体积。
+
+主要表：
 
 | 表 | 用途 |
 |---|---|
-| `metric_samples` | 总/增量/速率/gauge/分桶时间序列 |
+| `metric_samples` | delta/速率/gauge/分桶时间序列（不写累计 totals，零值跳过） |
 | `ip_usage` | 每周期 Top N + overflow 的 IP 用量 |
 | `path_usage` | 每周期 Top N + overflow 的路径用量 |
 | `error_stats` | 错误分类计数 |
 
-内置视图：`v_requests_1m`、`v_metric_1m`。
+`metric_samples` 建有 `(kind, ts)` 复合索引，1m/10m/1h/24h 的 `kind='delta' AND ts>=?` 窗口查询可直接命中。内置视图：`v_requests_1m`、`v_metric_1m`。
 
 常用趋势查询：
 
@@ -304,9 +306,10 @@ java -Dhttpproxy.metrics.interval.seconds=10 \
 ### 性能约束
 
 - 业务线程只做 `LongAdder`/`AtomicLong` 自增和当前周期 map 查找；
-- 1 秒采样线程只读取累计值，10 秒汇总线程负责格式化与落队；
+- 1 秒采样线程与 10 秒汇总/趋势查询线程拆成两个独立调度器，趋势查询不会延迟采样；
 - SQLite 写入独立线程 + 有界队列（满则丢弃并计数），不会阻塞主链路；
-- per-IP/per-path 只保留当前周期，上限溢出归入 `__overflow__`。
+- per-IP/per-path 只保留当前周期，上限溢出归入 `__overflow__`；本周期为空而沿用最近一次非空快照时，面板会标注「最近一次非空快照」，且不会重复落库；
+- 方法维度只保留标准 HTTP 方法，其余归入 `OTHER`，避免基数无界增长。
 
 监控输出文件与数据库已在 `.gitignore` 中忽略，不会提交。
 

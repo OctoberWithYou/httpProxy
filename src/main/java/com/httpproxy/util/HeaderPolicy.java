@@ -3,6 +3,7 @@ package com.httpproxy.util;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -44,11 +45,11 @@ public final class HeaderPolicy {
   private HeaderPolicy() {}
 
   public static boolean isRequestHeaderDropped(final String name) {
-    return REQUEST_DROP_HEADERS.contains(name.toLowerCase());
+    return REQUEST_DROP_HEADERS.contains(name.toLowerCase(Locale.ROOT));
   }
 
   public static boolean isHopByHopResponseHeader(final String name) {
-    return RESPONSE_DROP_HEADERS.contains(name.toLowerCase());
+    return RESPONSE_DROP_HEADERS.contains(name.toLowerCase(Locale.ROOT));
   }
 
   /** HTTP/2 伪头部以冒号开头 */
@@ -75,7 +76,7 @@ public final class HeaderPolicy {
     final Map<String, List<String>> result = new HashMap<>();
     for (final Map.Entry<String, List<String>> entry : headers.entrySet()) {
       final String name = entry.getKey();
-      if (isHopByHopResponseHeader(name) || isHttp2PseudoHeader(name.toLowerCase())) {
+      if (isHopByHopResponseHeader(name) || isHttp2PseudoHeader(name.toLowerCase(Locale.ROOT))) {
         continue;
       }
       result.put(name, new ArrayList<>(entry.getValue()));

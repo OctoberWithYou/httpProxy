@@ -67,6 +67,16 @@ public final class BucketCounter {
     return result;
   }
 
+  /** 复位全部计数（仅用于 Monitor.stop 后重新 start 的测试场景） */
+  public void reset() {
+    for (final LongAdder bucket : buckets) {
+      bucket.reset();
+    }
+    count.reset();
+    sum.reset();
+    max.set(0L);
+  }
+
   private int thresholdIndex(final long value) {
     for (int i = 0; i < thresholds.length; i++) {
       if (value <= thresholds[i]) {

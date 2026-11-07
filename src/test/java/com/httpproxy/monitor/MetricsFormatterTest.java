@@ -16,6 +16,8 @@ class MetricsFormatterTest {
     final String text = new MetricsFormatter(10, 10).format(snapshot("server"));
 
     assertTrue(text.contains("HTTP 代理监控快照"));
+    assertTrue(text.contains("▌ 概览"));
+    assertTrue(text.contains("▌ 详细指标"));
     assertTrue(text.contains("▌ 请求"));
     assertTrue(text.contains("▌ 趋势"));
     assertTrue(text.contains("▌ IP TOP 10"));
@@ -34,6 +36,8 @@ class MetricsFormatterTest {
     final String text = new MetricsFormatter(10, 10).format(snapshot("client"));
 
     assertTrue(text.contains("HTTP 代理监控快照"));
+    assertTrue(text.contains("▌ 概览"));
+    assertTrue(text.contains("▌ 详细指标"));
     assertTrue(text.contains("▌ 目标端"));
     assertTrue(text.contains("▌ 趋势"));
     assertTrue(text.contains("▌ 隧道"));
@@ -42,7 +46,23 @@ class MetricsFormatterTest {
     assertFalse(text.contains("▌ IP TOP"));
   }
 
+  @Test
+  void marksReusedPreviousPeriodData() {
+    final String text = new MetricsFormatter(10, 10).format(snapshot("server", true, true));
+
+    assertTrue(text.contains("（最近一次非空快照）"));
+    assertTrue(text.contains("本周期无 IP 数据"));
+    assertTrue(text.contains("本周期无路径数据"));
+  }
+
   private static MetricsSnapshot snapshot(final String role) {
+    return snapshot(role, false, false);
+  }
+
+  private static MetricsSnapshot snapshot(
+      final String role,
+      final boolean ipsFromPreviousPeriod,
+      final boolean pathsFromPreviousPeriod) {
     final Map<String, Long> totals = new HashMap<>();
     totals.put("http.requests", 7L);
     totals.put("requests.completed", 7L);
@@ -126,6 +146,8 @@ class MetricsFormatterTest {
         tunnelIn,
         List.of(new MetricsSnapshot.IpRow("127.0.0.1", 7L, 0L, 0L, 615L, 0L, 0L)),
         List.of(new MetricsSnapshot.PathRow("/hello", 7L, 0L, 615L, 0L)),
+        ipsFromPreviousPeriod,
+        pathsFromPreviousPeriod,
         new MetricsSnapshot.JvmSnapshot(31L, 512L, 8140L, 27L, 18, 1L, 2L, 0.004, 3600L, 4300),
         new MetricsSnapshot.StorageSnapshot(
             0L, 10L, 0L, 1L, 0L, "/tmp/metrics.log", "/tmp/metrics.db"));

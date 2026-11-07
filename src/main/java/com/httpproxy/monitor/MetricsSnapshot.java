@@ -29,6 +29,8 @@ public record MetricsSnapshot(
     Map<String, Long> tunnelPacketsIn,
     List<IpRow> ips,
     List<PathRow> paths,
+    boolean ipsFromPreviousPeriod,
+    boolean pathsFromPreviousPeriod,
     JvmSnapshot jvm,
     StorageSnapshot storage) {
 

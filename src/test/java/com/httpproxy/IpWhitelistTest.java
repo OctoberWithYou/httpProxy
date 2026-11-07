@@ -2,9 +2,16 @@ package com.httpproxy;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 class IpWhitelistTest {
+
+  @AfterEach
+  void resetWhitelist() {
+    // 白名单是静态状态，避免污染其他测试（尤其是热加载/监控测试）
+    IpWhitelist.loadFromString("");
+  }
 
   @Test
   void testDisabled() {
@@ -131,5 +138,30 @@ class IpWhitelistTest {
 
     assertTrue(summary.contains("10.0.0.1"));
     assertTrue(summary.contains("10.0.0.0/8"));
+  }
+
+  @Test
+  void invalidCidrKeepsPreviousRulesAndDoesNotThrow() {
+    IpWhitelist.loadFromString("10.0.0.1");
+    assertTrue(IpWhitelist.isEnabled());
+
+    // 非法 CIDR 不应抛出（抛出会杀死热加载线程），且应保留旧规则
+    assertDoesNotThrow(() -> IpWhitelist.loadFromString("10.0.0.0/99"));
+    assertDoesNotThrow(() -> IpWhitelist.loadFromString("10.0.0.0/abc"));
+    assertDoesNotThrow(() -> IpWhitelist.loadFromString("10.0.0.0/8/9"));
+
+    assertTrue(IpWhitelist.isEnabled());
+    assertTrue(IpWhitelist.isAllowed("10.0.0.1"));
+    assertFalse(IpWhitelist.isAllowed("10.0.0.2"));
+  }
+
+  @Test
+  void invalidCidrInNewConfigDoesNotReplaceValidRules() {
+    IpWhitelist.loadFromString("192.168.1.0/24");
+
+    assertDoesNotThrow(() -> IpWhitelist.loadFromString("192.168.1.0/24,10.0.0.0/8/9"));
+
+    assertTrue(IpWhitelist.isAllowed("192.168.1.10"));
+    assertFalse(IpWhitelist.isAllowed("8.8.8.8"));
   }
 }

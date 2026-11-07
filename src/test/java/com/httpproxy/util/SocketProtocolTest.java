@@ -22,23 +22,26 @@ class SocketProtocolTest {
     final byte[] second = "second".getBytes(StandardCharsets.UTF_8);
     final byte[] wire = encode(Packet.request(1L, first), Packet.sseChunk(2L, second));
 
-    final SocketProtocol protocol = decode(wire);
-    final Packet firstPacket = protocol.receive();
-    final Packet secondPacket = protocol.receive();
+    try (SocketProtocol protocol = decode(wire)) {
+      final Packet firstPacket = protocol.receive();
+      final Packet secondPacket = protocol.receive();
 
-    assertEquals(FrameType.REQUEST, firstPacket.type());
-    assertEquals(1L, firstPacket.sessionId());
-    assertArrayEquals(first, firstPacket.payload());
-    assertEquals(FrameType.SSE_CHUNK, secondPacket.type());
-    assertEquals(2L, secondPacket.sessionId());
-    assertArrayEquals(second, secondPacket.payload());
+      assertEquals(FrameType.REQUEST, firstPacket.type());
+      assertEquals(1L, firstPacket.sessionId());
+      assertArrayEquals(first, firstPacket.payload());
+      assertEquals(FrameType.SSE_CHUNK, secondPacket.type());
+      assertEquals(2L, secondPacket.sessionId());
+      assertArrayEquals(second, secondPacket.payload());
+    }
   }
 
   @Test
   void heartbeatReturnsNull() throws IOException {
     final byte[] wire = encode(Packet.HEARTBEAT);
 
-    assertNull(decode(wire).receive());
+    try (SocketProtocol protocol = decode(wire)) {
+      assertNull(protocol.receive());
+    }
   }
 
   @Test
@@ -51,11 +54,11 @@ class SocketProtocolTest {
     final int frames = 100;
 
     final ByteArrayOutputStream out = new ByteArrayOutputStream();
-    final SocketProtocol protocol = new SocketProtocol(new ByteArrayInputStream(new byte[0]), out);
-    for (int i = 0; i < frames; i++) {
-      protocol.send(Packet.sseChunk(i, chunk));
+    try (SocketProtocol protocol = new SocketProtocol(new ByteArrayInputStream(new byte[0]), out)) {
+      for (int i = 0; i < frames; i++) {
+        protocol.send(Packet.sseChunk(i, chunk));
+      }
     }
-    protocol.close();
 
     final int uncompressed = chunk.length * frames;
     assertTrue(
@@ -75,19 +78,21 @@ class SocketProtocolTest {
     }
     final byte[] wire = encode(Packet.sseChunk(9L, chunk));
 
-    final Packet packet = decode(wire).receive();
+    try (SocketProtocol protocol = decode(wire)) {
+      final Packet packet = protocol.receive();
 
-    assertEquals(9L, packet.sessionId());
-    assertArrayEquals(chunk, packet.payload());
+      assertEquals(9L, packet.sessionId());
+      assertArrayEquals(chunk, packet.payload());
+    }
   }
 
   private static byte[] encode(final Packet... packets) throws IOException {
     final ByteArrayOutputStream out = new ByteArrayOutputStream();
-    final SocketProtocol protocol = new SocketProtocol(new ByteArrayInputStream(new byte[0]), out);
-    for (final Packet packet : packets) {
-      protocol.send(packet);
+    try (SocketProtocol protocol = new SocketProtocol(new ByteArrayInputStream(new byte[0]), out)) {
+      for (final Packet packet : packets) {
+        protocol.send(packet);
+      }
     }
-    protocol.close();
     return out.toByteArray();
   }
 

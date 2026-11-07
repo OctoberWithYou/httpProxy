@@ -1,6 +1,7 @@
 package com.httpproxy.monitor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.InetAddress;
@@ -76,5 +77,39 @@ class MetricsComponentsTest {
 
     assertEquals(0.0, window.rate("missing", 1), 0.001);
     assertTrue(window.series("missing", 1).isEmpty());
+  }
+
+  @Test
+  void normalizesMethodsToStandardOrOther() {
+    for (final String method :
+        List.of("GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", "TRACE", "CONNECT")) {
+      assertEquals(method, Monitor.normalizeMethod(method));
+    }
+    assertEquals("OTHER", Monitor.normalizeMethod("BREW"));
+    assertEquals("OTHER", Monitor.normalizeMethod("get"));
+    assertEquals("OTHER", Monitor.normalizeMethod(""));
+    assertEquals("OTHER", Monitor.normalizeMethod(null));
+  }
+
+  @Test
+  void sseTrackerOnlyAbortsAfterHeadersSent() {
+    final Monitor.SseStreamTracker tracker = new Monitor.SseStreamTracker();
+
+    assertFalse(tracker.headersSent());
+    // 头未发送的异常不能计入 aborted
+    assertFalse(tracker.abortIfStarted());
+
+    tracker.markStarted(200);
+    assertTrue(tracker.headersSent());
+    tracker.complete();
+    assertFalse(tracker.headersSent());
+    // 正常完成后再异常不能误记 aborted
+    assertFalse(tracker.abortIfStarted());
+
+    tracker.markStarted(200);
+    assertTrue(tracker.headersSent());
+    assertTrue(tracker.abortIfStarted());
+    // 同一个流重复异常只记一次
+    assertFalse(tracker.abortIfStarted());
   }
 }

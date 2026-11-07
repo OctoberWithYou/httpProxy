@@ -20,7 +20,9 @@ public final class MetricsFileWriter {
 
   public MetricsFileWriter(final Path file) {
     this.file = file.toAbsolutePath();
-    this.temp = this.file.resolveSibling(this.file.getFileName() + ".tmp");
+    // 临时文件名带 PID，避免多个进程写同一目录时互相覆盖临时文件
+    this.temp =
+        this.file.resolveSibling(this.file.getFileName() + ".tmp." + ProcessHandle.current().pid());
     try {
       final Path parent = this.file.getParent();
       if (parent != null) {
