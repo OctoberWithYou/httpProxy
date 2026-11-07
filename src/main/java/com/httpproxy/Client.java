@@ -1,5 +1,6 @@
 package com.httpproxy;
 
+import com.httpproxy.monitor.Monitor;
 import com.httpproxy.pojo.Packet;
 import com.httpproxy.protocol.FrameType;
 import com.httpproxy.protocol.TunnelHandshake;
@@ -38,6 +39,7 @@ public class Client {
   private Client() {}
 
   public static void start(final String serverAddress) throws Exception {
+    Monitor.start("client");
     final ServerEndpoint endpoint = parseServerAddress(serverAddress);
 
     log.info("Starting SSL Client (SSLSocket mode)");
@@ -94,6 +96,7 @@ public class Client {
       log.info("- 检查证书有效期和 CN/SAN 配置");
       throw e;
     } catch (IOException e) {
+      Monitor.error();
       log.error("Connection Error: {}", e.getMessage(), e);
       throw e;
     } finally {

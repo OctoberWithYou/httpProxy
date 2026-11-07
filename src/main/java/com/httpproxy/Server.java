@@ -1,5 +1,6 @@
 package com.httpproxy;
 
+import com.httpproxy.monitor.Monitor;
 import com.httpproxy.protocol.TunnelHandshake;
 import com.httpproxy.util.SocketProtocol;
 import java.io.FileInputStream;
@@ -72,6 +73,7 @@ public class Server {
         socketThreadPool.submit(() -> handleClient(clientSocket));
       }
     } catch (Throwable e) {
+      Monitor.error();
       log.error("Server Error {}", e.getMessage(), e);
       throw e;
     } finally {

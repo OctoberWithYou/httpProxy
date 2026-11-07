@@ -1,5 +1,6 @@
 package com.httpproxy;
 
+import com.httpproxy.monitor.Monitor;
 import com.httpproxy.pojo.HttpRequestRecord;
 import com.httpproxy.pojo.HttpResponseRecord;
 import com.httpproxy.util.HeaderPolicy;
@@ -60,6 +61,8 @@ public class HttpClientProxy {
           requestRecord.body() != null ? requestRecord.body().length : 0);
 
       final HttpRequest request = prepareRequest(requestRecord);
+      Monitor.targetRequestStarted();
+      Monitor.targetRequestBytes(requestRecord.body() != null ? requestRecord.body().length : 0);
       log.debug(
           "requestLocal: prepared request uri={}, method={}", request.uri(), request.method());
 
@@ -88,6 +91,7 @@ public class HttpClientProxy {
         forwardNormal(response, forwardHeaders, callback);
       }
     } catch (Exception e) {
+      Monitor.targetFailed();
       log.error("Local request forwarding failed: {}", e.getMessage(), e);
       callback.apply(HttpResponseRecord.normal(500, "", "", new HashMap<>(), null));
     }
@@ -115,6 +119,7 @@ public class HttpClientProxy {
       while ((bytesRead = inputStream.read(buffer)) != -1) {
         final byte[] chunk = Arrays.copyOf(buffer, bytesRead);
         totalBytes += bytesRead;
+        Monitor.targetSseEvent(bytesRead);
         log.debug("requestLocal: SSE event bytesRead={}, totalBytes={}", bytesRead, totalBytes);
         callback.apply(HttpResponseRecord.sseEvent(chunk));
       }
@@ -132,8 +137,12 @@ public class HttpClientProxy {
       final Function<HttpResponseRecord, Void> callback)
       throws Exception {
     log.debug("requestLocal: normal response, reading body...");
-    final byte[] body = response.body().readAllBytes();
+    final byte[] body;
+    try (InputStream inputStream = response.body()) {
+      body = inputStream.readAllBytes();
+    }
     log.debug("requestLocal: normal response bodyLen={}", body.length);
+    Monitor.targetResponseBytes(body.length);
     if (body.length < DEBUG_BODY_LIMIT && log.isDebugEnabled()) {
       log.debug(
           "requestLocal: normal response body content: {}",

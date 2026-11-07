@@ -1,5 +1,6 @@
 package com.httpproxy;
 
+import com.httpproxy.monitor.Monitor;
 import com.sun.net.httpserver.HttpsConfigurator;
 import com.sun.net.httpserver.HttpsParameters;
 import com.sun.net.httpserver.HttpsServer;
@@ -29,6 +30,7 @@ public class HttpServerProxy {
   private HttpServerProxy() {}
 
   public static void start() throws Exception {
+    Monitor.start("server");
     log.info("Starting HttpServerProxy...");
 
     // 初始化 IP 白名单（从配置文件读取，支持热加载）

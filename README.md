@@ -215,6 +215,31 @@ keytool -exportcert -alias httpProxyCert -keystore keystore.jks -file cert.cer
 <Logger name="com.httpproxy" level="INFO" additivity="false">
 ```
 
+## 监控指标
+
+`com.httpproxy.monitor` 每 30 秒打印一行汇总日志，覆盖：
+
+- HTTP 入口：请求数、白名单拦截数、请求/响应字节、完成/失败数、耗时；
+- 隧道：双向帧数、压缩后线上字节、原始 payload 字节、心跳数、连接开关数；
+- 目标端：请求数、请求/响应字节、SSE 事件数、失败数；
+- JVM：线程数、堆使用量与上限；
+- 残留观测：`server.tasks`（在途会话数）、`server.packets`（待分发队列长度）。
+
+调整间隔：
+
+```bash
+java -Dhttpproxy.monitor.interval.seconds=10 -jar http-proxy.jar server
+```
+
+示例：
+
+```
+monitor role=server interval=30s http.requests=2(+1) http.blocked=0(+0) ...
+tunnel.bytesOut=97(+21) tunnel.bytesIn=275(+109) ... server.tasks=0 server.packets=0 threads=17 heapUsedMb=20
+```
+
+指标只做 `LongAdder` 自增和每 30 秒一次的汇总，热路径不构造字符串、不做采样。
+
 **日志输出示例：**
 
 ```

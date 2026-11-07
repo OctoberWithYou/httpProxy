@@ -2,12 +2,16 @@ package com.httpproxy.util;
 
 import com.github.luben.zstd.ZstdInputStreamNoFinalizer;
 import com.github.luben.zstd.ZstdOutputStreamNoFinalizer;
+import com.httpproxy.monitor.CountingInputStream;
+import com.httpproxy.monitor.CountingOutputStream;
+import com.httpproxy.monitor.Monitor;
 import com.httpproxy.pojo.Packet;
 import com.httpproxy.protocol.FrameCodec;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
 import lombok.extern.slf4j.Slf4j;
 
@@ -27,8 +31,11 @@ public class SocketProtocol implements Closeable {
   /** 512KB 窗口 = 2^19 */
   private static final int WINDOW_LOG = 19;
 
+  private final CountingInputStream countingInput;
+  private final CountingOutputStream countingOutput;
   private final ZstdInputStreamNoFinalizer inputStream;
   private final ZstdOutputStreamNoFinalizer outputStream;
+  private final AtomicBoolean closed = new AtomicBoolean(false);
   private final ReentrantLock inputStreamLock = new ReentrantLock();
   private final ReentrantLock outputStreamLock = new ReentrantLock();
 
@@ -39,19 +46,25 @@ public class SocketProtocol implements Closeable {
    */
   public SocketProtocol(final InputStream rawInput, final OutputStream rawOutput)
       throws IOException {
-    this.inputStream = new ZstdInputStreamNoFinalizer(rawInput);
-    this.outputStream = new ZstdOutputStreamNoFinalizer(rawOutput, COMPRESSION_LEVEL);
+    this.countingInput = new CountingInputStream(rawInput);
+    this.countingOutput = new CountingOutputStream(rawOutput);
+    this.inputStream = new ZstdInputStreamNoFinalizer(countingInput);
+    this.outputStream = new ZstdOutputStreamNoFinalizer(countingOutput, COMPRESSION_LEVEL);
     this.outputStream.setCloseFrameOnFlush(false);
     this.outputStream.setWindowLog(WINDOW_LOG);
+    Monitor.tunnelOpened();
   }
 
   /** 发送数据包 */
   public void send(final Packet packet) throws IOException {
     outputStreamLock.lock();
     try {
+      final long bytesBefore = countingOutput.count();
       FrameCodec.write(outputStream, packet);
       // 只 flush 到 zstd 块边界，不结束压缩帧，字典继续跨帧生效
       outputStream.flush();
+      Monitor.tunnelBytesOut(countingOutput.count() - bytesBefore);
+      Monitor.tunnelPacketSent(packet.isHeartbeat(), packet.payload().length);
       if (packet.isHeartbeat()) {
         log.info("Sent heartbeat packet");
       }
@@ -74,7 +87,10 @@ public class SocketProtocol implements Closeable {
   public Packet receive() throws IOException {
     inputStreamLock.lock();
     try {
+      final long bytesBefore = countingInput.count();
       final Packet packet = FrameCodec.read(inputStream);
+      Monitor.tunnelBytesIn(countingInput.count() - bytesBefore);
+      Monitor.tunnelPacketReceived(packet.isHeartbeat(), packet.payload().length);
       // 心跳包特殊处理：记录日志并返回 null 让调用方继续等待
       if (packet.isHeartbeat()) {
         log.info("Received heartbeat packet");
@@ -88,6 +104,10 @@ public class SocketProtocol implements Closeable {
 
   @Override
   public void close() throws IOException {
+    if (!closed.compareAndSet(false, true)) {
+      return;
+    }
+    Monitor.tunnelClosed();
     IOException failure = null;
     outputStreamLock.lock();
     try {
