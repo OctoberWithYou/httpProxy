@@ -215,31 +215,6 @@ keytool -exportcert -alias httpProxyCert -keystore keystore.jks -file cert.cer
 <Logger name="com.httpproxy" level="INFO" additivity="false">
 ```
 
-## 监控指标
-
-`com.httpproxy.monitor` 每 30 秒打印一行汇总日志，覆盖：
-
-- HTTP 入口：请求数、白名单拦截数、请求/响应字节、完成/失败数、耗时；
-- 隧道：双向帧数、压缩后线上字节、原始 payload 字节、心跳数、连接开关数；
-- 目标端：请求数、请求/响应字节、SSE 事件数、失败数；
-- JVM：线程数、堆使用量与上限；
-- 残留观测：`server.tasks`（在途会话数）、`server.packets`（待分发队列长度）。
-
-调整间隔：
-
-```bash
-java -Dhttpproxy.monitor.interval.seconds=10 -jar http-proxy.jar server
-```
-
-示例：
-
-```
-monitor role=server interval=30s http.requests=2(+1) http.blocked=0(+0) ...
-tunnel.bytesOut=97(+21) tunnel.bytesIn=275(+109) ... server.tasks=0 server.packets=0 threads=17 heapUsedMb=20
-```
-
-指标只做 `LongAdder` 自增和每 30 秒一次的汇总，热路径不构造字符串、不做采样。
-
 **日志输出示例：**
 
 ```
@@ -247,6 +222,93 @@ tunnel.bytesOut=97(+21) tunnel.bytesIn=275(+109) ... server.tasks=0 server.packe
 2026-04-29 10:22:26.522 [pool-2-thread-1] INFO  IpWhitelist - IP matched: 121.15.186.83
 2026-04-29 10:52:21.702 [heartbeat-/121.15.186.83] INFO  Server - Heartbeat sent to /121.15.186.83
 ```
+
+## 监控指标
+
+监控模块位于 `com.httpproxy.monitor`，分实时面板和历史趋势两层。
+
+### 实时面板 `metrics.log`
+
+每 10 秒原子覆盖一次，中文分区展示，适合：
+
+```bash
+watch -n 1 cat metrics.log
+```
+
+面板包含请求量/速率/延迟分桶、1m/10m/1h/24h 趋势、SSE、隧道压缩率、IP Top、路径 Top、错误分类、JVM、存储健康度。
+服务端文件展示请求/SSE 指标，客户端文件展示目标端指标。
+
+### 历史趋势 `metrics.db`
+
+SQLite 每 10 秒异步写入一批增量数据，默认保留 7 天。主要表：
+
+| 表 | 用途 |
+|---|---|
+| `metric_samples` | 总/增量/速率/gauge/分桶时间序列 |
+| `ip_usage` | 每周期 Top N + overflow 的 IP 用量 |
+| `path_usage` | 每周期 Top N + overflow 的路径用量 |
+| `error_stats` | 错误分类计数 |
+
+内置视图：`v_requests_1m`、`v_metric_1m`。
+
+常用趋势查询：
+
+```sql
+-- 每分钟请求数（最近 60 分钟）
+SELECT bucket, requests FROM v_requests_1m ORDER BY bucket DESC LIMIT 60;
+
+-- 任意指标的一分钟聚合（例如隧道出向字节）
+SELECT bucket, value FROM v_metric_1m
+WHERE role = 'server' AND name = 'tunnel.bytesOut'
+ORDER BY bucket DESC LIMIT 60;
+
+-- IP 请求趋势
+SELECT ts / 60 * 60 AS bucket, ip, SUM(requests) AS requests
+FROM ip_usage
+GROUP BY bucket, ip
+ORDER BY bucket DESC, requests DESC
+LIMIT 50;
+
+-- 错误分类趋势
+SELECT ts / 60 * 60 AS bucket, category, SUM(count) AS count
+FROM error_stats
+GROUP BY bucket, category
+ORDER BY bucket DESC;
+```
+
+### 配置
+
+| 系统属性 | 默认值 | 说明 |
+|---|---|---|
+| `httpproxy.metrics.enabled` | `true` | 是否启用监控 |
+| `httpproxy.metrics.interval.seconds` | `10` | 面板/落库周期 |
+| `httpproxy.metrics.file` | `metrics.log` | 实时面板文件 |
+| `httpproxy.metrics.db` | `metrics.db` | SQLite 文件 |
+| `httpproxy.metrics.retention.days` | `7` | 历史保留天数 |
+| `httpproxy.metrics.maxIps` | `10000` | 内存中 IP 基数上限 |
+| `httpproxy.metrics.maxPaths` | `1000` | 内存中路径基数上限 |
+| `httpproxy.metrics.storeTopIps` | `100` | 每周期落库 IP 数 |
+| `httpproxy.metrics.storeTopPaths` | `100` | 每周期落库路径数 |
+| `httpproxy.metrics.fileTopIps` | `10` | 面板展示 IP 数 |
+| `httpproxy.metrics.fileTopPaths` | `10` | 面板展示路径数 |
+
+示例：
+
+```bash
+java -Dhttpproxy.metrics.interval.seconds=10 \
+     -Dhttpproxy.metrics.file=metrics-server.log \
+     -Dhttpproxy.metrics.db=metrics-server.db \
+     -jar http-proxy.jar server
+```
+
+### 性能约束
+
+- 业务线程只做 `LongAdder`/`AtomicLong` 自增和当前周期 map 查找；
+- 1 秒采样线程只读取累计值，10 秒汇总线程负责格式化与落队；
+- SQLite 写入独立线程 + 有界队列（满则丢弃并计数），不会阻塞主链路；
+- per-IP/per-path 只保留当前周期，上限溢出归入 `__overflow__`。
+
+监控输出文件与数据库已在 `.gitignore` 中忽略，不会提交。
 
 ## 常见问题
 

@@ -52,6 +52,8 @@ public class HttpClientProxy {
    */
   public static void requestLocal(
       final HttpRequestRecord requestRecord, final Function<HttpResponseRecord, Void> callback) {
+    final long targetStartNanos = System.nanoTime();
+    Monitor.targetStarted(requestRecord.body() != null ? requestRecord.body().length : 0);
     try {
       log.debug(
           "requestLocal: method={}, path={}, headers={}, bodyLen={}",
@@ -61,8 +63,6 @@ public class HttpClientProxy {
           requestRecord.body() != null ? requestRecord.body().length : 0);
 
       final HttpRequest request = prepareRequest(requestRecord);
-      Monitor.targetRequestStarted();
-      Monitor.targetRequestBytes(requestRecord.body() != null ? requestRecord.body().length : 0);
       log.debug(
           "requestLocal: prepared request uri={}, method={}", request.uri(), request.method());
 
@@ -85,20 +85,23 @@ public class HttpClientProxy {
       final Map<String, List<String>> forwardHeaders =
           HeaderPolicy.filterResponseHeaders(responseHeaders);
 
+      final int responseBytes;
       if (isSse) {
-        forwardSse(response, forwardHeaders, callback);
+        responseBytes = forwardSse(response, forwardHeaders, callback);
       } else {
-        forwardNormal(response, forwardHeaders, callback);
+        responseBytes = forwardNormal(response, forwardHeaders, callback);
       }
+      Monitor.targetCompleted(
+          response.statusCode(), responseBytes, System.nanoTime() - targetStartNanos);
     } catch (Exception e) {
-      Monitor.targetFailed();
+      Monitor.targetFailed(System.nanoTime() - targetStartNanos);
       log.error("Local request forwarding failed: {}", e.getMessage(), e);
       callback.apply(HttpResponseRecord.normal(500, "", "", new HashMap<>(), null));
     }
   }
 
   /** SSE：先发头，再逐块透传事件，最后发结束标记 */
-  private static void forwardSse(
+  private static int forwardSse(
       final HttpResponse<InputStream> response,
       final Map<String, List<String>> responseHeaders,
       final Function<HttpResponseRecord, Void> callback)
@@ -112,10 +115,10 @@ public class HttpClientProxy {
             responseHeaders));
 
     // 读取 SSE 流 - 直接透传
+    int totalBytes = 0;
     try (InputStream inputStream = response.body()) {
       final byte[] buffer = new byte[SSE_BUFFER_SIZE];
       int bytesRead;
-      int totalBytes = 0;
       while ((bytesRead = inputStream.read(buffer)) != -1) {
         final byte[] chunk = Arrays.copyOf(buffer, bytesRead);
         totalBytes += bytesRead;
@@ -128,10 +131,11 @@ public class HttpClientProxy {
 
     log.debug("requestLocal: SSE stream end, calling callback with sseEnd");
     callback.apply(HttpResponseRecord.sseEnd());
+    return totalBytes;
   }
 
   /** 普通响应：整体读入后一次性回调 */
-  private static void forwardNormal(
+  private static int forwardNormal(
       final HttpResponse<InputStream> response,
       final Map<String, List<String>> responseHeaders,
       final Function<HttpResponseRecord, Void> callback)
@@ -142,7 +146,6 @@ public class HttpClientProxy {
       body = inputStream.readAllBytes();
     }
     log.debug("requestLocal: normal response bodyLen={}", body.length);
-    Monitor.targetResponseBytes(body.length);
     if (body.length < DEBUG_BODY_LIMIT && log.isDebugEnabled()) {
       log.debug(
           "requestLocal: normal response body content: {}",
@@ -157,6 +160,7 @@ public class HttpClientProxy {
             responseHeaders,
             body));
     log.debug("requestLocal: callback completed");
+    return body.length;
   }
 
   /** 复制响应头为可序列化的 Map（避免持有 HttpResponse 内部视图） */

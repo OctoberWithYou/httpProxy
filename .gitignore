@@ -13,3 +13,11 @@ server.log
 *.pem
 *.key
 truststore*
+
+# 监控输出
+metrics*.log
+metrics*.db
+metrics*.db-wal
+metrics*.db-shm
+*.db-wal
+*.db-shm

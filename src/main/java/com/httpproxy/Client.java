@@ -96,7 +96,7 @@ public class Client {
       log.info("- 检查证书有效期和 CN/SAN 配置");
       throw e;
     } catch (IOException e) {
-      Monitor.error();
+      Monitor.error("tunnel.connection");
       log.error("Connection Error: {}", e.getMessage(), e);
       throw e;
     } finally {
@@ -168,6 +168,7 @@ public class Client {
                 Thread.currentThread().interrupt();
               } catch (IOException e) {
                 log.warn("Heartbeat failed for {}: {}", serverHost, e.getMessage());
+                Monitor.error("tunnel.heartbeat");
               }
             },
             "heartbeat-" + serverHost);

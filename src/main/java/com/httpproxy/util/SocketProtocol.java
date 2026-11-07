@@ -64,7 +64,7 @@ public class SocketProtocol implements Closeable {
       // 只 flush 到 zstd 块边界，不结束压缩帧，字典继续跨帧生效
       outputStream.flush();
       Monitor.tunnelBytesOut(countingOutput.count() - bytesBefore);
-      Monitor.tunnelPacketSent(packet.isHeartbeat(), packet.payload().length);
+      Monitor.tunnelPacketSent(packet.type(), packet.payload().length);
       if (packet.isHeartbeat()) {
         log.info("Sent heartbeat packet");
       }
@@ -90,7 +90,7 @@ public class SocketProtocol implements Closeable {
       final long bytesBefore = countingInput.count();
       final Packet packet = FrameCodec.read(inputStream);
       Monitor.tunnelBytesIn(countingInput.count() - bytesBefore);
-      Monitor.tunnelPacketReceived(packet.isHeartbeat(), packet.payload().length);
+      Monitor.tunnelPacketReceived(packet.type(), packet.payload().length);
       // 心跳包特殊处理：记录日志并返回 null 让调用方继续等待
       if (packet.isHeartbeat()) {
         log.info("Received heartbeat packet");

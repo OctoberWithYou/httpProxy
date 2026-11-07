@@ -1,6 +1,7 @@
 package com.httpproxy;
 
 import com.httpproxy.monitor.Monitor;
+import com.httpproxy.monitor.RequestContext;
 import com.httpproxy.pojo.HttpResponseRecord;
 import com.httpproxy.pojo.Packet;
 import com.httpproxy.util.HeaderPolicy;
@@ -78,11 +79,11 @@ public class ForwardRequestHandler implements HttpHandler {
                   PACKETS.put(receive);
                 }
               } catch (IOException e) {
-                Monitor.error();
+                Monitor.error("tunnel.receive");
                 log.error("Error receiving packet: {}", e.getMessage());
                 throw new RuntimeException(e);
               } catch (InterruptedException e) {
-                Monitor.error();
+                Monitor.error("tunnel.receive");
                 log.error("Error receiving packet: {}", e.getMessage());
                 Thread.currentThread().interrupt();
                 throw new RuntimeException(e);
@@ -108,7 +109,7 @@ public class ForwardRequestHandler implements HttpHandler {
                   }
                 }
               } catch (InterruptedException e) {
-                Monitor.error();
+                Monitor.error("dispatch");
                 log.error("Error receiving packet: {}", e.getMessage());
                 Thread.currentThread().interrupt();
                 throw new RuntimeException(e);
@@ -120,20 +121,18 @@ public class ForwardRequestHandler implements HttpHandler {
 
   @Override
   public void handle(final HttpExchange exchange) throws IOException {
-    Monitor.httpRequestReceived();
+    final String ip = Monitor.normalizeIp(exchange.getRemoteAddress());
     if (!isAllowed(exchange)) {
-      Monitor.httpRequestBlocked();
+      Monitor.requestBlocked(ip);
       log.warn("Blocked request from {} (IP not in whitelist)", exchange.getRemoteAddress());
       writeForbidden(exchange);
       return;
     }
 
     final long sessionId = SESSION_IDS.getAndIncrement();
-    log.info(
-        "Received {} request for {} from {}",
-        exchange.getRequestMethod(),
-        exchange.getRequestURI().getPath(),
-        exchange.getRemoteAddress());
+    final String method = exchange.getRequestMethod();
+    final String path = exchange.getRequestURI().getPath();
+    log.info("Received {} request for {} from {}", method, path, exchange.getRemoteAddress());
 
     final byte[] request = HttpSerializer.serializeRequest(exchange);
     final Packet packet = Packet.request(sessionId, request);
@@ -142,23 +141,27 @@ public class ForwardRequestHandler implements HttpHandler {
     }
 
     // 必须先登记回调再发送：快速响应若在 put 之前到达会被丢弃，导致 task 永久残留
-    final long startNanos = System.nanoTime();
-    Monitor.httpRequestBytes(request.length);
-    TASKS.put(sessionId, receiveCallback(sessionId, exchange, startNanos));
+    final RequestContext context =
+        new RequestContext(
+            ip, Monitor.normalizePath(path), method, request.length, System.nanoTime());
+    Monitor.requestStarted(context);
+    TASKS.put(sessionId, receiveCallback(sessionId, exchange, context));
     try {
       socketProtocols.send(packet);
     } catch (IOException e) {
-      cleanupFailedRequest(sessionId, exchange);
+      cleanupFailedRequest(sessionId, exchange, context);
       throw e;
     } catch (RuntimeException e) {
-      cleanupFailedRequest(sessionId, exchange);
+      cleanupFailedRequest(sessionId, exchange, context);
       throw e;
     }
   }
 
   /** 发送失败时清理已登记的回调与 exchange */
-  private static void cleanupFailedRequest(final long sessionId, final HttpExchange exchange) {
+  private static void cleanupFailedRequest(
+      final long sessionId, final HttpExchange exchange, final RequestContext context) {
     TASKS.remove(sessionId);
+    Monitor.requestAborted(context, "tunnel.send");
     try {
       exchange.close();
     } catch (Exception e) {
@@ -181,8 +184,9 @@ public class ForwardRequestHandler implements HttpHandler {
 
   /** 构造单个 session 的响应回调 */
   private Function<Packet, Void> receiveCallback(
-      final long sessionId, final HttpExchange exchange, final long startNanos) {
+      final long sessionId, final HttpExchange exchange, final RequestContext context) {
     return receive -> {
+      HttpResponseRecord response = null;
       try {
         log.debug(
             "receiveCallback triggered for sessionId={}",
@@ -197,11 +201,11 @@ public class ForwardRequestHandler implements HttpHandler {
           exchange.sendResponseHeaders(500, -1);
           exchange.close();
           TASKS.remove(sessionId);
-          Monitor.requestFailed();
+          Monitor.requestAborted(context, "tunnel.receive");
           return null;
         }
 
-        final HttpResponseRecord response = HttpSerializer.toResponseRecord(receive);
+        response = HttpSerializer.toResponseRecord(receive);
 
         log.debug(
             "Processing response: isSse={}, isSseEnd={}, statusCode={}, hasHeaders={}, hasBody={}",
@@ -212,13 +216,16 @@ public class ForwardRequestHandler implements HttpHandler {
             response.body() != null);
 
         if (response.isSse()) {
-          handleSseResponse(exchange, receive.sessionId(), response, startNanos);
+          handleSseResponse(exchange, receive.sessionId(), response, context);
         } else {
-          handleNormalResponse(exchange, receive.sessionId(), response, startNanos);
+          handleNormalResponse(exchange, receive.sessionId(), response, context);
         }
         return null;
       } catch (Throwable e) {
-        Monitor.requestFailed();
+        if (response != null && response.isSse()) {
+          Monitor.sseStreamAborted();
+        }
+        Monitor.requestAborted(context, "handle.error");
         log.error(
             "Error handling request: sessionId={}, error={}",
             receive != null ? receive.sessionId() : "null",
@@ -235,7 +242,7 @@ public class ForwardRequestHandler implements HttpHandler {
       final HttpExchange exchange,
       final long sessionId,
       final HttpResponseRecord response,
-      final long startNanos)
+      final RequestContext context)
       throws IOException {
     if (!response.isSseEnd() && response.headers() != null) {
       log.debug("SSE stream start: setting headers");
@@ -244,19 +251,19 @@ public class ForwardRequestHandler implements HttpHandler {
           "SSE stream start: sending response headers with statusCode={}, contentLength=0 (chunked)",
           response.statusCode());
       exchange.sendResponseHeaders(response.statusCode(), 0); // chunked 模式
+      Monitor.sseStreamStarted(response.statusCode());
       log.debug("SSE stream start: headers sent successfully");
     } else if (!response.isSseEnd() && response.body() != null) {
       log.debug("SSE event: writing body length={}", response.body().length);
       exchange.getResponseBody().write(response.body());
       exchange.getResponseBody().flush();
-      Monitor.sseEvent(response.body().length);
-      Monitor.httpResponseBytes(response.body().length);
+      Monitor.sseEvent(context, response.body().length);
       log.debug("SSE event: body written and flushed");
     } else if (response.isSseEnd()) {
       log.debug("SSE stream end: closing exchange for sessionId={}", sessionId);
       exchange.close();
       TASKS.remove(sessionId);
-      Monitor.requestCompleted(System.nanoTime() - startNanos);
+      Monitor.sseStreamCompleted(context);
       log.debug("SSE stream end: task removed for sessionId={}", sessionId);
       return;
     }
@@ -269,7 +276,7 @@ public class ForwardRequestHandler implements HttpHandler {
       final HttpExchange exchange,
       final long sessionId,
       final HttpResponseRecord response,
-      final long startNanos)
+      final RequestContext context)
       throws IOException {
     log.debug("Normal response: processing");
     if (response.headers() != null) {
@@ -296,8 +303,7 @@ public class ForwardRequestHandler implements HttpHandler {
       log.debug("Normal response: body written length={}", responseBody.length);
     }
     exchange.close();
-    Monitor.httpResponseBytes(contentLength);
-    Monitor.requestCompleted(System.nanoTime() - startNanos);
+    Monitor.requestCompleted(context, response.statusCode(), contentLength);
     log.debug("Normal response: exchange closed for sessionId={}", sessionId);
     TASKS.remove(sessionId);
     log.debug("Normal response: task removed for sessionId={}", sessionId);

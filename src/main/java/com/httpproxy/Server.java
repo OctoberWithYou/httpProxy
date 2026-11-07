@@ -73,7 +73,7 @@ public class Server {
         socketThreadPool.submit(() -> handleClient(clientSocket));
       }
     } catch (Throwable e) {
-      Monitor.error();
+      Monitor.error("server.fatal");
       log.error("Server Error {}", e.getMessage(), e);
       throw e;
     } finally {
@@ -110,6 +110,7 @@ public class Server {
 
       Single.notifyHttpProxyStart();
     } catch (IOException e) {
+      Monitor.error("tunnel.client");
       log.warn("Client Error {}", e.getMessage(), e);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
@@ -142,6 +143,7 @@ public class Server {
                 Thread.currentThread().interrupt();
               } catch (IOException e) {
                 log.warn("Heartbeat failed for {}: {}", clientIp, e.getMessage());
+                Monitor.error("tunnel.heartbeat");
               }
             },
             "heartbeat-" + clientIp);

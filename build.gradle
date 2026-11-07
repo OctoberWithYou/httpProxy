@@ -37,6 +37,8 @@ application {
 dependencies {
     // 隧道流式压缩
     implementation 'com.github.luben:zstd-jni:1.5.7-25'
+    // 指标异步落库
+    implementation 'org.xerial:sqlite-jdbc:3.54.1.0'
     // Lombok
     compileOnly 'org.projectlombok:lombok:1.18.48'
     annotationProcessor 'org.projectlombok:lombok:1.18.48'
