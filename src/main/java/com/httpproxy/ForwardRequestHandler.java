@@ -130,9 +130,27 @@ public class ForwardRequestHandler implements HttpHandler {
       log.trace("Sending request data: {}", new String(request, StandardCharsets.UTF_8));
     }
 
-    // 先发送后登记回调：保持原有执行顺序，避免改变请求/响应的可见时序
-    socketProtocols.send(packet);
+    // 必须先登记回调再发送：快速响应若在 put 之前到达会被丢弃，导致 task 永久残留
     TASKS.put(sessionId, receiveCallback(exchange));
+    try {
+      socketProtocols.send(packet);
+    } catch (IOException e) {
+      cleanupFailedRequest(sessionId, exchange);
+      throw e;
+    } catch (RuntimeException e) {
+      cleanupFailedRequest(sessionId, exchange);
+      throw e;
+    }
+  }
+
+  /** 发送失败时清理已登记的回调与 exchange */
+  private static void cleanupFailedRequest(final long sessionId, final HttpExchange exchange) {
+    TASKS.remove(sessionId);
+    try {
+      exchange.close();
+    } catch (Exception e) {
+      log.error("Error closing exchange: {}", e.getMessage());
+    }
   }
 
   /** IP 白名单校验；关闭时放行全部 */
