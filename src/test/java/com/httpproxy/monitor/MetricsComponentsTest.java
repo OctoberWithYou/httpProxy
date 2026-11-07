@@ -56,6 +56,8 @@ class MetricsComponentsTest {
         "/apps/anthropic/v1/messages", Monitor.normalizePath("/apps/anthropic/v1/messages"));
     assertEquals("/", Monitor.normalizePath(null));
     assertEquals("/", Monitor.normalizePath(""));
+    assertEquals("/a?b", Monitor.normalizePath("/a\rb"));
+    assertEquals("/x/123?", Monitor.normalizePath("/x/123\r"));
   }
 
   @Test

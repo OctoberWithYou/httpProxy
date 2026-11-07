@@ -336,6 +336,7 @@ public final class Monitor {
       return;
     }
     HTTP_REQUESTS.increment();
+    HTTP_REQUEST_BYTES.add(context.requestBytes());
     final long inFlight = REQUESTS_IN_FLIGHT.incrementAndGet();
     REQUESTS_IN_FLIGHT_PEAK.accumulateAndGet(inFlight, Math::max);
     METHODS.computeIfAbsent(normalizeMethod(context.method()), key -> new LongAdder()).increment();
@@ -588,14 +589,17 @@ public final class Monitor {
       return "/";
     }
     boolean hasDigit = false;
+    boolean hasControl = false;
     for (int i = 0; i < path.length(); i++) {
       final char c = path.charAt(i);
       if (c >= '0' && c <= '9') {
         hasDigit = true;
-        break;
+      }
+      if (c < 0x20 || c == 0x7F) {
+        hasControl = true;
       }
     }
-    if (!hasDigit) {
+    if (!hasDigit && !hasControl) {
       return path;
     }
     final StringBuilder result = new StringBuilder(Math.min(path.length(), 128));
@@ -609,17 +613,24 @@ public final class Monitor {
       }
       int end = index;
       boolean numeric = true;
+      boolean control = false;
       while (end < path.length() && path.charAt(end) != '/') {
         final char segmentChar = path.charAt(end);
         if (segmentChar < '0' || segmentChar > '9') {
           numeric = false;
         }
+        if (segmentChar < 0x20 || segmentChar == 0x7F) {
+          control = true;
+        }
         end++;
       }
-      if (numeric && end > index) {
+      if (numeric && !control && end > index) {
         result.append('#');
       } else {
-        result.append(path, index, Math.min(end, index + (128 - result.length())));
+        for (int i = index; i < end && result.length() < 128; i++) {
+          final char value = path.charAt(i);
+          result.append(value < 0x20 || value == 0x7F ? '?' : value);
+        }
       }
       index = end;
     }

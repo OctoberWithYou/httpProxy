@@ -44,7 +44,7 @@ class MetricsPipelineTest {
       Monitor.start("server");
 
       final RequestContext normal =
-          new RequestContext("127.0.0.1", "/hello", "GET", 0, System.nanoTime());
+          new RequestContext("127.0.0.1", "/hello", "GET", 123, System.nanoTime());
       Monitor.requestStarted(normal);
       Monitor.requestCompleted(normal, 200, 123L);
 
@@ -88,6 +88,21 @@ class MetricsPipelineTest {
       assertEquals(0L, scalar(database, "SELECT COUNT(*) FROM metric_samples WHERE value = 0"));
       // 不再写累计 totals
       assertEquals(0L, scalar(database, "SELECT COUNT(*) FROM metric_samples WHERE kind='total'"));
+      // 请求字节必须真实累加（回归：曾漏计导致面板显示 0 B）
+      await(
+          () ->
+              scalar(
+                      database,
+                      "SELECT COALESCE(SUM(value),0) FROM metric_samples "
+                          + "WHERE kind='delta' AND name='http.requestBytes'")
+                  > 0,
+          8);
+      assertEquals(
+          123L,
+          scalar(
+              database,
+              "SELECT COALESCE(SUM(value),0) FROM metric_samples "
+                  + "WHERE kind='delta' AND name='http.requestBytes'"));
       final String requestsDelta =
           "SELECT SUM(value) FROM metric_samples "
               + "WHERE kind='delta' AND name='http.requests' AND role='server'";

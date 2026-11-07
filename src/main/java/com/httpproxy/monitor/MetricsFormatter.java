@@ -715,7 +715,13 @@ public final class MetricsFormatter {
     if (value == null) {
       return "";
     }
-    return value.length() <= max ? value : value.substring(0, max - 3) + "...";
+    final StringBuilder safe = new StringBuilder(value.length());
+    for (int i = 0; i < value.length(); i++) {
+      final char c = value.charAt(i);
+      safe.append(c < 0x20 || c == 0x7F ? '?' : c);
+    }
+    final String clean = safe.toString();
+    return clean.length() <= max ? clean : clean.substring(0, max - 3) + "...";
   }
 
   private static String padRight(final String value, final int width) {
