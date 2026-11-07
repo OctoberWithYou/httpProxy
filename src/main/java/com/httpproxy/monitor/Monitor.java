@@ -156,6 +156,7 @@ public final class Monitor {
           "tunnel.bytesIn",
           "target.requests",
           "target.failures",
+          "target.responseBytes",
           "errors");
 
   static {

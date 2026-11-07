@@ -98,6 +98,7 @@ public final class MetricsFormatter {
       section(out, "趋势");
       row(out, "请求", trendLine(snapshot, "http.requests", false));
       row(out, "请求字节", trendLine(snapshot, "http.requestBytes", true));
+      row(out, "响应字节", trendLine(snapshot, "http.responseBytes", true));
       row(out, "SSE 事件", trendLine(snapshot, "sse.events", false));
       row(out, "错误", trendLine(snapshot, "errors", false));
 
@@ -194,6 +195,7 @@ public final class MetricsFormatter {
 
       section(out, "趋势");
       row(out, "目标请求", trendLine(snapshot, "target.requests", false));
+      row(out, "响应字节", trendLine(snapshot, "target.responseBytes", true));
       row(out, "错误", trendLine(snapshot, "errors", false));
     }
 
@@ -258,58 +260,58 @@ public final class MetricsFormatter {
     }
 
     if (server) {
-      section(out, "IP TOP " + topIps + (snapshot.ipsFromPreviousPeriod() ? "（最近一次非空快照）" : ""));
+      section(out, "IP TOP " + topIps + (snapshot.ipsFromPreviousPeriod() ? "（最近一次非空周期）" : ""));
       if (snapshot.ipsFromPreviousPeriod()) {
-        out.append("  注：本周期无 IP 数据，以下为最近一次非空快照\n");
+        out.append("  注：本周期无 IP 数据，以下为最近一次非空周期\n");
       }
       out.append("  ")
-          .append(padRight("IP", 22))
-          .append(padLeft("请求", 10))
-          .append(padLeft("拦截", 8))
-          .append(padLeft("请求字节", 14))
-          .append(padLeft("响应字节", 14))
-          .append(padLeft("错误", 8))
-          .append(padLeft("在途", 8))
+          .append(padRight("IP", 18))
+          .append(padLeft("请求", 8))
+          .append(padLeft("拦截", 6))
+          .append(padLeft("请求字节", 10))
+          .append(padLeft("响应字节", 10))
+          .append(padLeft("错误", 6))
+          .append(padLeft("在途", 6))
           .append('\n');
-      out.append("  ").append("─".repeat(84)).append('\n');
+      out.append("  ").append("─".repeat(66)).append('\n');
       if (snapshot.ips().isEmpty()) {
         out.append("  （暂无数据）\n");
       } else {
         for (final MetricsSnapshot.IpRow row : topIps(snapshot.ips(), topIps)) {
           out.append("  ")
-              .append(padRight(fit(row.ip(), 22), 22))
-              .append(padLeft(number(row.requests()), 10))
-              .append(padLeft(number(row.blocked()), 8))
-              .append(padLeft(bytes(row.requestBytes()), 14))
-              .append(padLeft(bytes(row.responseBytes()), 14))
-              .append(padLeft(number(row.errors()), 8))
-              .append(padLeft(number(row.inFlight()), 8))
+              .append(padRight(fit(row.ip(), 18), 18))
+              .append(padLeft(number(row.requests()), 8))
+              .append(padLeft(number(row.blocked()), 6))
+              .append(padLeft(bytes(row.requestBytes()), 10))
+              .append(padLeft(bytes(row.responseBytes()), 10))
+              .append(padLeft(number(row.errors()), 6))
+              .append(padLeft(number(row.inFlight()), 6))
               .append('\n');
         }
       }
 
-      section(out, "路径 TOP " + topPaths + (snapshot.pathsFromPreviousPeriod() ? "（最近一次非空快照）" : ""));
+      section(out, "路径 TOP " + topPaths + (snapshot.pathsFromPreviousPeriod() ? "（最近一次非空周期）" : ""));
       if (snapshot.pathsFromPreviousPeriod()) {
-        out.append("  注：本周期无路径数据，以下为最近一次非空快照\n");
+        out.append("  注：本周期无路径数据，以下为最近一次非空周期\n");
       }
       out.append("  ")
-          .append(padRight("路径", 44))
-          .append(padLeft("请求", 10))
-          .append(padLeft("请求字节", 14))
-          .append(padLeft("响应字节", 14))
-          .append(padLeft("错误", 8))
+          .append(padRight("路径", 34))
+          .append(padLeft("请求", 8))
+          .append(padLeft("请求字节", 10))
+          .append(padLeft("响应字节", 10))
+          .append(padLeft("错误", 6))
           .append('\n');
-      out.append("  ").append("─".repeat(90)).append('\n');
+      out.append("  ").append("─".repeat(70)).append('\n');
       if (snapshot.paths().isEmpty()) {
         out.append("  （暂无数据）\n");
       } else {
         for (final MetricsSnapshot.PathRow row : topPaths(snapshot.paths(), topPaths)) {
           out.append("  ")
-              .append(padRight(fit(row.path(), 44), 44))
-              .append(padLeft(number(row.requests()), 10))
-              .append(padLeft(bytes(row.requestBytes()), 14))
-              .append(padLeft(bytes(row.responseBytes()), 14))
-              .append(padLeft(number(row.errors()), 8))
+              .append(padRight(fit(row.path(), 34), 34))
+              .append(padLeft(number(row.requests()), 8))
+              .append(padLeft(bytes(row.requestBytes()), 10))
+              .append(padLeft(bytes(row.responseBytes()), 10))
+              .append(padLeft(number(row.errors()), 6))
               .append('\n');
         }
       }
@@ -393,7 +395,8 @@ public final class MetricsFormatter {
             + number(get(totals, "sse.streams.aborted")));
     row(out, "隧道", tunnelSummary(totals, gauges));
     row(out, "趋势 请求", compactTrendLine(snapshot, "http.requests", false));
-    row(out, "趋势 字节", compactTrendLine(snapshot, "http.requestBytes", true));
+    row(out, "趋势 请求字节", compactTrendLine(snapshot, "http.requestBytes", true));
+    row(out, "趋势 响应字节", compactTrendLine(snapshot, "http.responseBytes", true));
     row(out, "趋势 错误", compactTrendLine(snapshot, "errors", false));
   }
 
@@ -442,15 +445,22 @@ public final class MetricsFormatter {
             + bytes(get(totals, "target.sseBytes")));
     row(out, "隧道", tunnelSummary(totals, gauges));
     row(out, "趋势 目标请求", compactTrendLine(snapshot, "target.requests", false));
+    row(out, "趋势 响应字节", compactTrendLine(snapshot, "target.responseBytes", true));
     row(out, "趋势 错误", compactTrendLine(snapshot, "errors", false));
   }
 
   private static String tunnelSummary(
       final Map<String, Long> totals, final Map<String, Long> gauges) {
-    return "压缩率 "
-        + ratio(get(totals, "tunnel.bytesOut"), get(totals, "tunnel.payloadOut"))
+    return "出 "
+        + ratioCompact(get(totals, "tunnel.bytesOut"), get(totals, "tunnel.payloadOut"))
+        + "  ·  入 "
+        + ratioCompact(get(totals, "tunnel.bytesIn"), get(totals, "tunnel.payloadIn"))
         + "  ·  活跃 "
-        + get(gauges, "tunnel.active");
+        + get(gauges, "tunnel.active")
+        + "  ·  level "
+        + SocketProtocol.compressionLevel()
+        + "/"
+        + SocketProtocol.windowLabel();
   }
 
   private static void section(final StringBuilder out, final String title) {
@@ -647,6 +657,13 @@ public final class MetricsFormatter {
     }
     final double ratio = wire * 100.0 / payload;
     return String.format(Locale.ROOT, "%.1f%% (节省 %.1f%%)", ratio, 100.0 - ratio);
+  }
+
+  private static String ratioCompact(final long wire, final long payload) {
+    if (payload <= 0) {
+      return "-";
+    }
+    return String.format(Locale.ROOT, "%.1f%%", wire * 100.0 / payload);
   }
 
   private static String avg(final long sum, final long count, final String unit) {

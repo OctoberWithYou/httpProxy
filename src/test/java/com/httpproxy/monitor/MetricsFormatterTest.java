@@ -50,7 +50,7 @@ class MetricsFormatterTest {
   void marksReusedPreviousPeriodData() {
     final String text = new MetricsFormatter(10, 10).format(snapshot("server", true, true));
 
-    assertTrue(text.contains("（最近一次非空快照）"));
+    assertTrue(text.contains("（最近一次非空周期）"));
     assertTrue(text.contains("本周期无 IP 数据"));
     assertTrue(text.contains("本周期无路径数据"));
   }

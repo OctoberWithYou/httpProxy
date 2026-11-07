@@ -58,6 +58,8 @@ public class HttpProxyApplication {
     }
     if (args.length > 3) {
       applyCompressionLevel(args[3]);
+    } else {
+      logCompressionLevel();
     }
     log.info("Starting server...");
     // 线程名保持默认，既有日志按 [Thread-N] 检索
@@ -84,6 +86,8 @@ public class HttpProxyApplication {
     }
     if (args.length > 5) {
       applyCompressionLevel(args[5]);
+    } else {
+      logCompressionLevel();
     }
     Client.start(args[1]);
   }
@@ -94,15 +98,20 @@ public class HttpProxyApplication {
     SocketProtocol.setCompressionLevel(level);
     if (!raw.trim().equals(String.valueOf(level))) {
       log.warn(
-          "Invalid compression level '{}', using {} (range {}-{})",
+          "无效的压缩级别 '{}'，已回退到 {} (范围 {}-{})",
           raw,
           level,
           SocketProtocol.MIN_COMPRESSION_LEVEL,
           SocketProtocol.MAX_COMPRESSION_LEVEL);
     }
+    logCompressionLevel();
+  }
+
+  /** 启动时始终打印生效的压缩参数，未显式配置时也能看到默认值 */
+  private static void logCompressionLevel() {
     log.info(
-        "Compression level={}, window={}, range={}-{}",
-        level,
+        "压缩级别={}, 窗口={}, 范围={}-{}",
+        SocketProtocol.compressionLevel(),
         SocketProtocol.windowLabel(),
         SocketProtocol.MIN_COMPRESSION_LEVEL,
         SocketProtocol.MAX_COMPRESSION_LEVEL);
