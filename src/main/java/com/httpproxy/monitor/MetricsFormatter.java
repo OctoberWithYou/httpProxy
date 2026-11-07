@@ -1,5 +1,6 @@
 package com.httpproxy.monitor;
 
+import com.httpproxy.util.SocketProtocol;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -220,6 +221,10 @@ public final class MetricsFormatter {
             + ratio(get(totals, "tunnel.bytesOut"), get(totals, "tunnel.payloadOut"))
             + "  ·  入 "
             + ratio(get(totals, "tunnel.bytesIn"), get(totals, "tunnel.payloadIn")));
+    row(
+        out,
+        "压缩参数",
+        "level " + SocketProtocol.compressionLevel() + "  ·  窗口 " + SocketProtocol.windowLabel());
     row(
         out,
         "心跳",

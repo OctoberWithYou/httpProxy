@@ -7,7 +7,7 @@
 - **HTTPS 正向代理**：代理客户端 HTTPS 请求到目标服务器
 - **SSL/TLS 加密**：客户端与服务端通过 SSL 长连接通信，保证数据安全
 - **自定义二进制协议**：隧道内不再使用 Gson/JSON，请求/响应体按原始字节传输，去掉 Base64 膨胀
-- **zstd 流式压缩**：双向各一条持续 zstd 流（level 12 / 512KB 窗口），逐帧 flush，不引入批处理延迟
+- **zstd 流式压缩**：双向各一条持续 zstd 流（level 可配 1-22，默认 12），逐帧 flush，不引入批处理延迟
 - **带宽优化**：发送端提前过滤 hop-by-hop/受限头，SSE 读缓冲放大到 16KB
 - **IP 白名单**：支持单 IP 和 CIDR 格式，配置文件热加载（每 10 秒轮询）
 - **SSE 协议支持**：完整支持 Server-Sent Events 流式响应
@@ -66,6 +66,9 @@ java -jar http-proxy.jar server
 
 # 指定端口
 java -jar http-proxy.jar server 8444 8443
+
+# 指定端口与压缩级别（level 可选，1-22，默认 12）
+java -jar http-proxy.jar server 8444 8443 19
 ```
 
 **客户端（连接代理）：**
@@ -73,6 +76,9 @@ java -jar http-proxy.jar server 8444 8443
 ```bash
 # 连接代理服务器，转发到本地服务
 java -jar http-proxy.jar client proxy-server:8443 http localhost 8080
+
+# 指定压缩级别（最后一个参数）
+java -jar http-proxy.jar client proxy-server:8443 http localhost 8080 19
 ```
 
 ### 4. 使用代理
@@ -108,6 +114,26 @@ ANTHROPIC_BASE_URL="https://proxy-server:443/apps/anthropic"
 |------|--------|------|
 | HTTPS 端口 | 443 | 代理入口，接收外部 HTTPS 请求 |
 | TCP 端口 | 8443 | SSL 长连接端口，Client 连接此端口 |
+
+### 压缩级别（可选）
+
+命令行最后一个参数，默认 `12`，范围 `1-22`：
+
+```bash
+java -jar http-proxy.jar server <httpsPort> <tcpPort> [level]
+java -jar http-proxy.jar client <proxyIp[:port]> [schema host port] [level]
+```
+
+| level | zstd 窗口 | 说明 |
+|-------|-----------|------|
+| 1-12 | 512KB | 默认区间，CPU/带宽平衡 |
+| 13-15 | 1MB | 更高压缩比 |
+| 16-18 | 2MB | 压缩比更高，CPU 更高 |
+| 19-22 | 4MB | 最省带宽，CPU 最高 |
+
+- 两端 level 可以不同；zstd 解压不依赖压缩级别，每端只影响自己的发送方向。
+- 非法或越界值会告警并回退默认/钳制到 1-22。
+- 监控面板的隧道区会显示当前 `level` 与窗口。
 
 ## 项目结构
 
@@ -150,7 +176,7 @@ src/main/java/com/httpproxy/
 +--------+---------+-------------+----------+
 ```
 
-握手完成后，双方各自把输入/输出流包进一条**持续 zstd 流**（level 12，窗口 512KB，
+握手完成后，双方各自把输入/输出流包进一条**持续 zstd 流**（level 可配 1-22，默认 12；窗口随 level 放大，
 `closeFrameOnFlush=false` 让字典跨帧保留）；每帧写完立即 flush，接收端可马上解出该帧。
 
 ### 二进制帧
