@@ -111,4 +111,25 @@ class IpWhitelistTest {
     // 不匹配
     assertFalse(IpWhitelist.isAllowed("/192.168.1.101:8080"));
   }
+
+  @Test
+  void testBlankConfigDisablesWhitelist() {
+    IpWhitelist.loadFromString("192.168.1.100");
+    assertTrue(IpWhitelist.isEnabled());
+
+    IpWhitelist.loadFromString("");
+
+    assertFalse(IpWhitelist.isEnabled());
+    assertTrue(IpWhitelist.isAllowed("8.8.8.8:1234"));
+  }
+
+  @Test
+  void testSummaryContainsConfiguredRules() {
+    IpWhitelist.loadFromString("10.0.0.1\n10.0.0.0/8");
+
+    final String summary = IpWhitelist.getAllowedIps();
+
+    assertTrue(summary.contains("10.0.0.1"));
+    assertTrue(summary.contains("10.0.0.0/8"));
+  }
 }

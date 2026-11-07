@@ -5,24 +5,27 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.HashSet;
 import java.util.Set;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * IP 白名单管理类
+ * IP 白名单管理。
  *
- * <p>支持单个 IP 和 CIDR 格式（如: 192.168.1.1,10.0.0.0/24）
+ * <p>配置文件每行一个条目，支持单个 IP 与 CIDR（如 {@code 192.168.1.1}、{@code 10.0.0.0/24}）， 也支持逗号分隔与 {@code #}
+ * 注释；文件为空或不存在时白名单关闭（放行全部）。
  *
- * <p>支持热加载，每 10 秒轮询配置文件
+ * <p>热加载：守护线程每 10 秒轮询一次，内容未变化时不做任何替换。
  */
 @Slf4j
 public class IpWhitelist {
 
   /** 配置文件路径 */
   private static final String CONFIG_FILE = "ip-whitelist.txt";
+
+  /** 配置文件路径常量形式，避免轮询时重复解析字符串 */
+  private static final Path CONFIG_PATH = Path.of(CONFIG_FILE);
 
   /** 轮询间隔（毫秒） */
   private static final int POLL_INTERVAL = 10000;
@@ -33,24 +36,23 @@ public class IpWhitelist {
   /** 允许的 CIDR 网段列表 */
   private static volatile Set<CidrBlock> allowedCidrSet = new HashSet<>();
 
-  /** 是否启用白名单 -- GETTER -- 是否启用白名单 */
+  /** 是否启用白名单 */
   @Getter private static volatile boolean enabled = false;
 
   /** 上次配置内容（用于检测变化） */
   private static String lastConfigContent = null;
 
+  private IpWhitelist() {}
+
   /** 初始化 IP 白名单并启动热加载线程 */
   public static void init() {
-    // 从配置文件加载
     loadFromFile();
-
-    // 启动热加载线程
     startHotReloadThread();
   }
 
   /** 启动热加载线程 */
   private static void startHotReloadThread() {
-    Thread reloadThread =
+    final Thread reloadThread =
         new Thread(
             () -> {
               while (true) {
@@ -69,10 +71,9 @@ public class IpWhitelist {
     log.info("IP whitelist hot reload thread started (interval: {}ms)", POLL_INTERVAL);
   }
 
-  /** 从配置文件加载 */
+  /** 从配置文件加载；文件不存在时保留当前规则 */
   private static void loadFromFile() {
-    Path path = Paths.get(CONFIG_FILE);
-    if (!Files.exists(path)) {
+    if (!Files.exists(CONFIG_PATH)) {
       if (enabled) {
         log.debug("Config file not found: {}, keeping current whitelist", CONFIG_FILE);
       }
@@ -80,7 +81,7 @@ public class IpWhitelist {
     }
 
     try {
-      String content = Files.readString(path).trim();
+      final String content = Files.readString(CONFIG_PATH).trim();
       if (content.equals(lastConfigContent)) {
         // 配置未变化，跳过
         return;
@@ -89,45 +90,25 @@ public class IpWhitelist {
       lastConfigContent = content;
       log.info("Loading IP whitelist from file: {}", CONFIG_FILE);
       loadFromString(content);
-
     } catch (IOException e) {
       log.warn("Failed to read config file: {}", e.getMessage());
     }
   }
 
   /** 从字符串加载配置（供测试使用） */
-  public static void loadFromString(String ips) {
+  public static void loadFromString(final String ips) {
     if (ips == null || ips.isBlank()) {
       enabled = false;
       log.info("IP whitelist disabled");
       return;
     }
 
-    Set<String> newIpSet = new HashSet<>();
-    Set<CidrBlock> newCidrSet = new HashSet<>();
+    final String[] lines = ips.split("[,\n]");
+    final WhitelistRules rules = parseRules(lines);
 
-    // 支持逗号分隔和换行分隔
-    String[] lines = ips.split("[,\n]");
-    for (String ip : lines) {
-      ip = ip.trim();
-      // 跳过空行和注释行（以 # 开头）
-      if (ip.isEmpty() || ip.startsWith("#")) {
-        continue;
-      }
-      if (ip.contains("/")) {
-        // CIDR 格式
-        newCidrSet.add(new CidrBlock(ip));
-        log.info("Added CIDR block: {}", ip);
-      } else {
-        // 单个 IP
-        newIpSet.add(ip);
-        log.info("Added IP: {}", ip);
-      }
-    }
-
-    allowedIpSet = newIpSet;
-    allowedCidrSet = newCidrSet;
-    enabled = !newIpSet.isEmpty() || !newCidrSet.isEmpty();
+    allowedIpSet = rules.ips();
+    allowedCidrSet = rules.cidrBlocks();
+    enabled = !rules.ips().isEmpty() || !rules.cidrBlocks().isEmpty();
     if (enabled) {
       log.info(
           "IP whitelist updated: {} IPs, {} CIDR blocks",
@@ -138,45 +119,73 @@ public class IpWhitelist {
     }
   }
 
+  /** 解析配置行，空行与注释行直接跳过 */
+  private static WhitelistRules parseRules(final String[] lines) {
+    // 保持默认容量：HashSet 迭代顺序会影响 getAllowedIps() 的输出
+    final Set<String> ips = new HashSet<>();
+    final Set<CidrBlock> cidrBlocks = new HashSet<>();
+
+    for (final String raw : lines) {
+      final String item = raw.trim();
+      if (item.isEmpty() || item.startsWith("#")) {
+        continue;
+      }
+      if (item.contains("/")) {
+        cidrBlocks.add(new CidrBlock(item));
+        log.info("Added CIDR block: {}", item);
+      } else {
+        ips.add(item);
+        log.info("Added IP: {}", item);
+      }
+    }
+    return new WhitelistRules(ips, cidrBlocks);
+  }
+
   /**
-   * 检查 IP 是否在白名单中
+   * 检查 IP 是否在白名单中。
    *
-   * @param clientIp 客户端 IP 地址（格式如: /121.15.186.83:53414 或 121.15.186.83/121.15.186.83:53414）
-   * @return true 如果 IP 在白名单中或白名单未启用
+   * @param clientIp 客户端地址原文，兼容 {@code /1.2.3.4:5678}、{@code 1.2.3.4/1.2.3.4:5678}、 {@code
+   *     [::1]:8080} 等格式
+   * @return 白名单未启用或命中时返回 true
    */
-  public static boolean isAllowed(String clientIp) {
+  public static boolean isAllowed(final String clientIp) {
     if (!enabled) {
       return true;
     }
 
-    // 提取纯 IP 地址
+    final String ip = extractIp(clientIp);
+
+    if (allowedIpSet.contains(ip)) {
+      return true;
+    }
+    return matchesCidr(clientIp, ip);
+  }
+
+  /** 从地址原文中剥离主机名前缀与端口，得到纯 IP */
+  private static String extractIp(final String clientIp) {
     String ip = clientIp;
 
-    // 如果包含 /，取最后一个 / 后面的部分
+    // 形如 hostname/ip:port 时取最后一个 / 之后的部分
     if (ip.contains("/")) {
       ip = ip.substring(ip.lastIndexOf("/") + 1);
     }
 
-    // 去除端口（IPv6 格式，如 [::1]:8080）
+    // 去除端口（IPv6 形如 [::1]:8080）
     if (ip.startsWith("[") && ip.contains("]:")) {
       ip = ip.substring(1, ip.indexOf("]:"));
-    }
-    // 去除端口（IPv4 格式）
-    else if (!ip.startsWith("[") && ip.matches("^[\\d.]+:\\d+$")) {
+    } else if (!ip.startsWith("[") && ip.matches("^[\\d.]+:\\d+$")) {
+      // 去除端口（IPv4 形如 1.2.3.4:8080）
       ip = ip.substring(0, ip.lastIndexOf(":"));
     }
 
-    ip = ip.trim();
+    return ip.trim();
+  }
 
-    // 检查单个 IP
-    if (allowedIpSet.contains(ip)) {
-      return true;
-    }
-
-    // 检查 CIDR 网段
+  /** 逐个 CIDR 网段匹配；非法地址按原逻辑告警并拒绝 */
+  private static boolean matchesCidr(final String clientIp, final String ip) {
     try {
-      InetAddress addr = InetAddress.getByName(ip);
-      for (CidrBlock cidr : allowedCidrSet) {
+      final InetAddress addr = InetAddress.getByName(ip);
+      for (final CidrBlock cidr : allowedCidrSet) {
         if (cidr.contains(addr)) {
           return true;
         }
@@ -185,46 +194,49 @@ public class IpWhitelist {
       log.warn("Invalid client IP format: {} -> {}", clientIp, ip);
       return false;
     }
-
     return false;
   }
 
   /** 获取白名单配置摘要 */
   public static String getAllowedIps() {
-    StringBuilder sb = new StringBuilder();
+    final StringBuilder sb = new StringBuilder();
     sb.append(allowedIpSet);
     if (!allowedCidrSet.isEmpty()) {
       sb.append(", CIDR: ");
-      for (CidrBlock cidr : allowedCidrSet) {
+      for (final CidrBlock cidr : allowedCidrSet) {
         sb.append(cidr).append(" ");
       }
     }
     return sb.toString();
   }
 
-  /** CIDR 网段 */
-  private static class CidrBlock {
+  /** 一次解析得到的规则集合 */
+  private record WhitelistRules(Set<String> ips, Set<CidrBlock> cidrBlocks) {}
+
+  /** CIDR 网段（仅用于前缀匹配） */
+  private static final class CidrBlock {
     private final byte[] network;
     private final byte[] mask;
     private final String cidr;
 
-    CidrBlock(String cidr) {
+    CidrBlock(final String cidr) {
       this.cidr = cidr;
-      String[] parts = cidr.split("/");
+      final String[] parts = cidr.split("/");
       try {
-        InetAddress addr = InetAddress.getByName(parts[0]);
+        final InetAddress addr = InetAddress.getByName(parts[0]);
         this.network = addr.getAddress();
-        int prefixLen = Integer.parseInt(parts[1]);
+        final int prefixLen = Integer.parseInt(parts[1]);
         this.mask = createMask(network.length, prefixLen);
       } catch (Exception e) {
         throw new IllegalArgumentException("Invalid CIDR: " + cidr);
       }
     }
 
-    private byte[] createMask(int addrLen, int prefixLen) {
-      byte[] mask = new byte[addrLen];
-      int fullBytes = prefixLen / 8;
-      int partialBits = prefixLen % 8;
+    /** 按前缀长度生成地址掩码 */
+    private static byte[] createMask(final int addrLen, final int prefixLen) {
+      final byte[] mask = new byte[addrLen];
+      final int fullBytes = prefixLen / 8;
+      final int partialBits = prefixLen % 8;
 
       for (int i = 0; i < fullBytes; i++) {
         mask[i] = (byte) 0xFF;
@@ -235,8 +247,8 @@ public class IpWhitelist {
       return mask;
     }
 
-    boolean contains(InetAddress addr) {
-      byte[] bytes = addr.getAddress();
+    boolean contains(final InetAddress addr) {
+      final byte[] bytes = addr.getAddress();
       if (bytes.length != network.length) {
         return false;
       }

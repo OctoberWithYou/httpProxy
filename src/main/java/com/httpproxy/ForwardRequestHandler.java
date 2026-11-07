@@ -18,12 +18,30 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Function;
 import lombok.extern.slf4j.Slf4j;
 
-/** 通用的请求处理器 (实现 HttpHandler 接口) */
+/**
+ * 代理入口的请求处理器。
+ *
+ * <p>职责链：
+ *
+ * <ol>
+ *   <li>HTTP 入口进来的请求先做 IP 白名单校验；
+ *   <li>按自增 sessionId 序列化后经隧道发给 Client；
+ *   <li>隧道回来的包按 sessionId 找到对应的 {@link HttpExchange} 回写；
+ *   <li>SSE 响应按「头 → 事件 → 结束」多包回写，普通响应一次性回写。
+ * </ol>
+ *
+ * <p>收包与分发各占一个独立线程，线程名保持 {@code receive-packet} / {@code httpxProxy-receive-apply}，与既有日志检索方式兼容。
+ */
 @Slf4j
 public class ForwardRequestHandler implements HttpHandler {
-  private static final AtomicLong sessionIds = new AtomicLong(0);
-  private static final LinkedBlockingQueue<Packet> packets = new LinkedBlockingQueue<>();
-  private static final Map<Long, Function<Packet, Void>> tasks = new ConcurrentHashMap<>();
+
+  private static final AtomicLong SESSION_IDS = new AtomicLong(0);
+
+  /** 收包线程与分发线程之间的交接队列（保持无界，不做背压） */
+  private static final LinkedBlockingQueue<Packet> PACKETS = new LinkedBlockingQueue<>();
+
+  /** sessionId → 响应回调 */
+  private static final Map<Long, Function<Packet, Void>> TASKS = new ConcurrentHashMap<>();
 
   /** Hop-by-hop 头，不应被代理转发 */
   private static final Set<String> HOP_BY_HOP_HEADERS =
@@ -37,8 +55,11 @@ public class ForwardRequestHandler implements HttpHandler {
           "transfer-encoding",
           "upgrade");
 
+  /** 拒绝响应体 */
+  private static final String FORBIDDEN_BODY = "Forbidden: IP not allowed";
+
   /** HTTP/2 伪头部，以冒号开头，不应转发给 HTTP/1.1 客户端 */
-  private static boolean isHttp2PseudoHeader(String headerName) {
+  private static boolean isHttp2PseudoHeader(final String headerName) {
     return headerName.startsWith(":");
   }
 
@@ -46,9 +67,18 @@ public class ForwardRequestHandler implements HttpHandler {
 
   ForwardRequestHandler() {}
 
+  /** 启动收包与分发线程，返回隧道协议对象 */
   public SocketProtocol startReceive() {
     socketProtocols = Server.getSocketProtocols();
-    new Thread(
+    startPacketReceiver();
+    startPacketDispatcher();
+    return socketProtocols;
+  }
+
+  /** 收包线程：隧道 → 本地队列 */
+  private void startPacketReceiver() {
+    final Thread receiver =
+        new Thread(
             () -> {
               try {
                 while (true) {
@@ -56,66 +86,84 @@ public class ForwardRequestHandler implements HttpHandler {
                   if (receive == null) {
                     continue;
                   }
-                  packets.put(receive);
+                  PACKETS.put(receive);
                 }
-              } catch (IOException | InterruptedException e) {
+              } catch (IOException e) {
                 log.error("Error receiving packet: {}", e.getMessage());
+                throw new RuntimeException(e);
+              } catch (InterruptedException e) {
+                log.error("Error receiving packet: {}", e.getMessage());
+                Thread.currentThread().interrupt();
                 throw new RuntimeException(e);
               }
             },
-            "receive-packet")
-        .start();
-    new Thread(
+            "receive-packet");
+    receiver.start();
+  }
+
+  /** 分发线程：本地队列 → 按 sessionId 找回调 */
+  private void startPacketDispatcher() {
+    final Thread dispatcher =
+        new Thread(
             () -> {
               try {
                 while (true) {
-                  final Packet take = packets.take();
-                  final Function<Packet, Void> runnable;
-                  runnable = tasks.get(take.sessionId());
-                  if (runnable != null) {
-                    runnable.apply(take);
+                  final Packet packet = PACKETS.take();
+                  final Function<Packet, Void> task = TASKS.get(packet.sessionId());
+                  if (task != null) {
+                    task.apply(packet);
                   } else {
-                    log.debug("No task found for sessionId: {}", take.sessionId());
+                    log.debug("No task found for sessionId: {}", packet.sessionId());
                   }
                 }
               } catch (InterruptedException e) {
                 log.error("Error receiving packet: {}", e.getMessage());
+                Thread.currentThread().interrupt();
                 throw new RuntimeException(e);
               }
             },
-            "httpxProxy-receive-apply")
-        .start();
-    return socketProtocols;
+            "httpxProxy-receive-apply");
+    dispatcher.start();
   }
 
   @Override
-  public void handle(HttpExchange exchange) throws IOException {
-    // IP 白名单检查 - 在任何处理之前
-    String clientIp = exchange.getRemoteAddress().toString();
-    if (!IpWhitelist.isAllowed(clientIp)) {
-      log.warn("Blocked request from {} (IP not in whitelist)", clientIp);
-      exchange.getResponseHeaders().set("Content-Type", "text/plain");
-      exchange.sendResponseHeaders(403, 0);
-      exchange.getResponseBody().write("Forbidden: IP not allowed".getBytes());
-      exchange.close();
+  public void handle(final HttpExchange exchange) throws IOException {
+    if (!isAllowed(exchange)) {
+      log.warn("Blocked request from {} (IP not in whitelist)", exchange.getRemoteAddress());
+      writeForbidden(exchange);
       return;
     }
 
-    final long sessionId = sessionIds.getAndIncrement();
-    String requestMethod = exchange.getRequestMethod();
-    String path = exchange.getRequestURI().getPath();
+    final long sessionId = SESSION_IDS.getAndIncrement();
     log.info(
-        "Received {} request for {} from {}", requestMethod, path, exchange.getRemoteAddress());
+        "Received {} request for {} from {}",
+        exchange.getRequestMethod(),
+        exchange.getRequestURI().getPath(),
+        exchange.getRemoteAddress());
 
-    byte[] request = HttpSerializer.serializeRequest(exchange);
-
-    Packet packet = new Packet(sessionId, request);
+    final byte[] request = HttpSerializer.serializeRequest(exchange);
+    final Packet packet = new Packet(sessionId, request);
     log.trace("Sending request data: {}", new String(request, StandardCharsets.UTF_8));
-    socketProtocols.send(packet);
 
-    tasks.put(sessionId, receiveCallback(exchange));
+    // 先发送后登记回调：保持原有执行顺序，避免改变请求/响应的可见时序
+    socketProtocols.send(packet);
+    TASKS.put(sessionId, receiveCallback(exchange));
   }
 
+  /** IP 白名单校验；关闭时放行全部 */
+  private boolean isAllowed(final HttpExchange exchange) {
+    return IpWhitelist.isAllowed(exchange.getRemoteAddress().toString());
+  }
+
+  /** 白名单拒绝：直接 403，不读取请求体 */
+  private void writeForbidden(final HttpExchange exchange) throws IOException {
+    exchange.getResponseHeaders().set("Content-Type", "text/plain");
+    exchange.sendResponseHeaders(403, 0);
+    exchange.getResponseBody().write(FORBIDDEN_BODY.getBytes());
+    exchange.close();
+  }
+
+  /** 构造单个 session 的响应回调 */
   private Function<Packet, Void> receiveCallback(final HttpExchange exchange) {
     return receive -> {
       try {
@@ -132,7 +180,7 @@ public class ForwardRequestHandler implements HttpHandler {
           return null;
         }
 
-        HttpResponseRecord response = HttpSerializer.deserializeResponse(receive.data());
+        final HttpResponseRecord response = HttpSerializer.deserializeResponse(receive.data());
 
         log.debug(
             "Processing response: isSse={}, isSseEnd={}, statusCode={}, hasHeaders={}, hasBody={}",
@@ -143,94 +191,9 @@ public class ForwardRequestHandler implements HttpHandler {
             response.body() != null);
 
         if (response.isSse()) {
-          // SSE 流式响应
-          if (!response.isSseEnd() && response.headers() != null) {
-            // SSE 流开始 - 发送响应头
-            log.debug("SSE stream start: setting headers");
-            Headers responseHeaders = exchange.getResponseHeaders();
-            for (Map.Entry<String, List<String>> entry : response.headers().entrySet()) {
-              String headerName = entry.getKey().toLowerCase();
-              if (HOP_BY_HOP_HEADERS.contains(headerName)) {
-                log.debug("Skipping hop-by-hop header: {}", headerName);
-                continue;
-              }
-              if (isHttp2PseudoHeader(headerName)) {
-                log.debug("Skipping HTTP/2 pseudo header: {}", headerName);
-                continue;
-              }
-              for (String value : entry.getValue()) {
-                responseHeaders.add(entry.getKey(), value);
-                log.debug("Adding header: {}={}", entry.getKey(), value);
-              }
-            }
-            log.debug(
-                "SSE stream start: sending response headers with statusCode={}, contentLength=0 (chunked)",
-                response.statusCode());
-            exchange.sendResponseHeaders(response.statusCode(), 0); // chunked 模式
-            log.debug("SSE stream start: headers sent successfully");
-          } else if (!response.isSseEnd() && response.body() != null) {
-            // SSE 事件 - 写入响应体
-            log.debug("SSE event: writing body length={}", response.body().length);
-            exchange.getResponseBody().write(response.body());
-            exchange.getResponseBody().flush();
-            log.debug("SSE event: body written and flushed");
-          } else if (response.isSseEnd()) {
-            // SSE 流结束 - 关闭连接
-            log.debug("SSE stream end: closing exchange for sessionId={}", receive.sessionId());
-            exchange.close();
-            tasks.remove(receive.sessionId());
-            log.debug("SSE stream end: task removed for sessionId={}", receive.sessionId());
-            return null;
-          }
-          // SSE 流未结束，继续等待下一个包
-          log.debug("SSE stream continuing, waiting for next packet");
+          handleSseResponse(exchange, receive.sessionId(), response);
         } else {
-          // 普通响应
-          log.debug("Normal response: processing");
-          if (response.headers() != null) {
-            Headers responseHeaders = exchange.getResponseHeaders();
-            for (Map.Entry<String, List<String>> entry : response.headers().entrySet()) {
-              String headerName = entry.getKey().toLowerCase();
-              if (HOP_BY_HOP_HEADERS.contains(headerName)) {
-                log.debug("Skipping hop-by-hop header: {}", headerName);
-                continue;
-              }
-              if (isHttp2PseudoHeader(headerName)) {
-                log.debug("Skipping HTTP/2 pseudo header: {}", headerName);
-                continue;
-              }
-              for (String value : entry.getValue()) {
-                responseHeaders.add(entry.getKey(), value);
-                log.debug("Adding header: {}={}", entry.getKey(), value);
-              }
-            }
-          }
-
-          byte[] responseBody = response.body();
-          int contentLength = responseBody == null ? 0 : responseBody.length;
-
-          log.debug(
-              "Normal response: statusCode={}, contentLength={}, hasBody={}",
-              response.statusCode(),
-              contentLength,
-              responseBody != null);
-
-          log.debug(
-              "Normal response: exchange response headers before send: {}",
-              exchange.getResponseHeaders());
-
-          exchange.sendResponseHeaders(response.statusCode(), contentLength);
-          log.debug("Normal response: headers sent");
-
-          if (responseBody != null) {
-            exchange.getResponseBody().write(responseBody);
-            log.debug("Normal response: body written length={}", responseBody.length);
-          }
-          exchange.close();
-          log.debug("Normal response: exchange closed for sessionId={}", receive.sessionId());
-          tasks.remove(receive.sessionId());
-          log.debug("Normal response: task removed for sessionId={}", receive.sessionId());
-          return null;
+          handleNormalResponse(exchange, receive.sessionId(), response);
         }
         return null;
       } catch (Throwable e) {
@@ -239,16 +202,104 @@ public class ForwardRequestHandler implements HttpHandler {
             receive != null ? receive.sessionId() : "null",
             e.getMessage(),
             e);
-        try {
-          exchange.close();
-          if (receive != null) {
-            tasks.remove(receive.sessionId());
-          }
-        } catch (Exception ex) {
-          log.error("Error closing exchange: {}", ex.getMessage());
-        }
+        closeQuietly(exchange, receive);
         return null;
       }
     };
+  }
+
+  /** SSE 响应：头包下发响应头，事件包写体并 flush，结束包关闭 exchange */
+  private void handleSseResponse(
+      final HttpExchange exchange, final long sessionId, final HttpResponseRecord response)
+      throws IOException {
+    if (!response.isSseEnd() && response.headers() != null) {
+      log.debug("SSE stream start: setting headers");
+      copyResponseHeaders(exchange, response.headers());
+      log.debug(
+          "SSE stream start: sending response headers with statusCode={}, contentLength=0 (chunked)",
+          response.statusCode());
+      exchange.sendResponseHeaders(response.statusCode(), 0); // chunked 模式
+      log.debug("SSE stream start: headers sent successfully");
+    } else if (!response.isSseEnd() && response.body() != null) {
+      log.debug("SSE event: writing body length={}", response.body().length);
+      exchange.getResponseBody().write(response.body());
+      exchange.getResponseBody().flush();
+      log.debug("SSE event: body written and flushed");
+    } else if (response.isSseEnd()) {
+      log.debug("SSE stream end: closing exchange for sessionId={}", sessionId);
+      exchange.close();
+      TASKS.remove(sessionId);
+      log.debug("SSE stream end: task removed for sessionId={}", sessionId);
+      return;
+    }
+    // SSE 流未结束，继续等待下一个包
+    log.debug("SSE stream continuing, waiting for next packet");
+  }
+
+  /** 普通响应：整包写回并清理 task */
+  private void handleNormalResponse(
+      final HttpExchange exchange, final long sessionId, final HttpResponseRecord response)
+      throws IOException {
+    log.debug("Normal response: processing");
+    if (response.headers() != null) {
+      copyResponseHeaders(exchange, response.headers());
+    }
+
+    final byte[] responseBody = response.body();
+    final int contentLength = responseBody == null ? 0 : responseBody.length;
+
+    log.debug(
+        "Normal response: statusCode={}, contentLength={}, hasBody={}",
+        response.statusCode(),
+        contentLength,
+        responseBody != null);
+    log.debug(
+        "Normal response: exchange response headers before send: {}",
+        exchange.getResponseHeaders());
+
+    exchange.sendResponseHeaders(response.statusCode(), contentLength);
+    log.debug("Normal response: headers sent");
+
+    if (responseBody != null) {
+      exchange.getResponseBody().write(responseBody);
+      log.debug("Normal response: body written length={}", responseBody.length);
+    }
+    exchange.close();
+    log.debug("Normal response: exchange closed for sessionId={}", sessionId);
+    TASKS.remove(sessionId);
+    log.debug("Normal response: task removed for sessionId={}", sessionId);
+  }
+
+  /** 拷贝响应头，过滤 hop-by-hop 与 HTTP/2 伪头部 */
+  private static void copyResponseHeaders(
+      final HttpExchange exchange, final Map<String, List<String>> headers) {
+    final Headers responseHeaders = exchange.getResponseHeaders();
+    for (final Map.Entry<String, List<String>> entry : headers.entrySet()) {
+      final String headerName = entry.getKey().toLowerCase();
+      if (HOP_BY_HOP_HEADERS.contains(headerName)) {
+        log.debug("Skipping hop-by-hop header: {}", headerName);
+        continue;
+      }
+      if (isHttp2PseudoHeader(headerName)) {
+        log.debug("Skipping HTTP/2 pseudo header: {}", headerName);
+        continue;
+      }
+      for (final String value : entry.getValue()) {
+        responseHeaders.add(entry.getKey(), value);
+        log.debug("Adding header: {}={}", entry.getKey(), value);
+      }
+    }
+  }
+
+  /** 异常兜底：关闭 exchange 并移除 task，清理失败只记日志 */
+  private static void closeQuietly(final HttpExchange exchange, final Packet receive) {
+    try {
+      exchange.close();
+      if (receive != null) {
+        TASKS.remove(receive.sessionId());
+      }
+    } catch (Exception ex) {
+      log.error("Error closing exchange: {}", ex.getMessage());
+    }
   }
 }
