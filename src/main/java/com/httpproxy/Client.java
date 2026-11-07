@@ -1,9 +1,13 @@
 package com.httpproxy;
 
 import com.httpproxy.pojo.Packet;
+import com.httpproxy.protocol.FrameType;
+import com.httpproxy.protocol.TunnelHandshake;
 import com.httpproxy.util.HttpSerializer;
 import com.httpproxy.util.SocketProtocol;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
 import java.util.concurrent.ExecutorService;
@@ -43,10 +47,12 @@ public class Client {
 
     log.info("Connecting to {}:{}...", endpoint.host(), endpoint.port());
 
+    SocketProtocol socketProtocol = null;
     try (var sslSocket =
         (SSLSocket) sslSocketFactory.createSocket(endpoint.host(), endpoint.port())) {
-      // 启用 TCP Keep-Alive
+      // 启用 TCP Keep-Alive 与低延迟
       sslSocket.setKeepAlive(true);
+      sslSocket.setTcpNoDelay(true);
       log.debug("TCP Keep-Alive enabled");
 
       // 启动 SSL 握手
@@ -56,21 +62,27 @@ public class Client {
 
       logSessionInfo(sslSocket);
 
-      final SocketProtocol socketProtocol =
-          new SocketProtocol(sslSocket.getInputStream(), sslSocket.getOutputStream());
+      final InputStream rawInput = sslSocket.getInputStream();
+      final OutputStream rawOutput = sslSocket.getOutputStream();
+      TunnelHandshake.write(rawOutput);
+      TunnelHandshake.readAndValidate(rawInput);
+      log.debug("Tunnel handshake completed");
 
-      startHeartbeatThread(socketProtocol, endpoint.host());
+      final SocketProtocol protocol = new SocketProtocol(rawInput, rawOutput);
+      socketProtocol = protocol;
+
+      startHeartbeatThread(protocol, endpoint.host());
 
       // 线程池名称保持默认，既有日志按 [pool-N-thread-M] 检索
       final ExecutorService service = Executors.newCachedThreadPool();
 
       while (true) {
-        final Packet receive = socketProtocol.receive();
+        final Packet receive = protocol.receive();
         if (receive == null) {
           continue;
         }
         log.debug("Received request {} from server", receive);
-        service.submit(() -> handleServerRequest(socketProtocol, receive));
+        service.submit(() -> handleServerRequest(protocol, receive));
       }
     } catch (SSLHandshakeException e) {
       log.error("SSL Handshake Failed: {}", e.getMessage());
@@ -85,6 +97,13 @@ public class Client {
       log.error("Connection Error: {}", e.getMessage(), e);
       throw e;
     } finally {
+      if (socketProtocol != null) {
+        try {
+          socketProtocol.close();
+        } catch (IOException ignored) {
+          // 连接已在关闭流程中，忽略清理异常
+        }
+      }
       log.info("Connection closed.");
     }
   }
@@ -92,12 +111,16 @@ public class Client {
   /** 处理来自服务端的单个请求：反序列化 → 请求本地 → 回传响应 */
   private static void handleServerRequest(
       final SocketProtocol socketProtocol, final Packet receive) {
-    final var request = HttpSerializer.deserializeRequest(receive.data());
+    if (receive.type() != FrameType.REQUEST) {
+      log.debug("Ignoring unexpected frame type: {}", receive.type());
+      return;
+    }
+    final var request = HttpSerializer.deserializeRequest(receive.payload());
     HttpClientProxy.requestLocal(
         request,
         httpResponseRecord -> {
-          final byte[] response = HttpSerializer.serializeResponse(httpResponseRecord);
-          final Packet packet = new Packet(receive.sessionId(), response);
+          final Packet packet =
+              HttpSerializer.toResponsePacket(receive.sessionId(), httpResponseRecord);
           log.debug("Sending response {} to server...", packet);
           try {
             socketProtocol.send(packet);

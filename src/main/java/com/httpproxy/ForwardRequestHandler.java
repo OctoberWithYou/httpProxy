@@ -2,6 +2,7 @@ package com.httpproxy;
 
 import com.httpproxy.pojo.HttpResponseRecord;
 import com.httpproxy.pojo.Packet;
+import com.httpproxy.util.HeaderPolicy;
 import com.httpproxy.util.HttpSerializer;
 import com.httpproxy.util.SocketProtocol;
 import com.sun.net.httpserver.Headers;
@@ -11,7 +12,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicLong;
@@ -43,25 +43,8 @@ public class ForwardRequestHandler implements HttpHandler {
   /** sessionId → 响应回调 */
   private static final Map<Long, Function<Packet, Void>> TASKS = new ConcurrentHashMap<>();
 
-  /** Hop-by-hop 头，不应被代理转发 */
-  private static final Set<String> HOP_BY_HOP_HEADERS =
-      Set.of(
-          "connection",
-          "keep-alive",
-          "proxy-authenticate",
-          "proxy-authorization",
-          "te",
-          "trailer",
-          "transfer-encoding",
-          "upgrade");
-
   /** 拒绝响应体 */
   private static final String FORBIDDEN_BODY = "Forbidden: IP not allowed";
-
-  /** HTTP/2 伪头部，以冒号开头，不应转发给 HTTP/1.1 客户端 */
-  private static boolean isHttp2PseudoHeader(final String headerName) {
-    return headerName.startsWith(":");
-  }
 
   private SocketProtocol socketProtocols;
 
@@ -142,8 +125,10 @@ public class ForwardRequestHandler implements HttpHandler {
         exchange.getRemoteAddress());
 
     final byte[] request = HttpSerializer.serializeRequest(exchange);
-    final Packet packet = new Packet(sessionId, request);
-    log.trace("Sending request data: {}", new String(request, StandardCharsets.UTF_8));
+    final Packet packet = Packet.request(sessionId, request);
+    if (log.isTraceEnabled()) {
+      log.trace("Sending request data: {}", new String(request, StandardCharsets.UTF_8));
+    }
 
     // 先发送后登记回调：保持原有执行顺序，避免改变请求/响应的可见时序
     socketProtocols.send(packet);
@@ -170,9 +155,11 @@ public class ForwardRequestHandler implements HttpHandler {
         log.debug(
             "receiveCallback triggered for sessionId={}",
             receive != null ? receive.sessionId() : "null");
-        log.trace(
-            "Received response data: {}",
-            receive != null ? new String(receive.data(), StandardCharsets.UTF_8) : "null");
+        if (log.isTraceEnabled()) {
+          log.trace(
+              "Received response data: {}",
+              receive != null ? new String(receive.payload(), StandardCharsets.UTF_8) : "null");
+        }
         if (receive == null) {
           log.warn("receive is null, sending 500 error");
           exchange.sendResponseHeaders(500, -1);
@@ -180,7 +167,7 @@ public class ForwardRequestHandler implements HttpHandler {
           return null;
         }
 
-        final HttpResponseRecord response = HttpSerializer.deserializeResponse(receive.data());
+        final HttpResponseRecord response = HttpSerializer.toResponseRecord(receive);
 
         log.debug(
             "Processing response: isSse={}, isSseEnd={}, statusCode={}, hasHeaders={}, hasBody={}",
@@ -276,11 +263,11 @@ public class ForwardRequestHandler implements HttpHandler {
     final Headers responseHeaders = exchange.getResponseHeaders();
     for (final Map.Entry<String, List<String>> entry : headers.entrySet()) {
       final String headerName = entry.getKey().toLowerCase();
-      if (HOP_BY_HOP_HEADERS.contains(headerName)) {
+      if (HeaderPolicy.isHopByHopResponseHeader(headerName)) {
         log.debug("Skipping hop-by-hop header: {}", headerName);
         continue;
       }
-      if (isHttp2PseudoHeader(headerName)) {
+      if (HeaderPolicy.isHttp2PseudoHeader(headerName)) {
         log.debug("Skipping HTTP/2 pseudo header: {}", headerName);
         continue;
       }

@@ -1,59 +1,57 @@
 package com.httpproxy.util;
 
+import com.github.luben.zstd.ZstdInputStreamNoFinalizer;
+import com.github.luben.zstd.ZstdOutputStreamNoFinalizer;
 import com.httpproxy.pojo.Packet;
+import com.httpproxy.protocol.FrameCodec;
+import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.ByteBuffer;
 import java.util.concurrent.locks.ReentrantLock;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * 隧道帧读写协议。
+ * 隧道帧读写协议（v2）。
  *
- * <p>帧格式：{@code [8 字节 sessionId][8 字节 size][size 字节 data]}，多线程共享同一对 流时，读、写各由一把锁串行化。
+ * <p>线上结构：连接握手（明文 8 字节）→ 双向各自一条持续 zstd 流 → 流内是 {@link FrameCodec} 帧。
  *
- * <p>注意：{@link #receive()} 对心跳包与「sessionId 头不足 8 字节」都返回 {@code null}， 调用方按「继续等待」处理；异常文案保持原样，便于日志检索。
+ * <p>压缩参数：level 12、窗口 512KB，{@code closeFrameOnFlush=false} 让字典跨帧保留； 每写完一帧立即
+ * flush，保证接收端能马上解出该帧，不引入批处理延迟。
  */
 @Slf4j
-public class SocketProtocol {
+public class SocketProtocol implements Closeable {
 
-  /** 帧头单字段长度：8 字节 */
-  private static final int HEADER_FIELD_LENGTH = Long.BYTES;
+  private static final int COMPRESSION_LEVEL = 12;
 
-  /** 连接已关闭 */
-  private static final String ERR_CONNECTION_CLOSED = "Connection closed.";
+  /** 512KB 窗口 = 2^19 */
+  private static final int WINDOW_LOG = 19;
 
-  /** size 字段缺失 */
-  private static final String ERR_MISSING_SIZE = "Incomplete packet: missing size bytes.";
-
-  /** data 字段不完整 */
-  private static final String ERR_INCOMPLETE_DATA = "Incomplete packet data received.";
-
-  private final InputStream inputStream;
-  private final OutputStream outputStream;
+  private final ZstdInputStreamNoFinalizer inputStream;
+  private final ZstdOutputStreamNoFinalizer outputStream;
   private final ReentrantLock inputStreamLock = new ReentrantLock();
   private final ReentrantLock outputStreamLock = new ReentrantLock();
 
-  public SocketProtocol(final InputStream inputStream, final OutputStream outputStream) {
-    this.inputStream = inputStream;
-    this.outputStream = outputStream;
+  /**
+   * 包装一对已握手完成的原始流。
+   *
+   * @throws IOException 初始化 zstd 流失败
+   */
+  public SocketProtocol(final InputStream rawInput, final OutputStream rawOutput)
+      throws IOException {
+    this.inputStream = new ZstdInputStreamNoFinalizer(rawInput);
+    this.outputStream = new ZstdOutputStreamNoFinalizer(rawOutput, COMPRESSION_LEVEL);
+    this.outputStream.setCloseFrameOnFlush(false);
+    this.outputStream.setWindowLog(WINDOW_LOG);
   }
 
-  /** 发送数据包，协议格式：[8 字节 sessionId][8 字节 size][N 字节 data] */
+  /** 发送数据包 */
   public void send(final Packet packet) throws IOException {
     outputStreamLock.lock();
     try {
-      // sessionId 与 size 都是写死的 8 字节
-      outputStream.write(packet.sessionIdBytes());
-      outputStream.write(packet.sizeBytes());
-
-      final byte[] data = packet.data();
-      if (data != null && data.length > 0) {
-        outputStream.write(data);
-      }
+      FrameCodec.write(outputStream, packet);
+      // 只 flush 到 zstd 块边界，不结束压缩帧，字典继续跨帧生效
       outputStream.flush();
-
       if (packet.isHeartbeat()) {
         log.info("Sent heartbeat packet");
       }
@@ -70,29 +68,13 @@ public class SocketProtocol {
   /**
    * 接收数据包。
    *
-   * <p>读取顺序：sessionId → size → data；心跳包在内部消化并返回 {@code null}。
-   *
-   * @return 业务数据包；心跳包或 sessionId 头不完整时为 {@code null}
+   * @return 业务帧；心跳帧在内部消化并返回 {@code null}
    * @throws IOException 连接关闭或帧不完整
    */
   public Packet receive() throws IOException {
     inputStreamLock.lock();
     try {
-      final byte[] sessionIdBytes = readSessionIdBytes();
-      if (sessionIdBytes == null) {
-        return null;
-      }
-      final long sessionId = ByteBuffer.wrap(sessionIdBytes).getLong();
-
-      final byte[] sizeBytes = readSizeBytes();
-      long dataLength = ByteBuffer.wrap(sizeBytes).getLong();
-      if (dataLength < 0) {
-        dataLength = 0;
-      }
-
-      final byte[] data = readData(dataLength);
-      final Packet packet = new Packet(sessionId, sessionIdBytes, dataLength, sizeBytes, data);
-
+      final Packet packet = FrameCodec.read(inputStream);
       // 心跳包特殊处理：记录日志并返回 null 让调用方继续等待
       if (packet.isHeartbeat()) {
         log.info("Received heartbeat packet");
@@ -104,35 +86,19 @@ public class SocketProtocol {
     }
   }
 
-  /** 读取 sessionId 头；连接直接关闭抛异常，读到半截返回 null */
-  private byte[] readSessionIdBytes() throws IOException {
-    final byte[] bytes = new byte[HEADER_FIELD_LENGTH];
-    final int readBytes = inputStream.readNBytes(bytes, 0, HEADER_FIELD_LENGTH);
-    if (readBytes == -1 || readBytes == 0) {
-      throw new IOException(ERR_CONNECTION_CLOSED);
+  @Override
+  public void close() throws IOException {
+    outputStreamLock.lock();
+    try {
+      outputStream.close();
+    } finally {
+      outputStreamLock.unlock();
     }
-    return readBytes < HEADER_FIELD_LENGTH ? null : bytes;
-  }
-
-  /** 读取 size 头；任何不足 8 字节的情况都视为帧损坏 */
-  private byte[] readSizeBytes() throws IOException {
-    final byte[] bytes = new byte[HEADER_FIELD_LENGTH];
-    final int readBytes = inputStream.readNBytes(bytes, 0, HEADER_FIELD_LENGTH);
-    if (readBytes < HEADER_FIELD_LENGTH) {
-      throw new IOException(ERR_MISSING_SIZE);
+    inputStreamLock.lock();
+    try {
+      inputStream.close();
+    } finally {
+      inputStreamLock.unlock();
     }
-    return bytes;
-  }
-
-  /** 读取 data 区；长度由对端声明，保持原有行为不做上限校验 */
-  private byte[] readData(final long dataLength) throws IOException {
-    final byte[] data = new byte[(int) dataLength];
-    if (dataLength > 0) {
-      final int readBytes = inputStream.readNBytes(data, 0, (int) dataLength);
-      if (readBytes < dataLength) {
-        throw new IOException(ERR_INCOMPLETE_DATA);
-      }
-    }
-    return data;
   }
 }

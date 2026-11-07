@@ -2,6 +2,7 @@ package com.httpproxy;
 
 import com.httpproxy.pojo.HttpRequestRecord;
 import com.httpproxy.pojo.HttpResponseRecord;
+import com.httpproxy.util.HeaderPolicy;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -13,7 +14,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import lombok.extern.slf4j.Slf4j;
 
@@ -27,26 +27,11 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class HttpClientProxy {
 
-  /** 不应透传给目标服务的头（由 HttpClient 自行管理） */
-  private static final Set<String> RESTRICTED_HEADERS =
-      Set.of(
-          "connection",
-          "content-length",
-          "expect",
-          "host",
-          "upgrade",
-          "transfer-encoding",
-          "proxy-authorization",
-          "proxy-connection",
-          "keep-alive",
-          "te",
-          "trailer");
-
   /** SSE 响应头特征值 */
   private static final String SSE_CONTENT_TYPE = "text/event-stream";
 
-  /** SSE 每次读取的缓冲大小 */
-  private static final int SSE_BUFFER_SIZE = 1024;
+  /** SSE 每次读取的缓冲大小：放大后一次 read 可自然合并多个事件 */
+  private static final int SSE_BUFFER_SIZE = 16 * 1024;
 
   /** 调试日志中允许打印的响应体上限 */
   private static final int DEBUG_BODY_LIMIT = 500;
@@ -93,10 +78,14 @@ public class HttpClientProxy {
       final boolean isSse = isSseResponse(responseHeaders);
       log.debug("requestLocal: isSse={}", isSse);
 
+      // 发送端提前过滤服务端必丢的 hop-by-hop / 伪头，减少隧道字节
+      final Map<String, List<String>> forwardHeaders =
+          HeaderPolicy.filterResponseHeaders(responseHeaders);
+
       if (isSse) {
-        forwardSse(response, responseHeaders, callback);
+        forwardSse(response, forwardHeaders, callback);
       } else {
-        forwardNormal(response, responseHeaders, callback);
+        forwardNormal(response, forwardHeaders, callback);
       }
     } catch (Exception e) {
       log.error("Local request forwarding failed: {}", e.getMessage(), e);
@@ -145,7 +134,7 @@ public class HttpClientProxy {
     log.debug("requestLocal: normal response, reading body...");
     final byte[] body = response.body().readAllBytes();
     log.debug("requestLocal: normal response bodyLen={}", body.length);
-    if (body.length < DEBUG_BODY_LIMIT) {
+    if (body.length < DEBUG_BODY_LIMIT && log.isDebugEnabled()) {
       log.debug(
           "requestLocal: normal response body content: {}",
           new String(body, StandardCharsets.UTF_8));
@@ -195,7 +184,7 @@ public class HttpClientProxy {
     builder.uri(URI.create(fullUrl));
     for (final Map.Entry<String, List<String>> header : requestRecord.headers().entrySet()) {
       for (final String value : header.getValue()) {
-        if (RESTRICTED_HEADERS.contains(header.getKey().toLowerCase())) {
+        if (HeaderPolicy.isRequestHeaderDropped(header.getKey())) {
           continue;
         }
         builder.header(header.getKey(), value);

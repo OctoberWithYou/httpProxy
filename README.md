@@ -6,10 +6,15 @@
 
 - **HTTPS 正向代理**：代理客户端 HTTPS 请求到目标服务器
 - **SSL/TLS 加密**：客户端与服务端通过 SSL 长连接通信，保证数据安全
+- **自定义二进制协议**：隧道内不再使用 Gson/JSON，请求/响应体按原始字节传输，去掉 Base64 膨胀
+- **zstd 流式压缩**：双向各一条持续 zstd 流（level 12 / 512KB 窗口），逐帧 flush，不引入批处理延迟
+- **带宽优化**：发送端提前过滤 hop-by-hop/受限头，SSE 读缓冲放大到 16KB
 - **IP 白名单**：支持单 IP 和 CIDR 格式，配置文件热加载（每 10 秒轮询）
 - **SSE 协议支持**：完整支持 Server-Sent Events 流式响应
 - **心跳机制**：TCP Keep-Alive + 应用层心跳（30 秒），防止连接断开
 - **HTTP/2 兼容**：自动过滤 HTTP/2 伪头部，兼容 HTTP/1.1 客户端
+
+> **版本兼容**：隧道协议为 v2（二进制 + zstd），与旧版本不兼容。Server 与 Client 必须同时升级。
 
 ## 架构说明
 
@@ -24,7 +29,7 @@
 
 - **Client**：部署在目标服务附近，接收代理请求并转发到本地服务
 - **Server**：代理服务器，接收外部请求并通过 SSL 长连接转发给 Client
-- **通信协议**：自定义 Packet 协议 `[8字节 sessionId][8字节 size][N字节 Data]`
+- **通信协议**：明文握手 + 双向持续 zstd 流 + 自定义二进制帧
 
 ## 快速开始
 
@@ -116,33 +121,64 @@ src/main/java/com/httpproxy/
 ├── HttpClientProxy.java         # HTTP 客户端（请求本地服务）
 ├── IpWhitelist.java             # IP 白名单管理（热加载）
 ├── Single.java                  # 启动同步工具
+├── protocol/
+│   ├── TunnelHandshake.java     # v2 明文握手
+│   ├── FrameType.java           # 帧类型
+│   ├── FrameCodec.java          # 帧编解码
+│   ├── BinaryReader.java        # varint/字符串/头读取
+│   └── BinaryWriter.java        # varint/字符串/头写入
 ├── pojo/
-│   ├── Packet.java              # 数据包协议
+│   ├── Packet.java              # 隧道帧对象
 │   ├── HttpRequestRecord.java   # HTTP 请求记录
 │   └── HttpResponseRecord.java  # HTTP 响应记录（含 SSE）
 └── util/
-    ├── SocketProtocol.java      # Socket 协议实现
-    ├── HttpSerializer.java      # HTTP 序列化
+    ├── SocketProtocol.java      # zstd 流 + 帧读写
+    ├── HttpSerializer.java      # 二进制序列化
+    └── HeaderPolicy.java        # 发送端头过滤策略
 ```
 
 ## 协议说明
 
-### Packet 协议
+### v2 握手
+
+连接建立后先发 8 字节明文握手，不压缩：
 
 ```
-+----------------+----------------+----------------+
-|  sessionId     |     size       |     data       |
-|   (8 bytes)    |   (8 bytes)    |   (N bytes)    |
-+----------------+----------------+----------------+
++--------+---------+-------------+----------+
+| magic  | version | compression | reserved |
+| 4B HPX2| 1B (1)  | 1B (1=zstd) | 2B       |
++--------+---------+-------------+----------+
 ```
 
-- **sessionId**：请求会话 ID，用于路由响应
-- **size**：数据长度
-- **data**：JSON 序列化的 HTTP 请求/响应
+握手完成后，双方各自把输入/输出流包进一条**持续 zstd 流**（level 12，窗口 512KB，
+`closeFrameOnFlush=false` 让字典跨帧保留）；每帧写完立即 flush，接收端可马上解出该帧。
+
+### 二进制帧
+
+```
++---------+--------+------------------+------------------+---------+
+| type(1B)| flags  | sessionId(varint)| payloadLen(varint)| payload |
++---------+--------+------------------+------------------+---------+
+```
+
+- `type`：`REQUEST(1)` / `RESPONSE(2)` / `SSE_HEAD(3)` / `SSE_CHUNK(4)` / `SSE_END(5)` / `HEARTBEAT(6)`
+- 心跳帧只有 `type + flags` 两个字节，线上不携带 sessionId 与长度
+- 字符串/字节数组编码为 `1 字节存在标记 + varint 长度 + 内容`，保留 null 与空值的区别
+- 请求/响应体直接放原始字节，不做 Base64
 
 ### 心跳包
 
-sessionId = -1 表示心跳包，用于保持连接活跃。
+`type = HEARTBEAT(6)`，sessionId 固定为 `-1`（仅内存语义），用于保持连接活跃。
+
+### 带宽参考
+
+`BandwidthTest` 以旧 JSON + Base64 报文为基线，当前测试结果：
+
+| 场景 | 旧协议 | v2 | 比例 |
+|------|--------|----|------|
+| 100 个典型 SSE 事件 | 23.5KB | 2.6KB | ~11% |
+| 100KB JSON 请求 | 133KB | 5.0KB | ~4% |
+| 64KB 不可压缩二进制 | 87.5KB | 65.6KB | ~75% |
 
 ## 开发指南
 

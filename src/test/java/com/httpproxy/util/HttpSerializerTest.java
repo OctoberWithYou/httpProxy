@@ -8,13 +8,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.httpproxy.pojo.HttpRequestRecord;
 import com.httpproxy.pojo.HttpResponseRecord;
+import com.httpproxy.pojo.Packet;
+import com.httpproxy.protocol.FrameType;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** {@link HttpSerializer} 的 JSON 往返看护（含二进制体的 Base64 编码）。 */
+/** {@link HttpSerializer} 的二进制编解码与帧类型选择看护。 */
 class HttpSerializerTest {
 
   @Test
@@ -38,50 +40,18 @@ class HttpSerializerTest {
   }
 
   @Test
-  void requestJsonWireFormatIsStable() {
-    final Map<String, List<String>> headers = new LinkedHashMap<>();
-    headers.put("X-Test", List.of("v"));
-    final HttpRequestRecord original =
-        new HttpRequestRecord("GET", "/p", "HTTP/1.1", headers, new byte[] {1, 2, 3});
+  void requestPreservesNullAndEmptyBodies() {
+    final HttpRequestRecord nullBody =
+        new HttpRequestRecord("GET", "/p", "HTTP/1.1", Map.of(), null);
+    final HttpRequestRecord emptyBody =
+        new HttpRequestRecord("GET", "/p", "HTTP/1.1", Map.of(), new byte[0]);
 
-    final String json =
-        new String(HttpSerializer.serializeRequest(original), StandardCharsets.UTF_8);
-
-    // 隧道线上格式黄金用例：依赖升级（尤其 Gson）不得改变报文形状
+    assertNull(HttpSerializer.deserializeRequest(HttpSerializer.serializeRequest(nullBody)).body());
     assertEquals(
-        "{\"method\":\"GET\",\"path\":\"/p\",\"protocol\":\"HTTP/1.1\","
-            + "\"headers\":{\"X-Test\":[\"v\"]},\"body\":\"AQID\"}",
-        json);
-  }
-
-  @Test
-  void sseStartJsonWireFormatIsStable() {
-    final Map<String, List<String>> headers = new LinkedHashMap<>();
-    headers.put("content-type", List.of("text/event-stream"));
-    final HttpResponseRecord original = HttpResponseRecord.sseStart(200, "OK", "HTTP_2", headers);
-
-    final String json =
-        new String(HttpSerializer.serializeResponse(original), StandardCharsets.UTF_8);
-
-    // body 为 null 时应被省略；字段顺序与既有报文保持一致
-    assertEquals(
-        "{\"statusCode\":200,\"reasonPhrase\":\"OK\",\"protocol\":\"HTTP_2\","
-            + "\"headers\":{\"content-type\":[\"text/event-stream\"]},"
-            + "\"isSse\":true,\"isSseEnd\":false}",
-        json);
-  }
-
-  @Test
-  void byteArrayAdapterReadsLegacyBase64AndArrayFormats() {
-    final byte[] base64Json =
-        "{\"method\":\"GET\",\"path\":\"/p\",\"protocol\":\"HTTP/1.1\",\"headers\":{},\"body\":\"AQID\"}"
-            .getBytes(StandardCharsets.UTF_8);
-    final byte[] arrayJson =
-        "{\"method\":\"GET\",\"path\":\"/p\",\"protocol\":\"HTTP/1.1\",\"headers\":{},\"body\":[1,2,3]}"
-            .getBytes(StandardCharsets.UTF_8);
-
-    assertArrayEquals(new byte[] {1, 2, 3}, HttpSerializer.deserializeRequest(base64Json).body());
-    assertArrayEquals(new byte[] {1, 2, 3}, HttpSerializer.deserializeRequest(arrayJson).body());
+        0,
+        HttpSerializer.deserializeRequest(HttpSerializer.serializeRequest(emptyBody))
+            .body()
+            .length);
   }
 
   @Test
@@ -104,32 +74,89 @@ class HttpSerializerTest {
   }
 
   @Test
-  void sseRecordsRoundTrip() {
+  void sseHeadRoundTrip() {
     final Map<String, List<String>> headers = Map.of("Content-Type", List.of("text/event-stream"));
-    final HttpResponseRecord start = HttpResponseRecord.sseStart(200, "OK", "HTTP_2", headers);
-    final byte[] chunk = "event: message\ndata: {}\n\n".getBytes(StandardCharsets.UTF_8);
-    final HttpResponseRecord event = HttpResponseRecord.sseEvent(chunk);
-    final HttpResponseRecord end = HttpResponseRecord.sseEnd();
+    final HttpResponseRecord original = HttpResponseRecord.sseStart(200, "OK", "HTTP_2", headers);
 
-    final HttpResponseRecord parsedStart =
-        HttpSerializer.deserializeResponse(HttpSerializer.serializeResponse(start));
-    final HttpResponseRecord parsedEvent =
-        HttpSerializer.deserializeResponse(HttpSerializer.serializeResponse(event));
-    final HttpResponseRecord parsedEnd =
-        HttpSerializer.deserializeResponse(HttpSerializer.serializeResponse(end));
+    final HttpResponseRecord parsed =
+        HttpSerializer.deserializeSseHead(HttpSerializer.serializeSseHead(original));
 
-    assertTrue(parsedStart.isSse());
-    assertFalse(parsedStart.isSseEnd());
-    assertEquals(200, parsedStart.statusCode());
-    assertEquals(headers, parsedStart.headers());
-    assertNull(parsedStart.body());
+    assertTrue(parsed.isSse());
+    assertFalse(parsed.isSseEnd());
+    assertEquals(200, parsed.statusCode());
+    assertEquals("OK", parsed.reasonPhrase());
+    assertEquals("HTTP_2", parsed.protocol());
+    assertEquals(headers, parsed.headers());
+    assertNull(parsed.body());
+  }
 
-    assertTrue(parsedEvent.isSse());
-    assertFalse(parsedEvent.isSseEnd());
-    assertArrayEquals(chunk, parsedEvent.body());
+  @Test
+  void toResponsePacketSelectsFrameType() {
+    final Map<String, List<String>> headers = Map.of("Content-Type", List.of("text/event-stream"));
+    final byte[] chunk = "data: {}\n\n".getBytes(StandardCharsets.UTF_8);
 
-    assertTrue(parsedEnd.isSse());
-    assertTrue(parsedEnd.isSseEnd());
-    assertNull(parsedEnd.body());
+    assertEquals(
+        FrameType.RESPONSE,
+        HttpSerializer.toResponsePacket(
+                1L, HttpResponseRecord.normal(200, "OK", "HTTP/1.1", Map.of(), new byte[0]))
+            .type());
+    assertEquals(
+        FrameType.SSE_HEAD,
+        HttpSerializer.toResponsePacket(
+                1L, HttpResponseRecord.sseStart(200, "OK", "HTTP_2", headers))
+            .type());
+    assertEquals(
+        FrameType.SSE_CHUNK,
+        HttpSerializer.toResponsePacket(1L, HttpResponseRecord.sseEvent(chunk)).type());
+    assertEquals(
+        FrameType.SSE_END, HttpSerializer.toResponsePacket(1L, HttpResponseRecord.sseEnd()).type());
+  }
+
+  @Test
+  void toResponseRecordRoundTripsEachFrameType() {
+    final byte[] chunk = "data: {}\n\n".getBytes(StandardCharsets.UTF_8);
+    final Map<String, List<String>> headers = Map.of("content-type", List.of("text/event-stream"));
+
+    final HttpResponseRecord normal =
+        HttpSerializer.toResponseRecord(
+            Packet.response(
+                1L,
+                HttpSerializer.serializeResponse(
+                    HttpResponseRecord.normal(204, "No Content", "HTTP/1.1", Map.of(), null))));
+    assertEquals(204, normal.statusCode());
+    assertFalse(normal.isSse());
+
+    final HttpResponseRecord head =
+        HttpSerializer.toResponseRecord(
+            Packet.sseHead(
+                1L,
+                HttpSerializer.serializeSseHead(
+                    HttpResponseRecord.sseStart(200, "OK", "HTTP_2", headers))));
+    assertTrue(head.isSse());
+    assertFalse(head.isSseEnd());
+    assertEquals(headers, head.headers());
+
+    final HttpResponseRecord event = HttpSerializer.toResponseRecord(Packet.sseChunk(1L, chunk));
+    assertTrue(event.isSse());
+    assertArrayEquals(chunk, event.body());
+
+    final HttpResponseRecord end = HttpSerializer.toResponseRecord(Packet.sseEnd(1L));
+    assertTrue(end.isSse());
+    assertTrue(end.isSseEnd());
+  }
+
+  @Test
+  void binaryPayloadDoesNotBase64ExpandBody() {
+    final byte[] body = new byte[10_000];
+    for (int i = 0; i < body.length; i++) {
+      body[i] = (byte) (i * 31);
+    }
+    final HttpRequestRecord record =
+        new HttpRequestRecord("POST", "/upload", "HTTP/1.1", Map.of("X-Test", List.of("v")), body);
+
+    final byte[] payload = HttpSerializer.serializeRequest(record);
+
+    // 二进制协议直接放原始字节；旧 JSON + Base64 至少是 1.33 倍
+    assertTrue(payload.length < body.length + 512);
   }
 }

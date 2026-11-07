@@ -1,8 +1,11 @@
 package com.httpproxy;
 
+import com.httpproxy.protocol.TunnelHandshake;
 import com.httpproxy.util.SocketProtocol;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.security.KeyStore;
@@ -58,8 +61,9 @@ public class Server {
 
       while (true) {
         final Socket clientSocket = sslServerSocket.accept();
-        // 启用 TCP Keep-Alive
+        // 启用 TCP Keep-Alive 与低延迟
         clientSocket.setKeepAlive(true);
+        clientSocket.setTcpNoDelay(true);
         log.debug("TCP Keep-Alive enabled for client");
 
         socketThreadPool.submit(() -> handleClient(clientSocket));
@@ -74,6 +78,7 @@ public class Server {
 
   /** 处理单个隧道连接：输出会话信息、登记协议对象、启动心跳并唤醒启动流程 */
   private static void handleClient(final Socket clientSocket) {
+    SocketProtocol tunnel = null;
     try (clientSocket) {
       final var sslSession = ((SSLSocket) clientSocket).getSession();
       final String clientIp = clientSocket.getInetAddress().toString();
@@ -83,10 +88,16 @@ public class Server {
       log.info(
           "Client connected from {} | Protocol: {} | Cipher: {}", clientIp, protocol, cipherSuite);
 
-      socketProtocols =
-          new SocketProtocol(clientSocket.getInputStream(), clientSocket.getOutputStream());
+      final InputStream rawInput = clientSocket.getInputStream();
+      final OutputStream rawOutput = clientSocket.getOutputStream();
+      TunnelHandshake.readAndValidate(rawInput);
+      TunnelHandshake.write(rawOutput);
+      log.debug("Tunnel handshake completed from {}", clientIp);
 
-      startHeartbeatThread(socketProtocols, clientIp);
+      tunnel = new SocketProtocol(rawInput, rawOutput);
+      socketProtocols = tunnel;
+
+      startHeartbeatThread(tunnel, clientIp);
 
       Single.notifyHttpProxyStart();
     } catch (IOException e) {
@@ -95,6 +106,13 @@ public class Server {
       Thread.currentThread().interrupt();
       throw new RuntimeException(e);
     } finally {
+      if (tunnel != null) {
+        try {
+          tunnel.close();
+        } catch (IOException ignored) {
+          // 连接已在关闭流程中，忽略清理异常
+        }
+      }
       log.info("Client disconnected");
     }
   }

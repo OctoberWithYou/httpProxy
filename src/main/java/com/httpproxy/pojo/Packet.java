@@ -1,56 +1,53 @@
 package com.httpproxy.pojo;
 
-import java.nio.ByteBuffer;
+import com.httpproxy.protocol.FrameType;
 
 /**
- * 隧道数据包。
+ * 隧道帧对象。
  *
- * <p>线上格式固定为（大端）：
+ * <p>{@code type} 决定 {@code payload} 的编码方式；心跳帧的 payload 恒为空，且线上不携带 sessionId 与长度字段。
  *
- * <pre>
- * +-----------+-----------+--------------+
- * | sessionId | size      | data         |
- * | (8 bytes) | (8 bytes) | (size bytes) |
- * +-----------+-----------+--------------+
- * </pre>
- *
- * <p>{@code sessionId = -1} 表示心跳包；{@code size} 只描述 data 的长度。
- *
- * @param sessionId 会话 ID，心跳包为 {@link #HEARTBEAT_SESSION_ID}
- * @param sessionIdBytes sessionId 的 8 字节大端编码
- * @param size data 实际长度
- * @param sizeBytes size 的 8 字节大端编码
- * @param data 实际数据
+ * @param type 帧类型
+ * @param sessionId 会话 ID；心跳帧固定为 {@link #HEARTBEAT_SESSION_ID}
+ * @param payload 帧负载
  */
-public record Packet(
-    long sessionId, byte[] sessionIdBytes, long size, byte[] sizeBytes, byte[] data) {
+public record Packet(FrameType type, long sessionId, byte[] payload) {
 
-  /** 帧头单字段长度：sessionId 与 size 各占 8 字节 */
-  public static final int HEADER_FIELD_LENGTH = Long.BYTES;
-
-  /** 心跳包的 sessionId 标识 */
+  /** 心跳包的 sessionId 标识（仅内存语义，线上不传输） */
   public static final long HEARTBEAT_SESSION_ID = -1L;
 
   /** 无数据心跳包单例 */
-  public static final Packet HEARTBEAT = new Packet(HEARTBEAT_SESSION_ID, new byte[0]);
+  public static final Packet HEARTBEAT =
+      new Packet(FrameType.HEARTBEAT, HEARTBEAT_SESSION_ID, new byte[0]);
 
-  /**
-   * 便捷构造：由业务数据自动补齐 sessionId 与 size 的字节编码。
-   *
-   * @param sessionId 会话 ID
-   * @param data 实际数据，不能为 null
-   */
-  public Packet(final long sessionId, final byte[] data) {
-    this(sessionId, encodeLong(sessionId), data.length, encodeLong(data.length), data);
+  public Packet {
+    if (payload == null) {
+      payload = new byte[0];
+    }
   }
 
   /** 判断是否为心跳包 */
   public boolean isHeartbeat() {
-    return sessionId == HEARTBEAT_SESSION_ID;
+    return type == FrameType.HEARTBEAT;
   }
 
-  /** 大端编码 long，固定 8 字节 */
-  private static byte[] encodeLong(final long value) {
-    return ByteBuffer.allocate(HEADER_FIELD_LENGTH).putLong(value).array();
+  public static Packet request(final long sessionId, final byte[] payload) {
+    return new Packet(FrameType.REQUEST, sessionId, payload);
+  }
+
+  public static Packet response(final long sessionId, final byte[] payload) {
+    return new Packet(FrameType.RESPONSE, sessionId, payload);
+  }
+
+  public static Packet sseHead(final long sessionId, final byte[] payload) {
+    return new Packet(FrameType.SSE_HEAD, sessionId, payload);
+  }
+
+  public static Packet sseChunk(final long sessionId, final byte[] payload) {
+    return new Packet(FrameType.SSE_CHUNK, sessionId, payload);
+  }
+
+  public static Packet sseEnd(final long sessionId) {
+    return new Packet(FrameType.SSE_END, sessionId, new byte[0]);
   }
 }
