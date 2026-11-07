@@ -15,6 +15,7 @@ server.log
 truststore*
 
 # 监控输出
+metrics/
 metrics*.log
 metrics*.db
 metrics*.db-wal

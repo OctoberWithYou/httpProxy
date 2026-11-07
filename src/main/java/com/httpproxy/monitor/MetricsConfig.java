@@ -21,7 +21,7 @@ public final class MetricsConfig {
     this.enabled = Boolean.parseBoolean(value("httpproxy.metrics.enabled", "true"));
     this.intervalSeconds = positiveLong("httpproxy.metrics.interval.seconds", 10L);
     this.file = Path.of(value("httpproxy.metrics.file", "metrics.log"));
-    this.database = Path.of(value("httpproxy.metrics.db", "metrics.db"));
+    this.database = Path.of(value("httpproxy.metrics.db", "metrics/metrics.db"));
     this.retentionDays = (int) positiveLong("httpproxy.metrics.retention.days", 7L);
     this.maxIps = (int) positiveLong("httpproxy.metrics.maxIps", 10_000L);
     this.maxPaths = (int) positiveLong("httpproxy.metrics.maxPaths", 1_000L);

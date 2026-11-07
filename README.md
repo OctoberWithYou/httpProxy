@@ -266,9 +266,9 @@ watch -n 1 cat metrics.log
 面板包含请求量/速率/延迟分桶、1m/10m/1h/24h 趋势、SSE、隧道压缩率、IP Top、路径 Top、错误分类、JVM、存储健康度。
 服务端文件展示请求/SSE 指标，客户端文件展示目标端指标。
 
-### 历史趋势 `metrics.db`
+### 历史趋势 `metrics/metrics.db`
 
-SQLite 每 10 秒异步写入一批数据，默认保留 7 天。历史数据**以 delta（周期增量）为主**：不再重复写入累计 totals，趋势统一按 delta 聚合；当前值为 0 的指标直接跳过，以控制数据库体积。
+SQLite 每 10 秒异步写入一批数据，默认保留 7 天。数据库默认放在当前目录的 `metrics/` 文件夹（自动创建），实时面板 `metrics.log` 仍在根目录方便 `watch`。历史数据**以 delta（周期增量）为主**：不再重复写入累计 totals，趋势统一按 delta 聚合；当前值为 0 的指标直接跳过，以控制数据库体积。
 
 主要表：
 
@@ -313,7 +313,7 @@ ORDER BY bucket DESC;
 | `httpproxy.metrics.enabled` | `true` | 是否启用监控 |
 | `httpproxy.metrics.interval.seconds` | `10` | 面板/落库周期 |
 | `httpproxy.metrics.file` | `metrics.log` | 实时面板文件 |
-| `httpproxy.metrics.db` | `metrics.db` | SQLite 文件 |
+| `httpproxy.metrics.db` | `metrics/metrics.db` | SQLite 文件（目录自动创建） |
 | `httpproxy.metrics.retention.days` | `7` | 历史保留天数 |
 | `httpproxy.metrics.maxIps` | `10000` | 内存中 IP 基数上限 |
 | `httpproxy.metrics.maxPaths` | `1000` | 内存中路径基数上限 |
@@ -327,7 +327,7 @@ ORDER BY bucket DESC;
 ```bash
 java -Dhttpproxy.metrics.interval.seconds=10 \
      -Dhttpproxy.metrics.file=metrics-server.log \
-     -Dhttpproxy.metrics.db=metrics-server.db \
+     -Dhttpproxy.metrics.db=metrics/metrics-server.db \
      -jar http-proxy.jar server
 ```
 
