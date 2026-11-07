@@ -40,6 +40,9 @@ public class Server {
   /** 心跳间隔（毫秒） */
   private static final int HEARTBEAT_INTERVAL = 30000;
 
+  /** 握手超时（毫秒）：只建连不发握手的客户端会被及时断开 */
+  private static final int HANDSHAKE_TIMEOUT_MILLIS = 10000;
+
   /** 当前隧道协议对象；由首个连接写入，HTTPS 入口在同步点之后读取 */
   private static volatile SocketProtocol socketProtocols;
 
@@ -80,6 +83,8 @@ public class Server {
   private static void handleClient(final Socket clientSocket) {
     SocketProtocol tunnel = null;
     try (clientSocket) {
+      // 握手阶段必须有读超时，避免空连接长期占用连接线程
+      clientSocket.setSoTimeout(HANDSHAKE_TIMEOUT_MILLIS);
       final var sslSession = ((SSLSocket) clientSocket).getSession();
       final String clientIp = clientSocket.getInetAddress().toString();
       final String protocol = sslSession.getProtocol();
@@ -92,6 +97,8 @@ public class Server {
       final OutputStream rawOutput = clientSocket.getOutputStream();
       TunnelHandshake.readAndValidate(rawInput);
       TunnelHandshake.write(rawOutput);
+      // 握手完成后进入长连接阶段，取消读超时
+      clientSocket.setSoTimeout(0);
       log.debug("Tunnel handshake completed from {}", clientIp);
 
       tunnel = new SocketProtocol(rawInput, rawOutput);
