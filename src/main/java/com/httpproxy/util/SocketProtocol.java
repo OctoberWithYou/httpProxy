@@ -88,17 +88,29 @@ public class SocketProtocol implements Closeable {
 
   @Override
   public void close() throws IOException {
+    IOException failure = null;
     outputStreamLock.lock();
     try {
       outputStream.close();
+    } catch (IOException e) {
+      failure = e;
     } finally {
       outputStreamLock.unlock();
     }
     inputStreamLock.lock();
     try {
       inputStream.close();
+    } catch (IOException e) {
+      if (failure == null) {
+        failure = e;
+      } else {
+        failure.addSuppressed(e);
+      }
     } finally {
       inputStreamLock.unlock();
+    }
+    if (failure != null) {
+      throw failure;
     }
   }
 }
