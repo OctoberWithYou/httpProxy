@@ -101,6 +101,7 @@ public final class Monitor {
 
   private static final BucketCounter SERVER_LATENCY = BucketCounter.latency();
   private static final BucketCounter TARGET_LATENCY = BucketCounter.latency();
+  private static final BucketCounter TARGET_SSE_DURATION = BucketCounter.latency();
   private static final BucketCounter SSE_DURATION = BucketCounter.latency();
   private static final BucketCounter REQUEST_SIZE = BucketCounter.size();
   private static final BucketCounter RESPONSE_SIZE = BucketCounter.size();
@@ -314,6 +315,7 @@ public final class Monitor {
     }
     SERVER_LATENCY.reset();
     TARGET_LATENCY.reset();
+    TARGET_SSE_DURATION.reset();
     SSE_DURATION.reset();
     REQUEST_SIZE.reset();
     RESPONSE_SIZE.reset();
@@ -409,8 +411,8 @@ public final class Monitor {
     }
     SSE_STREAMS_COMPLETED.increment();
     final long elapsedMs = elapsedMs(context);
+    // SSE 时长单独统计，避免长流把普通请求的 P50/P99 淹没
     SSE_DURATION.record(elapsedMs);
-    SERVER_LATENCY.record(elapsedMs);
     REQUESTS_COMPLETED.increment();
     REQUESTS_DURATION_MS.add(elapsedMs);
     finishRequest(context);
@@ -488,6 +490,19 @@ public final class Monitor {
     TARGET_RESPONSE_BYTES.add(responseBytes);
     TARGET_RESPONSE_SIZE.record(responseBytes);
     TARGET_LATENCY.record(TimeUnit.NANOSECONDS.toMillis(elapsedNanos));
+    decrement(TARGET_IN_FLIGHT);
+  }
+
+  /** SSE 目标请求结束：时长单独计入 SSE 桶，不污染普通请求延迟 */
+  public static void targetSseCompleted(
+      final int status, final long responseBytes, final long elapsedNanos) {
+    if (!enabled) {
+      return;
+    }
+    TARGET_STATUS_CODES.incrementAndGet(Math.min(Math.max(status, 0), 599));
+    TARGET_RESPONSE_BYTES.add(responseBytes);
+    TARGET_RESPONSE_SIZE.record(responseBytes);
+    TARGET_SSE_DURATION.record(TimeUnit.NANOSECONDS.toMillis(elapsedNanos));
     decrement(TARGET_IN_FLIGHT);
   }
 
@@ -711,6 +726,7 @@ public final class Monitor {
     final Map<String, Long> buckets = new HashMap<>();
     addBuckets(buckets, SERVER_LATENCY, "latency.server");
     addBuckets(buckets, TARGET_LATENCY, "latency.target");
+    addBuckets(buckets, TARGET_SSE_DURATION, "duration.targetSse");
     addBuckets(buckets, SSE_DURATION, "duration.sse");
     addBuckets(buckets, REQUEST_SIZE, "size.request");
     addBuckets(buckets, RESPONSE_SIZE, "size.response");
@@ -799,6 +815,8 @@ public final class Monitor {
     totals.put("latency.server.sumMs", SERVER_LATENCY.sum());
     totals.put("latency.target.count", TARGET_LATENCY.count());
     totals.put("latency.target.sumMs", TARGET_LATENCY.sum());
+    totals.put("duration.targetSse.count", TARGET_SSE_DURATION.count());
+    totals.put("duration.targetSse.sumMs", TARGET_SSE_DURATION.sum());
     totals.put("duration.sse.count", SSE_DURATION.count());
     totals.put("duration.sse.sumMs", SSE_DURATION.sum());
     totals.put("errors", ERRORS.sum());
@@ -864,6 +882,7 @@ public final class Monitor {
     gauges.put("tunnel.active", Math.max(0L, TUNNEL_OPENS.sum() - TUNNEL_CLOSES.sum()));
     gauges.put("latency.server.maxMs", SERVER_LATENCY.max());
     gauges.put("latency.target.maxMs", TARGET_LATENCY.max());
+    gauges.put("duration.targetSse.maxMs", TARGET_SSE_DURATION.max());
     gauges.put("duration.sse.maxMs", SSE_DURATION.max());
     return gauges;
   }

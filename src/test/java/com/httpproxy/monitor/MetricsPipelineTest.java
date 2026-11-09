@@ -57,6 +57,8 @@ class MetricsPipelineTest {
 
       Monitor.targetStarted(0);
       Monitor.targetCompleted(200, 100L, 1_000_000L);
+      Monitor.targetStarted(0);
+      Monitor.targetSseCompleted(200, 50L, 2_000_000L);
       Monitor.tunnelOpened();
       Monitor.tunnelPacketSent(FrameType.REQUEST, 10);
       Monitor.tunnelPacketReceived(FrameType.RESPONSE, 20);
@@ -83,6 +85,12 @@ class MetricsPipelineTest {
       assertTrue(count(database, "metric_samples") > 0);
       assertTrue(count(database, "ip_usage") > 0);
       assertTrue(count(database, "path_usage") > 0);
+      assertTrue(
+          scalar(
+                  database,
+                  "SELECT COUNT(*) FROM metric_samples "
+                      + "WHERE kind='bucket' AND name='duration.targetSse'")
+              > 0);
 
       // 零值指标被跳过；趋势所需的 delta 仍然完整
       assertEquals(0L, scalar(database, "SELECT COUNT(*) FROM metric_samples WHERE value = 0"));

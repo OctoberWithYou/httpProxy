@@ -88,11 +88,14 @@ public class HttpClientProxy {
       final int responseBytes;
       if (isSse) {
         responseBytes = forwardSse(response, forwardHeaders, callback);
+        // SSE 是长流，时长单独统计，避免把普通请求延迟分布淹没
+        Monitor.targetSseCompleted(
+            response.statusCode(), responseBytes, System.nanoTime() - targetStartNanos);
       } else {
         responseBytes = forwardNormal(response, forwardHeaders, callback);
+        Monitor.targetCompleted(
+            response.statusCode(), responseBytes, System.nanoTime() - targetStartNanos);
       }
-      Monitor.targetCompleted(
-          response.statusCode(), responseBytes, System.nanoTime() - targetStartNanos);
     } catch (Exception e) {
       Monitor.targetFailed(System.nanoTime() - targetStartNanos);
       log.error("Local request forwarding failed: {}", e.getMessage(), e);

@@ -192,6 +192,16 @@ public final class MetricsFormatter {
               + avg(get(totals, "latency.target.sumMs"), get(totals, "latency.target.count"), "ms")
               + "  ·  最大 "
               + ms(get(gauges, "latency.target.maxMs")));
+      row(
+          out,
+          "SSE时长",
+          "平均 "
+              + avg(
+                  get(totals, "duration.targetSse.sumMs"),
+                  get(totals, "duration.targetSse.count"),
+                  "ms")
+              + "  ·  最大 "
+              + ms(get(gauges, "duration.targetSse.maxMs")));
 
       section(out, "趋势");
       row(out, "目标请求", trendLine(snapshot, "target.requests", false));

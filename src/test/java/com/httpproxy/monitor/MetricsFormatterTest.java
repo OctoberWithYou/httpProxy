@@ -39,6 +39,7 @@ class MetricsFormatterTest {
     assertTrue(text.contains("▌ 概览"));
     assertTrue(text.contains("▌ 详细指标"));
     assertTrue(text.contains("▌ 目标端"));
+    assertTrue(text.contains("SSE时长"));
     assertTrue(text.contains("▌ 趋势"));
     assertTrue(text.contains("▌ 隧道"));
     assertTrue(text.contains("▌ JVM"));
@@ -84,6 +85,8 @@ class MetricsFormatterTest {
     totals.put("latency.target.sumMs", 74L);
     totals.put("duration.sse.count", 2L);
     totals.put("duration.sse.sumMs", 20L);
+    totals.put("duration.targetSse.count", 2L);
+    totals.put("duration.targetSse.sumMs", 2000L);
 
     final Map<String, Long> deltas = new HashMap<>();
     deltas.put("http.requests", 7L);
@@ -98,6 +101,7 @@ class MetricsFormatterTest {
     gauges.put("latency.server.maxMs", 91L);
     gauges.put("latency.target.maxMs", 59L);
     gauges.put("duration.sse.maxMs", 17L);
+    gauges.put("duration.targetSse.maxMs", 1500L);
 
     final Map<String, Long> buckets = new HashMap<>();
     buckets.put("latency.server.total", 7L);
