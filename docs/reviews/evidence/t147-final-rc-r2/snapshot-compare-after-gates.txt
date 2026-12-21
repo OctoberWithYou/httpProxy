@@ -1,0 +1,20 @@
+initial_captured=2026-12-22T02:29:56.205+08:00
+later_captured=2026-12-22T02:38:59.898+08:00
+files_compared=803 later=803
+changed=[]
+missing=[]
+added=[]
+mtimeChanged=[]
+group/crates initial=1b4b4eaabec2091baa0826b532e11def3887dadf8339b5d4ab42e336c0457fac later=1b4b4eaabec2091baa0826b532e11def3887dadf8339b5d4ab42e336c0457fac equal=True count=97/97 bytes=2406108/2406108
+group/root initial=f45402158bedf32fcb6bdba1e22e6b26607fd873a6cf40ab0095115ca95696b2 later=f45402158bedf32fcb6bdba1e22e6b26607fd873a6cf40ab0095115ca95696b2 equal=True count=6/6 bytes=107574/107574
+group/scripts initial=b9a741c42f0a61631c5ebcf17751cc77cad37b1eaafe5da32679b80a7010232d later=b9a741c42f0a61631c5ebcf17751cc77cad37b1eaafe5da32679b80a7010232d equal=True count=3/3 bytes=20881/20881
+group/web_src_config initial=9d9d37b083f37b5c8afe2665ddd272312a97d5b7f2e8fdb6dfd1619522ef7073 later=9d9d37b083f37b5c8afe2665ddd272312a97d5b7f2e8fdb6dfd1619522ef7073 equal=True count=59/59 bytes=706609/706609
+group/tests_src initial=5fe4eb7110edc20b17e20a7ead8c211e7180567042fe3cf61ae8ba8e035d130f later=5fe4eb7110edc20b17e20a7ead8c211e7180567042fe3cf61ae8ba8e035d130f equal=True count=573/573 bytes=51894011/51894011
+group/web_out initial=d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f later=d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f equal=True count=65/65 bytes=1087962/1087962
+group/all_snapshot_files initial=92a9bf9da1de1019ae3f9d096de6003f46434167114d94c253807ab1834d2f4d later=92a9bf9da1de1019ae3f9d096de6003f46434167114d94c253807ab1834d2f4d equal=True count=803/803 bytes=56223145/56223145
+release/server initial=6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881/10036736/2026-12-22T01:05:31.305+08:00 later=6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881/10036736/2026-12-22T01:05:31.305+08:00 equal=True
+release/client initial=bfea9af08e898d741dcc6d6e80021c1df180114c392b8c9c5fcaccafe8d1bc32/5807104/2026-12-22T02:23:51.343+08:00 later=bfea9af08e898d741dcc6d6e80021c1df180114c392b8c9c5fcaccafe8d1bc32/5807104/2026-12-22T02:23:51.343+08:00 equal=True
+git_head initial=ec28a2422bbefc38cf8d02f1d4209a4e4ea60f56 later=ec28a2422bbefc38cf8d02f1d4209a4e4ea60f56 equal=True
+git_status initial=['M README.md', ' M crates/httpx-client/src/cli.rs', ' M docs/reviews/review-log.md', ' M tests/e2e/auth/test_logs.py', '?? crates/httpx-client/tests/', '?? docs/reviews/evidence/t147-final-rc-r2/', '?? docs/reviews/wp11-qa-auth-c1-cli-token-se-review.md'] later=['M README.md', ' M crates/httpx-client/src/cli.rs', ' M docs/reviews/review-log.md', ' M tests/e2e/auth/test_logs.py', '?? crates/httpx-client/tests/', '?? docs/reviews/evidence/t147-final-rc-r2/', '?? docs/reviews/wp11-qa-auth-c1-cli-token-se-review.md'] equal=True
+origin_head initial=d64ae14ab4fcba4422797012d37c149a50881614 later=d64ae14ab4fcba4422797012d37c149a50881614 equal=True
+origin_clean initial=True later=True

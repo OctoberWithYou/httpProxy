@@ -3,6 +3,12 @@
 //! 解析策略：使用 clap derive 生成帮助/版本/类型校验；但**不调用** clap 的自动退出路径
 //! （`try_parse_from`），把用法错误统一映射为退出码 4（clap 默认 2 不符合本项目契约），
 //! 把 `--help`/`--version` 映射为退出码 0。所有错误/帮助文本均不含令牌值。
+//!
+//! 连字符令牌：服务端签发的 tunnelToken 是 base64url（无填充），可能以 `-` 或 `--` 开头。
+//! clap 默认会把 `--token` 后以 `-` 开头的下一个参数当成选项；`parse_cli` 在调用 clap 前做一次
+//! argv 预扫描（`normalize_token_arguments`），仅把形如令牌的 `--token <value>` 改写为
+//! `--token=<value>`（附加形式）后交给 clap。不是令牌形状的值（未知选项/标志/缺值）保持原样，
+//! 由 clap 按用法错误（退出码 4）报告，绝不悄悄吞成令牌值；其余参数与错误文本语义不变。
 
 use std::ffi::OsString;
 use std::fmt;
@@ -33,6 +39,99 @@ pub const MAX_CLIENT_ID_BYTES: usize = 64;
 pub const MIN_TOKEN_BYTES: usize = 16;
 /// 服务端 `tunnelToken` 在 CLIENT_HELLO 中的合法字节长度上限。
 pub const MAX_TOKEN_BYTES: usize = 128;
+
+/// 服务端签发 tunnelToken 的长度（32 随机字节 → base64url 无填充 43 字符）。
+const SERVER_ISSUED_TOKEN_LEN: usize = 43;
+
+/// 带独立值参数的已知选项：其后的参数是该选项的值槽，`--token` 预扫描不得重解释它。
+const VALUE_TAKING_OPTIONS: [&str; 5] = [
+    "--server-host",
+    "--server-port",
+    "--tls-ca",
+    "--client-id",
+    "--log-level",
+];
+
+fn is_base64url_char(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_'
+}
+
+/// 判断 `--token` 后紧跟的 argv 是否可按空格形式无歧义地视为令牌值（不裁剪、不改写）。
+///
+/// - 以单个 `-` 开头：本 CLI 没有单横线长选项（`-h`/`-V` 等短标志长度远小于 16）；仅接受
+///   base64url 字符且长度在 CLIENT_HELLO 合法区间 16..=128 的值（如 `-Cfn9...`）。
+/// - 以 `--` 开头：与长选项（未知的 `--target`/`--schema`/`--host` 或任意 `--unknown-option`）
+///   语法上不可区分；只有精确符合服务端签发令牌形状（43 个 base64url 字符）的值才视为令牌，
+///   其余一律保持为选项交给 clap（未知参数/缺值 → 退出码 4），避免把未知长选项吞成令牌。
+/// - 其它值（普通令牌）不做改写，仍由 clap 常规解析。
+fn space_form_token_value(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    if bytes.is_empty() || !bytes.iter().all(|&byte| is_base64url_char(byte)) {
+        return false;
+    }
+    if value.starts_with("--") {
+        bytes.len() == SERVER_ISSUED_TOKEN_LEN
+    } else if value.starts_with('-') {
+        (MIN_TOKEN_BYTES..=MAX_TOKEN_BYTES).contains(&bytes.len())
+    } else {
+        false
+    }
+}
+
+/// argv 预扫描（argv[0] 为程序名）：遇到处于选项位置的 `--token` 且下一个参数满足
+/// [`space_form_token_value`] 时，把这两个参数合并为一个 `--token=<值>`（clap 附加形式，
+/// 值内 `-`/`--` 原样保留）；否则原样保留 `--token`，由 clap 按缺值/未知选项报用法错误。
+/// 其它选项（含带值选项的值槽）、`--` 之后的内容及无法按 UTF-8 解码的参数全部原样通过。
+fn normalize_token_arguments(raw: Vec<OsString>) -> Vec<OsString> {
+    let mut normalized = Vec::with_capacity(raw.len());
+    let Some((program, rest)) = raw.split_first() else {
+        return normalized;
+    };
+    normalized.push(program.clone());
+    let mut index = 0usize;
+    let mut options_ended = false;
+    while index < rest.len() {
+        let current = &rest[index];
+        let text = current.to_str();
+        if options_ended {
+            normalized.push(current.clone());
+            index += 1;
+            continue;
+        }
+        if text == Some("--") {
+            options_ended = true;
+            normalized.push(current.clone());
+            index += 1;
+            continue;
+        }
+        if text == Some("--token") {
+            let token_value = rest
+                .get(index + 1)
+                .and_then(|argument| argument.to_str())
+                .filter(|value| space_form_token_value(value));
+            if let Some(value) = token_value {
+                let mut attached = OsString::from("--token=");
+                attached.push(value);
+                normalized.push(attached);
+                index += 2;
+            } else {
+                normalized.push(current.clone());
+                index += 1;
+            }
+            continue;
+        }
+        normalized.push(current.clone());
+        if text.is_some_and(|argument| VALUE_TAKING_OPTIONS.contains(&argument)) {
+            if let Some(value) = rest.get(index + 1) {
+                normalized.push(value.clone());
+                index += 2;
+                continue;
+            }
+        }
+        index += 1;
+    }
+    normalized
+}
 
 /// `--log-level` 允许值；映射到 tracing 级别并设置全局最大级别。
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
@@ -143,7 +242,9 @@ where
     I: IntoIterator<Item = T>,
     T: Into<OsString> + Clone,
 {
-    match Cli::try_parse_from(args) {
+    let raw: Vec<OsString> = args.into_iter().map(Into::into).collect();
+    let normalized = normalize_token_arguments(raw);
+    match Cli::try_parse_from(normalized) {
         Ok(cli) => CliParseOutcome::Parsed(cli),
         Err(err) => {
             let kind = err.kind();
@@ -567,5 +668,332 @@ mod tests {
         assert!(!settings.token_format_valid());
         settings.token = "x".repeat(MAX_TOKEN_BYTES);
         assert!(settings.token_format_valid());
+    }
+
+    /// 真实 QA-AUTH-C1 复现令牌（服务端 base64url 无填充，首字符为 `-`，含 `_`/`-`）。
+    const REAL_LEADING_HYPHEN_TOKEN: &str = "-Cfn9ummEK9Rv355en8Y2HSZYHpjKBFtNuVuvCbq4LA";
+
+    fn leading_double_dash_token() -> String {
+        // 与 32 字节无填充令牌同形的 43 字符 base64url，以 "--" 开头并含 '-'/'_'。
+        format!("--{}Z", "Ab0_-".repeat(8))
+    }
+
+    fn parse_ok<I, T>(args: I) -> Cli
+    where
+        I: IntoIterator<Item = T>,
+        T: Into<OsString> + Clone,
+    {
+        match parse_cli(args) {
+            CliParseOutcome::Parsed(cli) => cli,
+            CliParseOutcome::Printed { text, .. } => panic!("valid args rejected: {text}"),
+        }
+    }
+
+    /// QA-AUTH-C1：以 `-` / `--` 开头的合法 base64url 令牌在文档规定的空格形式
+    /// `--token <TOKEN>` 下必须被完整接受（不截断/不改写），并与 `--token=<TOKEN>`、环境变量
+    /// 三种来源等价；CLI 优先于环境变量、Debug 仍遮蔽令牌。
+    #[test]
+    fn leading_hyphen_tokens_are_accepted_verbatim_in_space_equals_and_env_forms() {
+        assert_eq!(REAL_LEADING_HYPHEN_TOKEN.len(), SERVER_ISSUED_TOKEN_LEN);
+        let double_dash = leading_double_dash_token();
+        assert_eq!(double_dash.len(), SERVER_ISSUED_TOKEN_LEN);
+        assert!(double_dash.starts_with("--"));
+        let single_dash_short = format!("-{}", "aB0_-".repeat(4));
+        assert_eq!(single_dash_short.len(), 21);
+        let embedded = "-a-b_c-d_e-f_g_h-i_j-k_l-m_n_o-p_q-r_s_t";
+        assert!(embedded.len() >= MIN_TOKEN_BYTES);
+        for token in [
+            REAL_LEADING_HYPHEN_TOKEN,
+            double_dash.as_str(),
+            single_dash_short.as_str(),
+            embedded,
+            "0123456789abcdef",
+        ] {
+            // 1) 空格形式（令牌位于其它选项之后）——原 QA 失败点：曾报 unexpected argument '-C'。
+            let cli_space = parse_ok([
+                "httpx-client",
+                "--server-host",
+                "127.0.0.1",
+                "--server-port",
+                "443",
+                "--token",
+                token,
+                "--insecure",
+                "--client-id",
+                "qa-client",
+            ]);
+            assert_eq!(
+                cli_space.token.as_deref(),
+                Some(token),
+                "space-form token must be preserved verbatim"
+            );
+            let env_loser = "envtoken0123456789".to_owned();
+            let settings = ClientSettings::from_cli(cli_space, Some(env_loser))
+                .expect("space-form hyphen token settings");
+            assert_eq!(
+                settings.token, token,
+                "CLI token must win over env verbatim"
+            );
+            assert!(settings.insecure);
+            assert_eq!(settings.client_id, "qa-client");
+            assert!(settings.token_format_valid());
+            let debug = format!("{settings:?}");
+            assert!(
+                !debug.contains(token),
+                "Debug must redact hyphen token: {debug}"
+            );
+            assert!(debug.contains("***"));
+
+            // 2) 空格形式（令牌为第一个选项；预扫描不得依赖参数顺序）。
+            let cli_first = parse_ok([
+                "httpx-client",
+                "--token",
+                token,
+                "--server-host",
+                "127.0.0.1",
+                "--server-port",
+                "443",
+            ]);
+            assert_eq!(cli_first.token.as_deref(), Some(token));
+            assert_eq!(
+                ClientSettings::from_cli(cli_first, None)
+                    .expect("leading token settings")
+                    .token,
+                token
+            );
+
+            // 3) 附加形式 `--token=<TOKEN>` 继续等价可用。
+            let attached = format!("--token={token}");
+            let cli_equals = parse_ok([
+                "httpx-client",
+                "--server-host",
+                "127.0.0.1",
+                "--server-port",
+                "443",
+                attached.as_str(),
+            ]);
+            assert_eq!(cli_equals.token.as_deref(), Some(token));
+            assert_eq!(
+                ClientSettings::from_cli(cli_equals, None)
+                    .expect("equals-form token settings")
+                    .token,
+                token
+            );
+
+            // 4) 仅环境变量回退（令牌无 CLI）继续可用且完整保留。
+            let cli_env = parse_ok([
+                "httpx-client",
+                "--server-host",
+                "127.0.0.1",
+                "--server-port",
+                "443",
+            ]);
+            assert_eq!(cli_env.token, None);
+            let settings_env = ClientSettings::from_cli(cli_env, Some(token.to_owned()))
+                .expect("env hyphen token settings");
+            assert_eq!(settings_env.token, token);
+            assert!(settings_env.token_format_valid());
+        }
+    }
+
+    /// 预扫描只识别“令牌形状”的值：`--token` 后的未知选项/已知标志/缺值都不得被吞成令牌，
+    /// 仍按用法错误退出 4；未知参数在普通/连字符令牌之后仍被拒绝且错误文本不回显令牌。
+    #[test]
+    fn hyphen_token_scan_never_swallows_option_like_values() {
+        for next in [
+            "--target",
+            "--schema",
+            "--host",
+            "--insecure",
+            "--server-host",
+            "--server-port",
+            "--tls-ca",
+            "--client-id",
+            "--log-level",
+            "--token",
+            "--unknown-option",
+            "--unknown-long-option-name",
+        ] {
+            let args = [
+                "httpx-client",
+                "--server-host",
+                "127.0.0.1",
+                "--server-port",
+                "443",
+                "--token",
+                next,
+            ];
+            match parse_cli(args) {
+                CliParseOutcome::Printed {
+                    exit_code,
+                    text,
+                    stderr,
+                } => {
+                    assert_eq!(exit_code, EXIT_USAGE, "next={next} text={text}");
+                    assert!(stderr, "next={next} must be reported on stderr");
+                    assert!(!text.is_empty());
+                }
+                CliParseOutcome::Parsed(cli) => panic!(
+                    "{next} must not be swallowed as a token value: parsed token={:?}",
+                    cli.token
+                ),
+            }
+        }
+        // `--token --target` / `--token --target x` / `--schema x` / `--host x`：退出 4。
+        for unknown in ["--target", "--schema", "--host"] {
+            for with_value in [false, true] {
+                let mut args = vec![
+                    "httpx-client",
+                    "--server-host",
+                    "127.0.0.1",
+                    "--server-port",
+                    "443",
+                    "--token",
+                    unknown,
+                ];
+                if with_value {
+                    args.push("x");
+                }
+                match parse_cli(args) {
+                    CliParseOutcome::Printed {
+                        exit_code, stderr, ..
+                    } => {
+                        assert_eq!(exit_code, EXIT_USAGE, "{unknown} with_value={with_value}");
+                        assert!(stderr);
+                    }
+                    CliParseOutcome::Parsed(cli) => panic!(
+                        "{unknown} (with_value={with_value}) swallowed: token={:?}",
+                        cli.token
+                    ),
+                }
+            }
+        }
+        // 未知参数（AC-52.4 既有用例风格）在普通令牌、leading-hyphen 令牌之后都必须退出 4，
+        // 错误文本点名未知参数且不回显任何令牌。
+        let double_dash = leading_double_dash_token();
+        for token in [
+            "0123456789abcdef",
+            REAL_LEADING_HYPHEN_TOKEN,
+            double_dash.as_str(),
+        ] {
+            for unknown in ["--target", "--schema", "--host", "--target-host"] {
+                let args = [
+                    "httpx-client",
+                    "--server-host",
+                    "127.0.0.1",
+                    "--server-port",
+                    "443",
+                    "--token",
+                    token,
+                    unknown,
+                    "x",
+                ];
+                match parse_cli(args) {
+                    CliParseOutcome::Printed {
+                        exit_code,
+                        text,
+                        stderr,
+                    } => {
+                        assert_eq!(exit_code, EXIT_USAGE, "{unknown} token={token}");
+                        assert!(stderr);
+                        assert!(
+                            text.contains(unknown),
+                            "error should name {unknown}: {text}"
+                        );
+                        assert!(
+                            !text.contains(token),
+                            "CLI error for {unknown} leaked token: {text}"
+                        );
+                    }
+                    CliParseOutcome::Parsed(cli) => panic!(
+                        "{unknown} must be rejected with token={token:?}, got {:?}",
+                        cli.token
+                    ),
+                }
+            }
+        }
+        // 非 43 字符的 `--xxx` 紧跟 `--token`：按长选项处理（退出 4），不因前缀是 '--' 被吞。
+        for not_a_server_token in [
+            "--abc123",
+            "--abc1234567890123456",
+            "--Cfn9_token-with-dash",
+        ] {
+            let args = [
+                "httpx-client",
+                "--server-host",
+                "127.0.0.1",
+                "--server-port",
+                "443",
+                "--token",
+                not_a_server_token,
+            ];
+            match parse_cli(args) {
+                CliParseOutcome::Printed {
+                    exit_code, stderr, ..
+                } => {
+                    assert_eq!(exit_code, EXIT_USAGE, "{not_a_server_token}");
+                    assert!(stderr);
+                }
+                CliParseOutcome::Parsed(cli) => panic!(
+                    "{not_a_server_token} must be treated as an option, got token={:?}",
+                    cli.token
+                ),
+            }
+        }
+    }
+
+    /// 缺值/空值语义不变：`--token`（末尾无值）/`--token=`/`--token ""` 都仍是用法错误（退出 4），
+    /// 且即使存在环境变量令牌也不能掩盖空 CLI 值，错误文本不泄漏环境变量令牌。
+    #[test]
+    fn missing_or_empty_token_stays_usage_error_after_scan() {
+        for args in [
+            vec![
+                "httpx-client",
+                "--server-host",
+                "127.0.0.1",
+                "--server-port",
+                "443",
+                "--token=",
+            ],
+            vec![
+                "httpx-client",
+                "--server-host",
+                "127.0.0.1",
+                "--server-port",
+                "443",
+                "--token",
+                "",
+            ],
+            vec![
+                "httpx-client",
+                "--server-host",
+                "127.0.0.1",
+                "--server-port",
+                "443",
+                "--token",
+            ],
+        ] {
+            match parse_cli(args.clone()) {
+                CliParseOutcome::Printed {
+                    exit_code,
+                    text,
+                    stderr,
+                } => {
+                    assert_eq!(exit_code, EXIT_USAGE, "{args:?}");
+                    assert!(stderr);
+                    assert!(!text.contains("envtoken0123456789"));
+                }
+                CliParseOutcome::Parsed(cli) => {
+                    let error =
+                        ClientSettings::from_cli(cli, Some("envtoken0123456789".to_owned()))
+                            .expect_err("empty/missing token must be a usage error");
+                    assert!(
+                        error.contains("--token") || error.contains("令牌"),
+                        "{error}"
+                    );
+                    assert!(!error.contains("envtoken0123456789"), "{error}");
+                }
+            }
+        }
     }
 }

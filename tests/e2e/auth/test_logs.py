@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import time
@@ -33,6 +34,26 @@ def _item_key(item: dict) -> str:
     return json.dumps(item, ensure_ascii=False, sort_keys=True)
 
 
+def _log_text(it: dict) -> str:
+    """Text view of one /api/logs item: readable ``message`` + structured top-level fields.
+
+    Final RC (F-122-01, SE t131): non-access structured fields (``version``/``data_dir``/
+    ``static_dir``/``admin_bind``/``admin_port``/``local_addr``/``configured_cert``/
+    ``configured_key``/``remote_ip``/``connected_clients``/``port``/``record_count``/``reason``)
+    are carried as top-level fields of the /api/logs item and the JSONL line, with the same names
+    and values as the stdout ``message key=value ...`` suffix; ``message`` stays the human-readable
+    text only (e.g. ``httpx-server 启动``).  AC-113.1 (startup log "含版本/数据目录/管理入口信息")
+    is therefore evaluated on the whole entry, exactly like the stdout line the three channels
+    mirror.  Tests that need a stricter field-level pin assert on the structured keys directly.
+    """
+    parts = [str(it.get("message", ""))]
+    for key, value in it.items():
+        if key in ("ts", "level", "module", "message") or value is None or isinstance(value, (dict, list)):
+            continue
+        parts.append(f"{key}={value}")
+    return " ".join(parts)
+
+
 @runner.tag("logs", "p0")
 class TCH01LogPersistenceTest(qa.QaCase):
     """TC-H01：启动日志、字段/倒序、事件 ≤2s 可见、重启保留、级别、轮转与持久化失败（R-113）。"""
@@ -57,10 +78,31 @@ class TCH01LogPersistenceTest(qa.QaCase):
         self.assertTrue(info_items, "at least one info-level log entry must exist after startup")
         startup = [it for it in info_items if it["module"] == "startup" or any(k in it["message"].lower() for k in ("start", "listen", "启动", "监听"))]
         self.assertTrue(startup, f"startup log entry expected (module=startup or start/listen semantics), got {[(i['module'], i['message'][:60]) for i in items[:8]]!r}")
-        joined = "\n".join(it["message"] for it in items)
+        joined = "\n".join(_log_text(it) for it in items)
         self.assertIn(version, joined, "startup log must mention the server version")
         self.assertTrue(str(server.admin_port) in joined or "admin" in joined.lower() or "管理" in joined,
                         "startup log should mention the admin endpoint/port information")
+        # AC-113.1 field-level pin (final RC): module=startup entries expose version/data dir/admin
+        # endpoint info as structured fields; the ready entry carries all of them at once.
+        versioned = [it for it in startup if it["module"] == "startup" and it.get("version") == version]
+        self.assertTrue(versioned, f"startup entries must carry version={version!r} as a structured field: {startup[:6]!r}")
+        ready = [it for it in versioned if "就绪" in it["message"]]
+        self.assertTrue(ready, f"ready startup entry must carry version={version!r}: {versioned[:6]!r}")
+        ready_item = ready[0]
+        self.assertIsInstance(ready_item.get("admin_bind"), str, f"ready log must carry admin_bind: {ready_item!r}")
+        self.assertTrue(ready_item["admin_bind"], f"ready log admin_bind must be non-empty: {ready_item!r}")
+        self.assertEqual(ready_item.get("admin_port"), server.admin_port, f"ready log must carry the effective admin_port: {ready_item!r}")
+        self.assertEqual(ready_item.get("local_addr"), f"{ready_item['admin_bind']}:{server.admin_port}",
+                         f"ready log must carry the actual local_addr: {ready_item!r}")
+        self.assertEqual(os.path.normcase(os.path.realpath(str(ready_item.get("data_dir")))),
+                         os.path.normcase(os.path.realpath(str(server.data_dir))),
+                         f"ready log must carry the actual data_dir: {ready_item!r}")
+        if server.static_dir is not None:
+            self.assertEqual(os.path.normcase(os.path.realpath(str(ready_item.get("static_dir")))),
+                             os.path.normcase(os.path.realpath(str(server.static_dir))),
+                             f"ready log must carry the actual static_dir: {ready_item!r}")
+        else:
+            self.assertTrue(ready_item.get("static_dir"), f"ready log must carry static_dir: {ready_item!r}")
 
         # Ordering: newest first (ts non-increasing; same-ms entries keep reverse write order by construction of the API).
         for prev, nxt in zip(items, items[1:]):
@@ -532,7 +574,7 @@ class TCH04KeyEventsTest(qa.QaCase):
         )
         for it in logs:
             self.assert_log_item_shape(it)
-        text_all = "\n".join(it["message"] for it in logs)
+        text_all = "\n".join(_log_text(it) for it in logs)
         blob = json.dumps(logs, ensure_ascii=False)
         self.assertNotIn(secret_query, blob, "access logs must not contain query string values")
         self.assertNotIn("0123456789", blob, "response bodies must not be written to logs")
@@ -547,6 +589,8 @@ class TCH04KeyEventsTest(qa.QaCase):
         self.assertTrue(has(lambda it: it["level"] == "info" and (it["module"] == "startup" or "启动" in it["message"] or "start" in it["message"].lower())),
                         "startup log entry missing")
         self.assertIn(health_version, text_all, "logs must mention the server version")
+        self.assertTrue(any(it["module"] == "startup" and it.get("version") == health_version for it in logs),
+                        f"startup log entries must carry version={health_version!r} as a structured field")
 
         auth_logs = [it for it in logs if it["module"] == "auth"]
         self.assertTrue(auth_logs, "auth module logs must exist")

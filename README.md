@@ -238,6 +238,7 @@ Set-Location D:\proxy\new
 ```
 
 - `--server-host/--server-port` 必填（实例 `tunnelPort`）；`--token` 或环境变量 `HTTPPROXY_TUNNEL_TOKEN`（CLI 优先，建议环境变量避免命令行泄露）；`--tls-ca <PEM>` 自定义信任锚；`--insecure` 仅测试/自签便利（启动时警告）；`--client-id` 0–64 可打印 ASCII 诊断 ID；`--log-level trace|debug|info|warn|error`。
+- `--token <TOKEN>` 空格形式支持服务端签发的 base64url 令牌（可含 `-`/`_`，即使以 `-` 或 `--` 开头；以 `--` 开头时仅精确 43 字符的服务端令牌形状识别为令牌值，其它 `--xxx` 仍按选项解析并以退出码 4 报用法错误，不会被吞成令牌）；`--token=<TOKEN>` 与 `HTTPPROXY_TUNNEL_TOKEN` 等价可用，CLI 优先于环境变量。
 - 客户端无界面、TLS 认证、断线自动重连、脱敏日志；连接成功后实例 `status.connectedClients` 增加（≤2s 可见），客户端断开不会停止实例，实例继续等待新客户端。**退出码（WP-07 已签语义）**：`0` 正常退出（收到 SIGINT/SIGTERM 或 `--help`/`--version`）；`1` 其它致命本地错误（协议/内部/BAD_VERSION/PROTOCOL_ERROR/INTERNAL 等）；`2` 令牌被拒（AUTH_FAILED，含令牌格式非法/轮换后旧令牌）；`3` 服务端 TLS 证书或主机名校验失败；`4` 参数/用法错误（含未知参数、非法 host/主机名语法、缺失令牌、坏 CA 文件/CA 解析失败等）。目标由服务端实例配置下发，客户端不指定目标。
 - 访问实例数据面：`https://<host>:<proxyPort><path>`（非标准 HTTP 正向代理，不支持 `CONNECT`；固定转发到实例 `targetScheme://targetHost:targetPort`；仅 HTTPS 入口，自签场景测试客户端需信任证书/`--insecure` 对应工具）。管理 API 无 `CONNECT`/无 CORS。
 

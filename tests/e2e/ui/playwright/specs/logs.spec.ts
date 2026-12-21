@@ -23,6 +23,29 @@ async function refreshLogs(app: any): Promise<void> {
   await sleep(450);
 }
 
+/**
+ * Wait until the server-side log total is quiescent (unchanged for ``stableMs``) and return it.
+ * Final RC writes some entries (e.g. ``admin login success``) asynchronously right after the HTTP
+ * response, so a UI first-page fetch racing that write can legitimately load the pre-entry total
+ * (observed on the R1 old RC: UI 77 rows ``已到末尾`` while a later API read already saw 78).
+ * Waiting for a stable total before the UI snapshot makes UI rows and API total comparable at the
+ * same moment; every pagination assertion below is kept and additionally cross-checked with the API.
+ */
+async function stableLogTotal(admin: any, stableMs = 1500, timeoutMs = 12000): Promise<number> {
+  let last = -1;
+  let stableSince = 0;
+  await waitFor(async () => {
+    const total = (await admin.logsAll({ limit: 500 })).length;
+    if (total !== last) {
+      last = total;
+      stableSince = Date.now();
+      return false;
+    }
+    return Date.now() - stableSince >= stableMs;
+  }, timeoutMs, 200, 'log total becomes stable');
+  return last;
+}
+
 async function chooseOption(page: Page, optionPattern: RegExp, selectMustContain?: RegExp): Promise<boolean> {
   const selects = page.locator('select');
   const count = await selects.count();
@@ -104,11 +127,17 @@ test.describe('TC-J08 日志页 (R-132)', () => {
     expect(apiLogs.some((l: any) => String(l.message).includes('127.0.0.1') || /失败|封禁/.test(String(l.message)) || l.module === 'auth')).toBe(true);
 
     // level=error filter -> only error rows or empty state.
-    const choseError = await chooseOption(page, /^(error|错误)$/i, /全部|info|warn/);
+    // Final UI (web/src/components/logs/logsModel.ts LOG_LEVEL_FILTER_OPTIONS): the minimum-level filter
+    // is <select id="logs-level"> with option labels `全部级别`, `trace（跟踪）及以上`, …,
+    // `error（错误）及以上`; a bare `error`/`错误` label is not part of the DOM. Select by the real
+    // option label and pin the selected value before asserting the filtered rows below.
+    const choseError = await chooseOption(page, /^error[（(]错误[）)]及以上$/i, /全部级别|info|warn/);
     if (!choseError) {
       const errorBtn = page.getByRole('button', { name: /error|错误/i }).first();
       await expect(errorBtn).toBeVisible({ timeout: 5000 });
       await errorBtn.click();
+    } else {
+      await expect(page.locator('#logs-level')).toHaveValue('error');
     }
     await refreshLogs(app);
     await sleep(400);
@@ -149,23 +178,47 @@ test.describe('TC-J08 日志页 (R-132)', () => {
     const initialCount = (await rowTexts(page)).length;
 
     const input = await searchInput(page);
-    // Keyword matches message or module (case-insensitive). "bootstrap" is present in the startup log entries
-    // (module httpx_server::bootstrap) emitted by the final RC; failed-login warn rows are covered by the
-    // previous test (and depend on the backend auth-log defect QA-AUTH-D01).
-    await input.fill('bootstrap');
+    // Keyword matches message or module (case-insensitive). Final RC (F-122-01, SE t131): startup
+    // lifecycle entries use the fixed module `startup` (messages like `httpx-server 启动` /
+    // `httpx-server 就绪`); the old buggy module name `httpx_server::bootstrap` no longer exists in
+    // any channel (stdout / /api/logs / logs/server.log). Failed-login warn rows are covered by the
+    // previous test (auth-log defect QA-AUTH-D01 is fixed).
+    const startupKeyword = 'startup';
+    await input.fill(startupKeyword);
     await submitSearch(page, input);
     await waitFor(async () => {
       const texts = await rowTexts(page);
-      return texts.length > 0 && texts.every((t) => t.includes('bootstrap'));
+      return texts.length > 0 && texts.every((t) => t.includes(startupKeyword));
     }, 10000, 450, 'keyword search shows only matching rows (refresh fallback inside wait)').catch(async () => {
       await refreshLogs(app);
       const texts = await rowTexts(page);
       expect(texts.length).toBeGreaterThan(0);
-      expect(texts.every((t) => t.includes('bootstrap')), `keyword search rows must all contain bootstrap: ${JSON.stringify(texts.slice(0, 3))}`).toBe(true);
+      expect(texts.every((t) => t.includes(startupKeyword)), `keyword search rows must all contain ${startupKeyword}: ${JSON.stringify(texts.slice(0, 3))}`).toBe(true);
     });
-    const matched = (await rowTexts(page)).filter((t) => t.includes('bootstrap'));
+    const matched = (await rowTexts(page)).filter((t) => t.includes(startupKeyword));
     expect(matched.length).toBeGreaterThan(0);
     expect(matched.length).toBeLessThanOrEqual(initialCount);
+    // Startup lifecycle content stays verified: the launch + ready rows are visible under the keyword
+    // search, and the API entries behind them carry the structured version / data_dir / admin endpoint
+    // fields (F-122-01 three-channel contract, AC-113.1) that the log table does not render.
+    expect(matched.some((t) => t.includes('启动')), `keyword search must keep the startup launch row: ${JSON.stringify(matched)}`).toBe(true);
+    expect(matched.some((t) => t.includes('就绪')), `keyword search must keep the startup ready row: ${JSON.stringify(matched)}`).toBe(true);
+    const apiStartup = await admin.logsAll({ q: startupKeyword, limit: 500 });
+    expect(apiStartup.length, 'API keyword search must agree with the UI module search').toBe(matched.length);
+    expect(apiStartup.every((l: any) => l.module === 'startup' || String(l.message).includes(startupKeyword))).toBe(true);
+    for (const l of apiStartup) {
+      const message = String(l.message);
+      if (/启动|就绪/.test(message)) {
+        expect(l.version, `startup/ready entries must expose structured version: ${JSON.stringify(l)}`).toBe('0.1.0');
+        expect(l.data_dir, `startup/ready entries must expose data_dir: ${JSON.stringify(l)}`).toBeTruthy();
+        expect(l.static_dir, `startup/ready entries must expose static_dir: ${JSON.stringify(l)}`).toBeTruthy();
+        expect(typeof l.admin_port, `startup/ready entries must expose numeric admin_port: ${JSON.stringify(l)}`).toBe('number');
+        expect(l.admin_port).toBeGreaterThan(0);
+      }
+      if (message.includes('就绪')) {
+        expect(String(l.local_addr ?? ''), `ready entry must expose the actual local_addr: ${JSON.stringify(l)}`).toMatch(/:\d+$/);
+      }
+    }
 
     // Nonsense keyword -> empty state.
     await input.fill(`zzz-no-such-log-${Date.now()}`);
@@ -209,6 +262,12 @@ test.describe('TC-J08 日志页 (R-132)', () => {
       const accessLogs = (await admin.logsAll({ limit: 500 })).filter((it: any) => String(it.message).includes('proxy access')).length;
       expect(accessLogs).toBeGreaterThanOrEqual(65);
       await uiLogin(app);
+      // R2 calibration: wait until the server-side log total is quiescent BEFORE the UI snapshot. The
+      // `admin login success` entry of uiLogin is written asynchronously just after the login response;
+      // otherwise the UI can legitimately fetch its first page before that entry exists (77 rows,
+      // 已到末尾) while a later API read already sees 78 — the R1 live-count race (not a product bug).
+      const stableTotalBeforeUi = await stableLogTotal(admin);
+      expect(stableTotalBeforeUi, 'pagination test needs more than one page of logs').toBeGreaterThan(50);
       await gotoNav(app, '日志', /\/logs$/);
       await refreshLogs(app);
       await waitFor(async () => (await rowTexts(page)).length > 10, 10000, 300, 'first page of logs rendered');
@@ -221,7 +280,12 @@ test.describe('TC-J08 日志页 (R-132)', () => {
       const after = await rowTexts(page);
       for (let i = 0; i < firstPage.length; i += 1) expect(after[i]).toBe(firstPage[i]);
       expect(after.length).toBeGreaterThan(firstPage.length);
-      const allAfter = (await admin.logsAll({ limit: 500 })).length;
+      // R2 calibration: read the API total in the same quiescent state as the UI snapshot (the R1 code
+      // compared UI rows with a possibly newer live total: Expected 78, Received 77). Requiring the
+      // post-load-more total to equal the pre-UI quiescent total proves no log entry was appended
+      // between the UI pages and this read; all original count assertions below are unchanged.
+      const allAfter = await stableLogTotal(admin);
+      expect(allAfter, 'no new log entry may appear between the stable pre-UI snapshot and the post-load-more read').toBe(stableTotalBeforeUi);
       // Second page appends the next 50 older entries (page size 50), clamped by the total log count.
       expect(after.length).toBe(Math.min(firstPage.length + 50, allAfter));
       // Rendered rows carry distinct timestamps/content pairs: each row text starts with a time and the summary
