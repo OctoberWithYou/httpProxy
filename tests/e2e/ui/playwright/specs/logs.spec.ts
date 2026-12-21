@@ -25,11 +25,11 @@ async function refreshLogs(app: any): Promise<void> {
 
 /**
  * Wait until the server-side log total is quiescent (unchanged for ``stableMs``) and return it.
- * Final RC writes some entries (e.g. ``admin login success``) asynchronously right after the HTTP
- * response, so a UI first-page fetch racing that write can legitimately load the pre-entry total
- * (observed on the R1 old RC: UI 77 rows ``已到末尾`` while a later API read already saw 78).
- * Waiting for a stable total before the UI snapshot makes UI rows and API total comparable at the
- * same moment; every pagination assertion below is kept and additionally cross-checked with the API.
+ * Snapshot discipline for the pagination test: take the UI pages only while the server-side raw log
+ * total is stable, so the UI rows and the API list below describe the same set of log entries.
+ * NOTE: the R1/R2 difference 77 UI rows vs 78 API entries was NOT a live-count race — it is the
+ * visible-content-key dedupe of QA-AUTH-C2 (see visibleLogKey below), which still reproduces on a
+ * quiescent total. This wait only removes timing noise from the count comparison.
  */
 async function stableLogTotal(admin: any, stableMs = 1500, timeoutMs = 12000): Promise<number> {
   let last = -1;
@@ -44,6 +44,27 @@ async function stableLogTotal(admin: any, stableMs = 1500, timeoutMs = 12000): P
     return Date.now() - stableSince >= stableMs;
   }, timeoutMs, 200, 'log total becomes stable');
   return last;
+}
+
+/**
+ * Visible content key of one /api/logs item — mirrors web/src/components/logs/logsModel.ts
+ * `logItemKey`: ts|level|module|instanceId|requestId|clientId|message. Structured fields that the
+ * log table does NOT render (e.g. local_addr) are not part of the key.
+ *
+ * QA-AUTH-C2 — PM-accepted low observation (accepted/deferred, no product change for R2):
+ * the server emits two startup entries `管理入口 HTTPS 监听已绑定` for the IPv4 0.0.0.0:<port> and
+ * IPv6 [::]:<port> listeners (identical level/module/message, only the non-displayed structured
+ * `local_addr` differs). When both bind logs land in the same millisecond (the usual case) their
+ * visible content key is identical and the logs table — which dedupes by that key, AC-132.4
+ * "追加更早日志且不重复" — renders them as ONE row: API raw 5 startup entries → 4 rows; 78 raw
+ * entries → 77 rows. (If the two bind logs land 1 ms apart their ts differs, the keys differ and no
+ * row collapses: raw 5/78 → distinct 5/78.) Per PM ruling (option B) the UI row count is compared
+ * with the DISTINCT visible-key count while the raw API count is recorded alongside; every core
+ * assertion (only matching rows, clear restores, instance filter, load-more appends older rows,
+ * first page unchanged, no duplicates among visible rows, `已加载 N 条` header) is kept.
+ */
+function visibleLogKey(l: any): string {
+  return [l.ts, l.level, l.module, l.instanceId ?? '', l.requestId ?? '', l.clientId ?? '', l.message].join('\u0001');
 }
 
 async function chooseOption(page: Page, optionPattern: RegExp, selectMustContain?: RegExp): Promise<boolean> {
@@ -204,19 +225,35 @@ test.describe('TC-J08 日志页 (R-132)', () => {
     expect(matched.some((t) => t.includes('启动')), `keyword search must keep the startup launch row: ${JSON.stringify(matched)}`).toBe(true);
     expect(matched.some((t) => t.includes('就绪')), `keyword search must keep the startup ready row: ${JSON.stringify(matched)}`).toBe(true);
     const apiStartup = await admin.logsAll({ q: startupKeyword, limit: 500 });
-    expect(apiStartup.length, 'API keyword search must agree with the UI module search').toBe(matched.length);
+    const apiStartupDistinct = new Set(apiStartup.map(visibleLogKey)).size;
+    // QA-AUTH-C2 (PM-accepted low observation): API raw q=startup = 5 (includes the IPv4+IPv6 listener
+    // pair `管理入口 HTTPS 监听已绑定`, identical visible columns, only local_addr differs). When that
+    // pair shares the same ms its visible key is identical and the table dedupes → 4 rows; if the two
+    // lines land 1 ms apart → 5 rows. Compare UI rows with the distinct-key count (4 or 5) and record
+    // the raw API count too (raw 5 / distinct 4 or 5 / UI 4 or 5).
+    expect(apiStartup.length, 'API raw q=startup entries (recorded; includes the same-visible-content listener pair)').toBeGreaterThanOrEqual(apiStartupDistinct);
+    expect(matched.length, `UI keyword rows must equal the distinct visible content-key count (API raw=${apiStartup.length}, distinct=${apiStartupDistinct})`).toBe(apiStartupDistinct);
     expect(apiStartup.every((l: any) => l.module === 'startup' || String(l.message).includes(startupKeyword))).toBe(true);
     for (const l of apiStartup) {
       const message = String(l.message);
-      if (/启动|就绪/.test(message)) {
+      // F-122-01: each startup lifecycle entry carries its own structured fields — the launch and ready
+      // lines carry version/data_dir/static_dir/admin_bind/admin_port (ready also local_addr); the TLS
+      // line carries only configured_cert/configured_key and the listener line only local_addr
+      // (message `TLS 材料已就绪` ends with 就绪, so match the launch/ready messages exactly).
+      if (/^httpx-server (启动|就绪)$/.test(message)) {
         expect(l.version, `startup/ready entries must expose structured version: ${JSON.stringify(l)}`).toBe('0.1.0');
         expect(l.data_dir, `startup/ready entries must expose data_dir: ${JSON.stringify(l)}`).toBeTruthy();
         expect(l.static_dir, `startup/ready entries must expose static_dir: ${JSON.stringify(l)}`).toBeTruthy();
+        expect(typeof l.admin_bind, `startup/ready entries must expose admin_bind: ${JSON.stringify(l)}`).toBe('string');
         expect(typeof l.admin_port, `startup/ready entries must expose numeric admin_port: ${JSON.stringify(l)}`).toBe('number');
         expect(l.admin_port).toBeGreaterThan(0);
       }
-      if (message.includes('就绪')) {
+      if (message === 'httpx-server 就绪' || message === '管理入口 HTTPS 监听已绑定') {
         expect(String(l.local_addr ?? ''), `ready entry must expose the actual local_addr: ${JSON.stringify(l)}`).toMatch(/:\d+$/);
+      }
+      if (message === 'TLS 材料已就绪') {
+        expect(typeof l.configured_cert, `TLS entry must expose configured_cert: ${JSON.stringify(l)}`).toBe('boolean');
+        expect(typeof l.configured_key, `TLS entry must expose configured_key: ${JSON.stringify(l)}`).toBe('boolean');
       }
     }
 
@@ -262,10 +299,9 @@ test.describe('TC-J08 日志页 (R-132)', () => {
       const accessLogs = (await admin.logsAll({ limit: 500 })).filter((it: any) => String(it.message).includes('proxy access')).length;
       expect(accessLogs).toBeGreaterThanOrEqual(65);
       await uiLogin(app);
-      // R2 calibration: wait until the server-side log total is quiescent BEFORE the UI snapshot. The
-      // `admin login success` entry of uiLogin is written asynchronously just after the login response;
-      // otherwise the UI can legitimately fetch its first page before that entry exists (77 rows,
-      // 已到末尾) while a later API read already sees 78 — the R1 live-count race (not a product bug).
+      // R2 calibration: take the UI snapshot only while the server-side RAW log total is quiescent, so
+      // the UI pages and the API list below describe the same entries (timing-noise removal only; the
+      // 77-vs-78 delta itself is the visible-content-key dedupe of QA-AUTH-C2, see visibleLogKey).
       const stableTotalBeforeUi = await stableLogTotal(admin);
       expect(stableTotalBeforeUi, 'pagination test needs more than one page of logs').toBeGreaterThan(50);
       await gotoNav(app, '日志', /\/logs$/);
@@ -280,14 +316,25 @@ test.describe('TC-J08 日志页 (R-132)', () => {
       const after = await rowTexts(page);
       for (let i = 0; i < firstPage.length; i += 1) expect(after[i]).toBe(firstPage[i]);
       expect(after.length).toBeGreaterThan(firstPage.length);
-      // R2 calibration: read the API total in the same quiescent state as the UI snapshot (the R1 code
-      // compared UI rows with a possibly newer live total: Expected 78, Received 77). Requiring the
-      // post-load-more total to equal the pre-UI quiescent total proves no log entry was appended
-      // between the UI pages and this read; all original count assertions below are unchanged.
+      // Re-read the API total in the same quiescent state: it must still equal the pre-UI snapshot
+      // (no log entry was appended between the UI pages and this read).
       const allAfter = await stableLogTotal(admin);
       expect(allAfter, 'no new log entry may appear between the stable pre-UI snapshot and the post-load-more read').toBe(stableTotalBeforeUi);
-      // Second page appends the next 50 older entries (page size 50), clamped by the total log count.
-      expect(after.length).toBe(Math.min(firstPage.length + 50, allAfter));
+      // QA-AUTH-C2 (PM-accepted low observation; expected-count calibration, core assertions kept):
+      // API raw total is `allAfter` (78 here), but the logs table renders distinct visible content
+      // keys (web/src/components/logs/logsModel.ts logItemKey/mergeLogItems): the startup listener
+      // entries `管理入口 HTTPS 监听已绑定` (IPv4 0.0.0.0:p + IPv6 [::]:p, only the non-displayed
+      // local_addr differs) share one visible key when logged in the same ms and collapse into one
+      // row → 77 distinct rows (if they land 1 ms apart → 78 distinct rows). Expected UI rows = next
+      // 50 older entries (page size 50) clamped by the DISTINCT count; raw and distinct counts are
+      // both recorded (raw 78 / distinct 77 or 78 / UI 77 or 78).
+      const allItems = await admin.logsAll({ limit: 500 });
+      const rawTotal = allItems.length;
+      const distinctTotal = new Set(allItems.map(visibleLogKey)).size;
+      expect(rawTotal, 'API raw total must equal the stable pre-UI/after totals').toBe(allAfter);
+      expect(distinctTotal, 'distinct visible-key count cannot exceed the raw entry count').toBeLessThanOrEqual(rawTotal);
+      // Second page appends the next 50 older entries (page size 50), clamped by the distinct row count.
+      expect(after.length, `UI rows must equal min(first page + 50, distinct visible content keys) (API raw=${rawTotal}, distinct=${distinctTotal}, firstPage=${firstPage.length})`).toBe(Math.min(firstPage.length + 50, distinctTotal));
       // Rendered rows carry distinct timestamps/content pairs: each row text starts with a time and the summary
       // header exposes the accumulated count (cursor pages must not repeat the first page).
       expect(await page.locator('body').innerText()).toMatch(new RegExp(`已加载\\s*${after.length}\\s*条`));
