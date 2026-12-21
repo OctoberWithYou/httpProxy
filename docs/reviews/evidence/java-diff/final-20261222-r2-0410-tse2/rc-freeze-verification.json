@@ -1,0 +1,24 @@
+{
+  "capturedAt": "2026-12-22T04:06:49+08:00",
+  "webOutFiles": 65,
+  "webOutBytes": 1087962,
+  "webOutAggregate": "d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f",
+  "releaseServer": {
+    "size": 10036736,
+    "mtime": "2026-12-22T01:05:31.305+08:00",
+    "sha256": "6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881"
+  },
+  "releaseClient": {
+    "size": 5807104,
+    "mtime": "2026-12-22T02:23:51.343+08:00",
+    "sha256": "bfea9af08e898d741dcc6d6e80021c1df180114c392b8c9c5fcaccafe8d1bc32"
+  },
+  "expected": {
+    "server": "6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881",
+    "client": "bfea9af08e898d741dcc6d6e80021c1df180114c392b8c9c5fcaccafe8d1bc32",
+    "webOutAggregate": "d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f"
+  },
+  "originHead": "d64ae14ab4fcba4422797012d37c149a50881614",
+  "originStatusClean": true,
+  "allMatch": true
+}

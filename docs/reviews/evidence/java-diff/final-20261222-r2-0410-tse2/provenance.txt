@@ -1,0 +1,30 @@
+# t151 R2 stage C formal Java differential E2E provenance (2026-12-22T04:18:58+08:00)
+runId=final-20261222-r2-0410-tse2
+runStarted=2026-12-22T04:07:07+08:00 runFinished=2026-12-22T04:13:34+08:00 durationSeconds=387.0 exitCode=0
+counts={"CONSISTENT": 34, "INTENTIONAL_DIFFERENCE": 11, "REGRESSION": 0, "NOT_RUN": 0, "BLOCKED(ENV)": 0}
+preliminary=False notFinal=False isFinal=True formalE2EExecuted=True finalGateStatus=FINAL_E2E_EXECUTED_PENDING_SE_REVIEW_AND_PM_SIGNOFF
+command=HTTPX_JAVA_DIFF_FINAL=1 python tests/acceptance/java_diff_e2e.py --execute --run-id final-20261222-r2-0410-tse2 --rust-server-bin target/release/httpx-server.exe --rust-client-bin target/release/httpx-client.exe --web-out web/out --java-baseline-dir docs/reviews/evidence/java-diff/20261221-1350-t104-java-baseline/baseline
+matrixRevision=r161-echo-oracle-plan-a-20261221
+matrixScript=tests/acceptance/java_diff_e2e.py size=72024 sha256=8ff3f075d90af9296121abe24b3c7d3dd2e540a0927ddb93af73ccf710e16cb9
+runnerScript=tests/acceptance/java_diff_runner.py size=73053 sha256=26914db811c1ec896e069a1c93a12d1408956926e06554f7adc940f55be307ad
+oracleRuling=docs/reviews/java-diff-echo-oracle-se-ruling.md size=33522 sha256=8818419d2630546b897830b98091d568750295f7f0425ce32e073b9bd0bf8cdc
+rcServerSha256=6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881 size=10036736 source_mtime=2026-12-22T01:05:31+08:00 pinned=6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881
+rcClientSha256=bfea9af08e898d741dcc6d6e80021c1df180114c392b8c9c5fcaccafe8d1bc32 size=5807104 source_mtime=2026-12-22T02:23:51+08:00 pinned=bfea9af08e898d741dcc6d6e80021c1df180114c392b8c9c5fcaccafe8d1bc32
+webOutPinned=65 files / 1087962 B / aggregate d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f
+javaJar=21157627 B 9fc33d83a141a72844c8e9bc7b7ff15180679c401a6f5808dc4c5ffb859c085a
+javaKeystore=2248 B d9431cefc9ec799510079389560ba35598652c4dc84ba6e7510a1493f321d16c
+javaCompressionLevelFile=8 B d6ee1c2b7dfad4f349d358418e69b3e226581354f911d8292deb7662673266bd
+originHead=d64ae14ab4fcba4422797012d37c149a50881614 originBeforeStatusClean=True originAfterStatusClean=True originGuardBeforeRc=0 originGuardAfterRc=0
+oldEvidence=t104/t105/t107/t110/t112 evidence-hash manifests verified unchanged before+after (bad=0 each; see old-evidence-manifests-before.txt / -after.txt)
+supersedes=t112/t117 report for old RC (c280bff650acb046583afc4bed165d47a8d082d00528182a4f133be787f494aa / 7a05a6998dcf19fd8bee43264abb89fe4525666d3187d5ddc3d7cb500e667c7b); old report snapshot kept as evidence formal-report-snapshot-pre-r2.md; old t112 evidence + failed-attempt evidence untouched
+r2identity=t147 TSE sign2 frozen R2 (server 6578fa3a.../client bfea9af0.../web-out d6ca7513.../803-file snapshot aggregate 92a9bf9d...); rc-freeze-verification.json allMatch=true
+tseResult=formal R2 45/45 E2E executed; CONSISTENT=34 INTENTIONAL_DIFFERENCE=11 REGRESSION=0 NOT_RUN=0 BLOCKED(ENV)=0 exit=0; TSE sign2 passed 2026-12-22; SE independent review (t152 pending) + PM JD-05 final gate sign pending
+reportPath=docs/reports/java-diff-e2e-report.md size=45629 sha256=634aafd63af6daa4f41ff171776bc4a5e8e596dde9a1dc3ec1dec88d828f7707
+formalReportSnapshot=formal-report-snapshot.md size=45629 sha256=634aafd63af6daa4f41ff171776bc4a5e8e596dde9a1dc3ec1dec88d828f7707 equalsNewReport=True
+formalReportPreviousSnapshot=formal-report-snapshot-pre-r2.md size=43523 sha256=6ad287c8a2b2fdd692c2b059d42786ed083d1a94895a120029f4c1c8a1e4a8f0
+resultsJson=java-diff-results.json size=340710 sha256=807c3d1cbc7b703189a9f9c394b61454686849cb2bf0b9f1dc2e3096532090b3 equalsArtifacts=True
+testsAcceptanceReadme=tests/acceptance/README.md size=46405 sha256=08f0d28a4656a0d691480e964d89c927880edd520d549ef39dc5c5133d58fe19
+testPlan=docs/test-plan.md size=405855 sha256=5da972386718f8bbbc936e39277591f358a348a569ba07b7982ba765afc2993d
+reviewLog=docs/reviews/review-log.md size=784388 sha256=8f0fb040a0ba605d8e07c5603217c8d668fce20229cf4baa74b92d03c94d475f (appended 1 row for t151)
+cleanup=cleanupRecords 186 all_rc0=True; own_pids_terminated=true; tasklist_related_images_at_end=[]; work/ empty; no residual httpx/java/cargo/rustc processes after run
+scope=wrote docs/reports/java-diff-e2e-report.md, docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/**, docs/reviews/review-log.md (append 1 row), tests/acceptance/README.md, docs/test-plan.md, tests/artifacts/final-20261222-r2-0410-tse2/**; did not modify implementation/matrix/runner/contracts/requirements/wbs/old evidence/release/origin

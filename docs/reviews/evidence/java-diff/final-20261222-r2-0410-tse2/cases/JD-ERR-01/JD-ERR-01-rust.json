@@ -1,0 +1,64 @@
+{
+  "id": "JD-ERR-01",
+  "side": "rust",
+  "preliminary": false,
+  "observation": {
+    "facts": {
+      "status": 502,
+      "body_len": 78,
+      "body_sha256": "7e38dd180539ad0adf63616e120ccd5374ed20a09f9905e043259a42077dc978",
+      "x_target": null,
+      "location": null,
+      "content_encoding": null,
+      "set_cookie_pairs": [],
+      "x_keep": null,
+      "x_remove_present": false,
+      "connection_present": false,
+      "resp_x_resp_value": null,
+      "resp_content_type_value": "application/json; charset=utf-8"
+    },
+    "raw": {
+      "driver": "target_error",
+      "status": 502,
+      "reason": "Bad Gateway",
+      "headers": [
+        [
+          "content-type",
+          "application/json; charset=utf-8"
+        ],
+        [
+          "content-length",
+          "78"
+        ],
+        [
+          "date",
+          "Mon, 21 Dec 2026 20:11:43 GMT"
+        ]
+      ],
+      "body_len": 78,
+      "body_sha256": "7e38dd180539ad0adf63616e120ccd5374ed20a09f9905e043259a42077dc978",
+      "body_preview": "{\"error\":{\"code\":\"BAD_GATEWAY\",\"message\":\"目标服务返回了非法响应\"}}",
+      "elapsed_ms": 32.8,
+      "error": null,
+      "request_body_len": 0,
+      "rust_status": {
+        "connectedClients": 1,
+        "lastError": null,
+        "since": "2026-12-21T20:11:43.450Z",
+        "state": "running"
+      }
+    },
+    "elapsed_ms": 33.0,
+    "stack": {
+      "side": "rust",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\final-20261222-r2-0410-tse2\\java-diff\\cases\\JD-ERR-01",
+      "target_port": 14587,
+      "adminPort": 13699,
+      "proxyPort": 13700,
+      "tunnelPort": 13701,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "connectedClients": 1
+    },
+    "error": null
+  }
+}

@@ -1,0 +1,25 @@
+# t151 R2 written/changed artifacts 2026-12-22T04:18:58+08:00
+634aafd63af6daa4f41ff171776bc4a5e8e596dde9a1dc3ec1dec88d828f7707  45629  docs/reports/java-diff-e2e-report.md
+634aafd63af6daa4f41ff171776bc4a5e8e596dde9a1dc3ec1dec88d828f7707  45629  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/formal-report-snapshot.md
+6ad287c8a2b2fdd692c2b059d42786ed083d1a94895a120029f4c1c8a1e4a8f0  43523  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/formal-report-snapshot-pre-r2.md
+807c3d1cbc7b703189a9f9c394b61454686849cb2bf0b9f1dc2e3096532090b3  340710  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/java-diff-results.json
+ca144a16f092856383fcaf179f98f3a86b952eb167cb4d2e0200b56f4f7c66cb  8651  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/java-diff-report.md
+4d22e867ec86dde51716b29b3b63a308b3163b3cf257d8797a53325d70fb75b2  20774  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/transcript.log
+c28aeaf9a98ec377f7a0a713c82ab49e0b5b44e5c1db94c1f41fa0fd06db5a3e  21118  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/console.log
+4a75a1d5244158a2da20f2662c48412a24602d15fbaa1d83c0895a7ad7a80e99  4564  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/provenance.txt
+2ed081b799f65c6e1be71a7394bfc91e0037b8edd8aa9350506307d78e74cefb  29427  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/report-data.json
+33a8c0bb8f9bddfabe792b011d008261c714df99849c21f201c0125d1fe9eca9  941  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/rc-freeze-verification.json
+b881f2bbe691be3fc9bf749ef4a0c65ea9bc889b5421714e0508bd1e501bfa52  560  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/run-times.json
+c68552f9d3b476fa37e0068d1ec1a0f415a14fe674b68e598b1aa4d64fa12248  270  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/origin-guard-final.json
+e5aa22e4e31299968f0ff930c80111c5539138219188ea77ce693a902cc1c947  250  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/origin-guard-final.log
+d10b6d078af136d6e3e4bfb5ae964d6882390e725d95c8797ad8a9a1886caa18  369  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/old-evidence-manifests-before.txt
+d10b6d078af136d6e3e4bfb5ae964d6882390e725d95c8797ad8a9a1886caa18  369  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/old-evidence-manifests-after.txt
+54d13242742d0873ddc8cb6fcec7c4383b9c6d2690e82df37aa2297784562595  1354  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/t151-check-matrix.log
+548b9b3f88866a7bcad5466b74bf06c7527cca5c0b85ed11313322f9e7dc36b4  332  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/t151-java-selftest.log
+9136595ad2c0634875763c27e3951cb39b36260d55a5a218179cbe2d2b9a5ddc  3742  docs/reviews/evidence/java-diff/final-20261222-r2-0410-tse2/t151-preflight.log
+8f0fb040a0ba605d8e07c5603217c8d668fce20229cf4baa74b92d03c94d475f  784388  docs/reviews/review-log.md
+08f0d28a4656a0d691480e964d89c927880edd520d549ef39dc5c5133d58fe19  46405  tests/acceptance/README.md
+5da972386718f8bbbc936e39277591f358a348a569ba07b7982ba765afc2993d  405855  docs/test-plan.md
+807c3d1cbc7b703189a9f9c394b61454686849cb2bf0b9f1dc2e3096532090b3  340710  tests/artifacts/final-20261222-r2-0410-tse2/java-diff/java-diff-results.json
+4d22e867ec86dde51716b29b3b63a308b3163b3cf257d8797a53325d70fb75b2  20774  tests/artifacts/final-20261222-r2-0410-tse2/java-diff/transcript.log
+ca144a16f092856383fcaf179f98f3a86b952eb167cb4d2e0200b56f4f7c66cb  8651  tests/artifacts/final-20261222-r2-0410-tse2/java-diff/java-diff-report.md

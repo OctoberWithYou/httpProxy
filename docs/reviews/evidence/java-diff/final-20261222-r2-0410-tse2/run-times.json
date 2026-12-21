@@ -1,0 +1,20 @@
+{
+  "runId": "final-20261222-r2-0410-tse2",
+  "startedAt": "2026-12-22T04:07:07+08:00",
+  "finishedAt": "2026-12-22T04:13:34+08:00",
+  "durationSeconds": 387.0,
+  "exitCode": 0,
+  "counts": {
+    "CONSISTENT": 34,
+    "INTENTIONAL_DIFFERENCE": 11,
+    "REGRESSION": 0,
+    "NOT_RUN": 0,
+    "BLOCKED(ENV)": 0
+  },
+  "matrixRevision": "r161-echo-oracle-plan-a-20261221",
+  "isFinal": true,
+  "formalE2EExecuted": true,
+  "preliminary": false,
+  "notFinal": false,
+  "finalGateStatus": "FINAL_E2E_EXECUTED_PENDING_SE_REVIEW_AND_PM_SIGNOFF"
+}

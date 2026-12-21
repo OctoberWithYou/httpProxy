@@ -1,0 +1,74 @@
+{
+  "id": "JD-M-03",
+  "side": "rust",
+  "preliminary": false,
+  "observation": {
+    "facts": {
+      "status": 200,
+      "body_len": 290,
+      "body_sha256": "0a9fba346b8b6d13497dfe4809751be4ad6c34fa35ac8510d00c07be3c081cc5",
+      "x_target": null,
+      "location": null,
+      "content_encoding": null,
+      "set_cookie_pairs": [],
+      "x_keep": null,
+      "x_remove_present": false,
+      "connection_present": false,
+      "resp_x_resp_value": null,
+      "resp_content_type_value": "application/json",
+      "target_raw_target": "/echo?case=jd-m-03",
+      "echo_method": "PUT",
+      "echo_body_len": 8,
+      "echo_body_sha256": "c57dcd9849565da4f623a088e2c45e1d9cfdbefb24466667b161fffd496a2a75",
+      "req_x_jd_test": null,
+      "req_user_agent": null,
+      "req_x_dup_values": [],
+      "req_x_mixed_case_value": null,
+      "echo_host": "127.0.0.1:14587",
+      "echo_host_matches_target": true
+    },
+    "raw": {
+      "driver": "http",
+      "status": 200,
+      "reason": "OK",
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "content-length",
+          "290"
+        ],
+        [
+          "date",
+          "Mon, 21 Dec 2026 20:07:47 GMT"
+        ]
+      ],
+      "body_len": 290,
+      "body_sha256": "0a9fba346b8b6d13497dfe4809751be4ad6c34fa35ac8510d00c07be3c081cc5",
+      "body_preview": "{\"method\":\"PUT\",\"rawTarget\":\"/echo?case=jd-m-03\",\"path\":\"/echo\",\"headers\":[[\"host\",\"127.0.0.1:14587\"],[\"content-length\",\"8\"]],\"bodyLen\":8,\"bodySha256\":\"c57dcd9849565da4f623a088e2c45e1d9cfdbefb24466667b161fffd496a2a75\",\"host\":\"127.0.0.1:1458",
+      "elapsed_ms": 13.9,
+      "error": null,
+      "request_body_len": 8,
+      "rust_status": {
+        "connectedClients": 1,
+        "lastError": null,
+        "since": "2026-12-21T20:07:47.587Z",
+        "state": "running"
+      }
+    },
+    "elapsed_ms": 14.1,
+    "stack": {
+      "side": "rust",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\final-20261222-r2-0410-tse2\\java-diff\\cases\\JD-M-03",
+      "target_port": 14587,
+      "adminPort": 10428,
+      "proxyPort": 10429,
+      "tunnelPort": 10430,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "connectedClients": 1
+    },
+    "error": null
+  }
+}

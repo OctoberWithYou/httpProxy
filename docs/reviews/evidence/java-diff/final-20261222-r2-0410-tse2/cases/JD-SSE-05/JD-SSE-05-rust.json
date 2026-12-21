@@ -1,0 +1,67 @@
+{
+  "id": "JD-SSE-05",
+  "side": "rust",
+  "preliminary": false,
+  "observation": {
+    "facts": {
+      "status": 200,
+      "events": [],
+      "event_count": 0,
+      "event_timestamps_ms": [],
+      "clean_end": true,
+      "incremental_delivery": false,
+      "interrupted": false,
+      "client_aborted": false,
+      "events_prefix_len": 0,
+      "streaming_observed": false,
+      "at_least_3_events_before_abort": false
+    },
+    "raw": {
+      "driver": "sse",
+      "status": 200,
+      "headers": [
+        [
+          "content-type",
+          "text/event-stream; charset=utf-8"
+        ],
+        [
+          "cache-control",
+          "no-cache"
+        ],
+        [
+          "transfer-encoding",
+          "chunked"
+        ],
+        [
+          "date",
+          "Mon, 21 Dec 2026 20:11:24 GMT"
+        ]
+      ],
+      "events": [],
+      "event_timestamps_ms": [],
+      "clean_end": true,
+      "interrupted": false,
+      "client_aborted": false,
+      "elapsed_ms": 12.7,
+      "error": null,
+      "rust_status": {
+        "connectedClients": 1,
+        "lastError": null,
+        "since": "2026-12-21T20:11:24.345Z",
+        "state": "running"
+      }
+    },
+    "elapsed_ms": 12.9,
+    "stack": {
+      "side": "rust",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\final-20261222-r2-0410-tse2\\java-diff\\cases\\JD-SSE-05",
+      "target_port": 14587,
+      "adminPort": 3851,
+      "proxyPort": 3852,
+      "tunnelPort": 3853,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "connectedClients": 1
+    },
+    "error": null
+  }
+}

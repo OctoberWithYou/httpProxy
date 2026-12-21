@@ -1,0 +1,70 @@
+{
+  "id": "JD-H-07",
+  "side": "java",
+  "preliminary": false,
+  "observation": {
+    "facts": {
+      "status": 200,
+      "body_len": 7,
+      "body_sha256": "2f0030c535193fc164e4e2b5371e8e676510cf0a64b2689d9aba6533e6ddea82",
+      "x_target": null,
+      "location": null,
+      "content_encoding": null,
+      "set_cookie_pairs": [
+        "a=1",
+        "b=2"
+      ],
+      "x_keep": null,
+      "x_remove_present": false,
+      "connection_present": false,
+      "resp_x_resp_value": "v",
+      "resp_content_type_value": "text/plain"
+    },
+    "raw": {
+      "driver": "http",
+      "status": 200,
+      "reason": "OK",
+      "headers": [
+        [
+          "Date",
+          "Mon, 21 Dec 2026 20:09:59 GMT"
+        ],
+        [
+          "Content-type",
+          "text/plain"
+        ],
+        [
+          "Content-length",
+          "7"
+        ],
+        [
+          "X-resp",
+          "v"
+        ],
+        [
+          "Set-cookie",
+          "a=1; Path=/"
+        ],
+        [
+          "Set-cookie",
+          "b=2; Path=/"
+        ]
+      ],
+      "body_len": 7,
+      "body_sha256": "2f0030c535193fc164e4e2b5371e8e676510cf0a64b2689d9aba6533e6ddea82",
+      "body_preview": "cookies",
+      "elapsed_ms": 312.7,
+      "error": null,
+      "request_body_len": 0
+    },
+    "elapsed_ms": 313.1,
+    "stack": {
+      "side": "java",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\final-20261222-r2-0410-tse2\\java-diff\\cases\\JD-H-07",
+      "target_port": 14587,
+      "httpsPort": 2826,
+      "tcpPort": 2827
+    },
+    "error": null
+  }
+}

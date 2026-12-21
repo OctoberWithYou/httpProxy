@@ -1,0 +1,6 @@
+20261221-1350-t104-java-baseline: manifest_lines=35 bad=0
+20261221-1418-t105-java-diff-preliminary: manifest_lines=293 bad=0
+20261221-1440-t107-java-diff-preliminary: manifest_lines=303 bad=0
+20261221-1536-t110-java-warmup-bench: manifest_lines=21 bad=0
+final-20261221-1634-t112-harness-attempt: manifest=ABSENT
+final-20261221-1648-t112: manifest_lines=294 bad=0
