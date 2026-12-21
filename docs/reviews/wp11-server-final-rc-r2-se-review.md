@@ -6,7 +6,7 @@
 |---|---|
 | 复核任务 | `t150`（SE 最终复核/签 1；attempt 1，评审人 `se2`） |
 | 复核对象 | **R2 新最终 RC**：`target/release/httpx-server.exe` **`6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881`**（10,036,736B，2026-12-22 01:05:31，未变）+ `target/release/httpx-client.exe` **`bfea9af08e898d741dcc6d6e80021c1df180114c392b8c9c5fcaccafe8d1bc32`**（5,807,104B，02:23:51，新；含 C1 修复，取代旧 `1dd2ce4a…`/5,802,496B）+ 803 文件源码/资源快照 aggregate **`92a9bf9da1de1019ae3f9d096de6003f46434167114d94c253807ab1834d2f4d`**；git HEAD `ec28a2422bbefc38cf8d02f1d4209a4e4ea60f56`（branch `rust-rewrite-admin`）；origin `d64ae14ab4fcba4422797012d37c149a50881614` clean。**R2 取代 t137（01:52 PM 签 3）旧最终 RC**；旧记录/证据历史保留。 |
-| 依据 | TSE t147 记录 `docs/reviews/wp11-server-final-rc-r2-tse-verification.md`（39,540B / `2553f3cae30543b7f3ec9794932d48c20ef718478505652f3986e9da7a268e73`，206 行）；TSE R2 证据 `docs/reviews/evidence/t147-final-rc-r2/**`（72 文件/17,883,435B；`evidence-sha256.txt` 7,107B/`2a658913…`，72/72 通过）；对照基线 t137 快照 `docs/reviews/evidence/t137-final-rc/**`（历史保留）；SE t145 评审 `docs/reviews/wp11-qa-auth-c1-cli-token-se-review.md`（30,861B/`415FD0F5…`，pass）；SE t140 复核 `wp11-server-final-rc-se-review.md`（旧 RC R1 签 1） |
+| 依据 | TSE t147 记录 `docs/reviews/wp11-server-final-rc-r2-tse-verification.md`（SE 通读的 TSE 验证版 39,540B / `2553f3cae30543b7f3ec9794932d48c20ef718478505652f3986e9da7a268e73`，206 行；评审末段 PM 在该文档追加 header 签署注记 + §10「PM 最终签署（签 3，R2）：approved 2026-12-22 02:50」→ 现 45,583B / `3BD08D589795753C53CA754E8BFBF57A7D929FDE21652370EA0ABBE813E57716` / 222 行，TSE §1–§9 内容未变）；TSE R2 证据 `docs/reviews/evidence/t147-final-rc-r2/**`（72 文件/17,883,435B；`evidence-sha256.txt` 7,107B/`2a658913…`，72/72 通过）；对照基线 t137 快照 `docs/reviews/evidence/t137-final-rc/**`（历史保留）；SE t145 评审 `docs/reviews/wp11-qa-auth-c1-cli-token-se-review.md`（30,861B/`415FD0F5…`，pass）；SE t140 复核 `wp11-server-final-rc-se-review.md`（旧 RC R1 签 1） |
 | 复核日期 | 2026-12-22（02:44–03:00 +08:00）；**只读**核对（hash/git/日志解析/证据）；未运行 build --release/smoke/verify/test --workspace、未启动 httpx-server；仅写 `docs/reviews/**` |
 | **结论** | **`pass`（SE 签 1 通过；无 blocker/high/medium findings；R-01 low 文书观察非阻断）**：**同意 PM 依据三签门禁签署 R2 新最终 RC**。R2 身份与 TSE t147 记录/证据一致（SE 独立实算）；803 文件快照与当前工作树逐文件一致（803/803）；相对 t137 冻结树**仅 added 1（`crates/httpx-client/tests/cli_hyphen_token.rs`）+ changed 3（`cli.rs`、`README.md`、QA `tests/e2e/auth/test_logs.py`）、removed 0、same 799**，C1 三文件与 SE t145 定稿逐字节一致；TSE t147 门禁（`test --workspace` **360 passed**、verify 363、smoke/release smoke、build no-op、doc）、**真实 release C1 真机 E2E（Run D 38/38：空格形式 `--token -Cfn9…` 连接成功 + HTTPS 代理 200、无泄漏）** 与回归 **343/343 PASS（总 381/381）** 均成立；**QA-AUTH-C1 closed**，D01–D05/F-120-01/02/F-122-01/QA-PROXY-01/02/F-129-01/F-133-01 等旧修复无回退。 |
 
@@ -17,7 +17,7 @@
 | 复核项 | 结论 | 依据 |
 |---|---|---|
 | R2 冻结身份：release server/client、web/out、803 快照 aggregate、origin clean 与 TSE 记录/证据一致且现盘未变 | **通过** | §2 |
-| TSE t147 记录（39,540B/`2553f3ca…`/206 行）与证据 manifest（7,107B/`2a658913…`，**72/72**）完整；SE 独立核验 | **通过** | §2 |
+| TSE t147 记录 TSE 验证部分（39,540B/`2553f3ca…`/206 行；评审末段 PM 追加 §10 签署后现 45,583B/`3BD08D58…`/222 行）与证据 manifest（7,107B/`2a658913…`，**72/72**）完整；SE 独立核验 | **通过** | §2 |
 | 相对 t137 冻结树差异：仅 C1 三文件（=SE t145）+ QA `tests/e2e/auth/test_logs.py`；无其它生产/测试/脚本/配置/契约变化 | **通过**（SE 程序化 diff：added 1 / changed 3 / removed 0 / same 799） | §3 |
 | C1 修复边界与 SE t145 审阅一致（哈希逐字节相同；预扫描仅接受合法 base64url 令牌、不吞未知选项、exit4/优先级/脱敏保持） | **通过** | §4 |
 | TSE t147 门禁、C1 真机 E2E（Run D 38/38）、t137 全量回归（343/343）、总 381/381；无 findings | **通过（SE 复核证据/日志；未重复实测；只读）** | §5 |
@@ -43,7 +43,7 @@
 
 | 材料 | 实测 | TSE 记录 | 一致 |
 |---|---|---|---|
-| `docs/reviews/wp11-server-final-rc-r2-tse-verification.md` | **39,540B / `2553f3cae30543b7f3ec9794932d48c20ef718478505652f3986e9da7a268e73` / 206 行**（SE 通读） | §1/§9 | ✓ |
+| `docs/reviews/wp11-server-final-rc-r2-tse-verification.md` | **TSE 验证版（SE 通读）：39,540B / `2553f3cae30543b7f3ec9794932d48c20ef718478505652f3986e9da7a268e73` / 206 行**；评审末段 PM 追加 header 注记 + §10（PM 签 3）→ 现 45,583B / `3BD08D589795753C53CA754E8BFBF57A7D929FDE21652370EA0ABBE813E57716` / 222 行（§1–§9 未变） | §1/§9（TSE 签 2）+ §10（PM 签 3） | ✓ |
 | `evidence/t147-final-rc-r2/evidence-sha256.txt` | 7,107B / `2a65891346fcb85a1c1743fab7c1af203a7700092309cb22fd7e0d73ceaca2c4` | 7,107B/`2a658913…` | ✓ |
 | manifest 逐项校验（`hash  size  relpath`；SHA-256+size，SE 独立计算） | **72/72 通过、0 失败** | 72 文件/17,883,435B | ✓ |
 | 证据目录 | 73 文件/17,890,542B = 72 清单文件 17,883,435B + manifest 7,107B（清单不含自身） | §7 同 | ✓ |
@@ -59,12 +59,12 @@
 
 - `snapshot-after-docs.txt`：`capturedAt=2026-12-22T02:41:04.668+08:00 gitHead=ec28a2422bbefc38cf8d02f1d4209a4e4ea60f56 branch=rust-rewrite-admin originHead=d64ae14ab4fcba4422797012d37c149a50881614 originClean=True`；release server `6578fa3a…`/10,036,736B/01:05:31.305；client `bfea9af0…`/5,807,104B/02:23:51.343。
 - 组 aggregate：crates **97** / 2,406,108B / `1b4b4eaabec2091baa0826b532e11def3887dadf8339b5d4ab42e336c0457fac`；root 6 / 107,574B / `f45402158bedf32fcb6bdba1e22e6b26607fd873a6cf40ab0095115ca95696b2`；scripts 3 / 20,881B / `b9a741c42f0a61631c5ebcf17751cc77cad37b1eaafe5da32679b80a7010232d`（不变）；web_src_config 59 / 706,609B / `9d9d37b083f37b5c8afe2665ddd272312a97d5b7f2e8fdb6dfd1619522ef7073`（不变）；tests_src 573 / 51,894,011B / `5fe4eb7110edc20b17e20a7ead8c211e7180567042fe3cf61ae8ba8e035d130f`；web_out 65 / 1,087,962B / **`d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f`**（=pinned，不变）；**all 803 / 56,223,145B / `92a9bf9da1de1019ae3f9d096de6003f46434167114d94c253807ab1834d2f4d`**。
-- **SE 独立把当前工作树 803 文件逐文件 SHA-256+size 与 `snapshot-after-docs.json` 比较：checked ok=803、changed=0、missing=0** → 冻结快照与现盘一致，未被 TSE 验证/写文档破坏。
+- **SE 独立把当前工作树 803 文件逐文件 SHA-256+size 与 `snapshot-after-docs.json` 比较（02:45:43）：checked ok=803、changed=0、missing=0** → R2 冻结快照与当时工作树一致，未被 TSE 验证/写文档破坏。**（时点说明）** 此后 02:48:19 QA 修改了 `tests/e2e/ui/playwright/specs/logs.spec.ts`（R2 快照内 13,672B/`75b4b6ae…` mtime 12-21 18:02:08 → 现 18,377B/`6b6c2c1c…`），且 02:50:02 起出现 httpx-server 进程（QA 在 R2 上启动全量复测）——属 **R2 冻结（02:41:04）之后的 QA 测试活动**，不在 R2 冻结快照/t147 证据内，不改变 R2 冻结对象与 SE 结论；SE 未触碰该文件（详见 §7 R-06）。
 - 快照 JSON：`snapshot-after-docs.json` 198,851B/`931de7cc…`；`snapshot-initial.json` 198,851B/`cfe0a2d3…`。
 
 ### 2.4 Git / origin / 历史保留
 
-- `new/`：HEAD `ec28a2422bbefc38cf8d02f1d4209a4e4ea60f56`；`git status --short`：`M README.md`、`M crates/httpx-client/src/cli.rs`、`M docs/reviews/review-log.md`、`M tests/e2e/auth/test_logs.py`、`?? crates/httpx-client/tests/`、`?? docs/reviews/evidence/t147-final-rc-r2/`、`?? docs/reviews/wp11-qa-auth-c1-cli-token-se-review.md`、`?? docs/reviews/wp11-server-final-rc-r2-tse-verification.md`——除 C1 三文件 + QA `test_logs.py` + 评审/证据文档外**无其它未提交改动**。
+- `new/`：HEAD `ec28a2422bbefc38cf8d02f1d4209a4e4ea60f56`；`git status --short`：`M README.md`、`M crates/httpx-client/src/cli.rs`、`M docs/reviews/review-log.md`、`M tests/e2e/auth/test_logs.py`、`?? crates/httpx-client/tests/`、`?? docs/reviews/evidence/t147-final-rc-r2/`、`?? docs/reviews/wp11-qa-auth-c1-cli-token-se-review.md`、`?? docs/reviews/wp11-server-final-rc-r2-tse-verification.md`——除 C1 三文件 + QA `test_logs.py` + 评审/证据文档外无其它未提交改动。**（02:49 复核末段补充）** QA 随后（02:48:19）又修改了 `tests/e2e/ui/playwright/specs/logs.spec.ts`（git status 新增 `M`；见 §2.3/§7 R-06）——为 R2 冻结后的 QA 测试脚本活动，非 t144/t147 冻结内容，不改变 R2 身份。
 - `origin`：`git status --short` 空、HEAD `d64ae14ab4fcba4422797012d37c149a50881614` clean（未改）。
 - **t137 旧最终 RC 历史保留**：`docs/reviews/wp11-server-final-rc-tse-verification.md` 56,768B/`F1A0DFB2…`（01:51 勘误版）；`docs/reviews/evidence/t137-final-rc/**` 62 文件/17,801,150B（`evidence-sha256.txt` 6,018B/`ee81333c…` 未变）；旧记录/旧证据未被改写。
 - 评审前 `review-log.md` 761,447B/`753c9051…`（209 行拆分 / 208 CRLF / anchor=1；含 SE t145 两行与 TSE t147 一行；SE t145 行仍完整）。
@@ -150,15 +150,16 @@ SE 通读 TSE R2 记录（206 行）并独立解析关键证据日志：
 - **R-03（info）**：TSE 报告 463 项 mtime-only 变化全在 `tests/e2e/ui/playwright/node_modules/**`（SHA-256/size 与 t137 相同，git checkout 造成）；SE 内容比对确认 same=799（含未变文件），不属内容漂移。
 - **R-04（info，范围/流程）**：SE 本轮为只读复核（hash/git/日志解析），未重复运行 `test --workspace`/verify/smoke/E2E（遵循合同，避免干扰 QA/PM）；产品/测试语义由 TSE t147 独立实跑 + SE t145 对 C1 的独立 debug 验证（同哈希）支撑。QA-AUTH/QA-PROXY 在新 RC R2 上的全量 Python 复测、正式 Java 对比重跑（t141 仍 HOLD）、Docker 实跑（t143 仍 HOLD）与最终验收尚待 PM 安排/由相应角色完成；SE 不代签。
 - **R-05（info，取代/历史）**：t137 签 3 的旧 RC（client `1dd2ce4a…`）已被 R2 取代；旧记录（t137 文档 56,768B/`F1A0DFB2…`）与旧证据（62 文件）历史保留未改写；旧 RC 上的 QA/Java/Docker 结果作废并暂缓。
+- **R-06（info，R2 冻结后的 QA 活动，非 RC 内容）**：SE 02:45:43 完成 803/803 比对之后，QA 于 **02:48:19** 修改 `tests/e2e/ui/playwright/specs/logs.spec.ts`（R2 快照内 13,672B/`75b4b6ae…` → 现 18,377B/`6b6c2c1c…`），并于 **02:50:02** 起在 R2 上启动 httpx-server 进程（QA-AUTH/QA-PROXY 全量复测开始）。该修改**不在 R2 冻结快照（02:41:04）及 t147 evidence manifest 内**，不改变 R2 冻结身份与 SE 结论；属 QA 校准 UI 测试脚本（与 `test_logs.py` 同类，非生产源码）。SE 未触碰；PM 签署 R2 时以 t147 冻结对象（803 文件快照）为准；QA 复测结果按 QA 流程记录。
 
 ---
 
 ## 8. 复核方法摘要（可重复，只读）
 
 1. 实算 `target/release` 两二进制与 `frozen-bin` 的 SHA-256/size/mtime → 与 TSE 记录 §3.1、四份快照 release 对象、`t147-e2e-results.json.observations.frozen_bins` 一致。
-2. 核对 TSE R2 文档 39,540B/`2553f3ca…`/206 行（通读）；`evidence-sha256.txt` 7,107B/`2a658913…` 逐项 SHA-256+size → **72/72**；目录 73 文件 17,890,542B = 72 清单 17,883,435B + manifest 7,107B。
+2. 核对 TSE R2 文档 TSE 验证版 39,540B/`2553f3ca…`/206 行（通读；评审末段 PM 在同一文档追加 header 注记 + §10 签署 → 现 45,583B/`3BD08D58…`/222 行，§1–§9 未改）；`evidence-sha256.txt` 7,107B/`2a658913…` 逐项 SHA-256+size → **72/72**；目录 73 文件 17,890,542B = 72 清单 17,883,435B + manifest 7,107B。
 3. **程序化 diff** t137 `snapshot-after-docs.json`（802）vs R2 `snapshot-after-docs.json`（803），按 size|sha256 → added 1 / changed 3 / removed 0 / same 799（内容与 §3 一致）。
-4. **SE 独立把当前工作树 803 文件逐个 SHA-256+size 与 R2 `snapshot-after-docs.json` 比较 → 803/803 一致、0 changed、0 missing**。
+4. **SE 独立把当前工作树 803 文件逐个 SHA-256+size 与 R2 `snapshot-after-docs.json` 比较（02:45:43）→ 803/803 一致、0 changed、0 missing**（之后 02:48:19 QA 修改 `tests/e2e/ui/playwright/specs/logs.spec.ts` 属 R2 冻结后 QA 活动，见 R-06；冻结快照本身未变）。
 5. 解析 R2 门禁日志：`test-workspace.out.log` 39 条 result 行合计 360 passed/0 failed/0 ignored（含 3 新单测 + 2 新集成测试行均 ok；err 日志含 `Running tests\cli_hyphen_token.rs`）；`verify-ps1.out.log` 40 条 363 passed、`[verify] OK`；`smoke-ps1.out.log`/`smoke-release.out.log` 含 `SMOKE OK`；build/doc 日志 Finished 且 doc 0 warning；`gates-results.txt` 6 步 exit0。
 6. 解析 `t147-e2e-results.json`：total=381/passed=381/failed=0，381 checks 全 ok；Run D 行（`D_C1 ...`）逐项 PASS；`observations.C1`（space_form connectedClients=1/proxy_status=200/body 正确/0.032s/525B；equals=2；env=3；dd=1；invalid_usages rc=4/token_leaked=false）。
 7. 读取三重 `snapshot-compare-after-*.txt`（changed/missing/added/mtimeChanged 空；组 aggregate 全等；release 不变；origin clean）；`snapshot-after-docs.txt` 头部（capturedAt/gitHead/originClean/release 身份）。
@@ -177,3 +178,14 @@ SE 通读 TSE R2 记录（206 行）并独立解析关键证据日志：
 - **缺陷状态**：**QA-AUTH-C1 closed（fixed in R2）**；D01–D05、F-120-01/02、F-122-01、QA-PROXY-01/02、F-129-01/F-133-01、t129 D03/D04/D05、t125/t126 等全部 closed、无回退；旧 RC（t137 签 3，client `1dd2ce4a…`）被 R2 取代且历史保留。
 - **残余**：仅 R-01 low 文书（debug 参考行过时，非冻结对象）+ R-02～R-05 info，均不阻断。
 - **后续**：PM 签署 R2 新最终 RC（SE 签 1 pass；TSE 签 2 passed 于 t147）后，QA-AUTH/QA-PROXY 在 R2 上全量复测（旧 RC 结果作废）、正式 Java 对比重跑与 Docker 实跑按 PM 安排恢复、最终三签终验；SE 不代签 PM/最终验收。本记录仅新增于 `docs/reviews/`，`review-log.md` 仅追加。
+
+---
+
+## 10. 复核后记（追加式，2026-12-22 02:51+08:00）
+
+复核末段（SE 完成只读核对并写入本记录与 review-log 之后）发生以下与 R2 相关的流程性更新；SE 已再次只读核对并记录（不改变 §1–§9 结论）：
+
+1. **PM 最终签署 R2（签 3）**：PM 在 `wp11-server-final-rc-r2-tse-verification.md` header 增加注记（现 L15）并在文末追加 **§10「PM 最终签署（签 3，R2）— C1 修复后新最终 RC」**：PM 独立只读复核（2026-12-22T02:49:25 +08:00）实算 release server `6578fa3a…`/10,036,736B/01:05:31、client `bfea9af0…`/5,807,104B/02:23:51；采信 TSE t147 §2/§8 与 SE t150 逐文件校验；三签汇总（SE t150 签 1 pass + TSE t147 签 2 passed + PM approved）；**PM 最终签署（签 3）：`approved`（2026-12-22 02:50 +08:00）**；R2 三签齐全并冻结；旧 t137 RC 被取代、旧记录/证据历史保留不改写；PM 未改实现/测试/证据/配置/release/origin。文档由 39,540B/`2553f3ca…`/206 行 → **45,583B / `3BD08D589795753C53CA754E8BFBF57A7D929FDE21652370EA0ABBE813E57716` / 222 行**（02:49:47；TSE §1–§9 验证内容未变、标题行号整体 +2；§10 为 PM 签署内容，不属 TSE 签 2）。`review-log.md` 由 PM 追加签署行（change log 02:50 行）→ 现 **777,885B / `ECED342E017C897A400B5C017D8B80FAC119134CD25379A5D82E3BB77423462F`**（02:50:00；SE 的 t145 两行与 t150 两行仍完整，anchor 唯一）。**SE 复核：PM §10 所引 R2 身份/范围/TSE 数据与 SE 独立核对一致；SE 签 1 pass 的意图为同意 PM 签署 R2，PM 签署已生效，R2 三签齐全并冻结。**
+2. **R2 冻结后的 QA 活动**（§7 R-06）：02:48:19 QA 修改 `tests/e2e/ui/playwright/specs/logs.spec.ts`（R2 快照 13,672B/`75b4b6ae…` → 现 18,377B/`6b6c2c1c…`）；02:50:02 起出现 httpx-server 进程（QA 在 R2 上启动全量复测）。**不在 R2 冻结快照（02:41:04）/t147 证据内**，不改变已冻结 R2 身份与三签；QA 复测结果按 QA 流程记录。
+3. **本记录文件哈希**：SE 原始版 29,736B/`06476123F156F27B9490AAC64940B284C9030BEBA57468A138F5F16C3E943C19`；本追加后（含 R-06、时点说明及本后记）的最终大小/SHA-256 见 review-log 的 t150 补充行所记。
+4. 边界：SE 不代签 PM/最终验收；上述 PM 签署为 PM 自身权限/记录；R2 冻结之后任何源码/配置/冻结对象变化须重新受控记录，不属本次 SE 复核范围。
