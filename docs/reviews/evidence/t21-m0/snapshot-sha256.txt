@@ -1,0 +1,29 @@
+# Snapshot SHA-256 captured 2026-12-20T23:18:23+08:00
+
+1918f5735c84569399377948486dd2aebb565ccf4a8b08a731f8661dad6a2ce7    4757  Cargo.toml
+3013b98a035bfc4d3885de18787e40ac811947f79f729a123d8b6fdc5defc3f2     576  Cargo.lock
+f02d26db6494c3d40eba381776afc6395f383d7ff9b48cdc1b256985de144ba3   23559  README.md
+708f6f8b161efa3178b5da28f5fe82b34b90d91728c6fcabbdaf22e3e91beec6     285  rust-toolchain.toml
+77fc9cc64e121f44b8cfc35791155107e60a33e3a8255f58aa747ae57239e6f8     536  .gitignore
+6ebbb4209210d8141d9457bfa84a95cc292c8e0a4dc111d17c7c750aef19fcdb    4287  scripts/cargo.ps1
+bc85a2ced0448fb05029c49139c1daef9fdae810b0a1a30556da93db2df9e98d    7106  scripts/verify.ps1
+97a1bb7082869febc80fc3626809d0b3637c98c0759ea8d8e4365134263cd2c8     586  crates/httpx-types/Cargo.toml
+5548d8eb161f199d5c95a23e33ae9ef52cafd51ca07b5f6656de766c773dbaa2     427  crates/httpx-types/src/lib.rs
+f8baab558c8a59aff781b5ca92d8335ca9a4191062f52a74858102caa667408b     785  crates/httpx-tls/Cargo.toml
+2289a1afc34bcf34148e30f9acd476f5bbec584b20cf87f7c1bc15d588df67af     349  crates/httpx-tls/src/lib.rs
+7e541ff4d41ea8a8a90958910d4af9105252a5fb3f4ab34203a5e26437c9e70a     621  crates/httpx-proto/Cargo.toml
+7c517268aa503cb84186324e1b1f7567985501d4e439b7ee26869cd3fa20fd80     311  crates/httpx-proto/src/lib.rs
+e75a2d330a88d0bf5e10212246bae01cf932b798ee9cd389058c9c818342e5fa     676  crates/httpx-tunnel/Cargo.toml
+e4f64feefe4e5fb001ed3d708517a86a86e1aad0e0106fa94134fa6e18f4f5d4     333  crates/httpx-tunnel/src/lib.rs
+6ae6086cdf2be402616e695112a81c609730bdbfb69c1303557ef68801ae55aa     643  crates/httpx-proxy/Cargo.toml
+2783fbbcd115b234a100de95b6884c1f5ada069e0640cc964fa7a4282bfa830f     342  crates/httpx-proxy/src/lib.rs
+c959d56624578379fd3b01e2eee2439232c5bd54c7b1a72eab086f6cc243eb5a     734  crates/httpx-client/Cargo.toml
+d18e8bb8874b70760b46cf12a1270f976a1730b606cd2466812d9368a6f8a2ea     342  crates/httpx-client/src/lib.rs
+589bd929555e0158454fccb9781ae86b945affa8fd169a91ac9895d5f1fbcdb6     221  crates/httpx-client/src/main.rs
+e6e89a3ff3d7c9c75336b513cd1f235b2de4e5bc3644952c061fab515dfffe4a     707  crates/httpx-metrics/Cargo.toml
+11ef31d50e4b6e0285aa1848ea60d7fc996a99f19973ca60eb178fdc68fb7e60     368  crates/httpx-metrics/src/lib.rs
+18496fbf6eea05c7a2ba75863717f5c857c154f3bf4272d0b3c1bfb816d89f19     834  crates/httpx-server/Cargo.toml
+c7e5fef81f807f6880ffaeb52ca022df366faa7cf00ddc17d82fa9750e35c2d3     436  crates/httpx-server/src/lib.rs
+751242dc4bd2eedd21e6f1a4e469a14c2a4f5698088b27bcee52f13e316e0f12     228  crates/httpx-server/src/main.rs
+a1a3202ea8c0c1bc6bda85041057e98de53cb74bae46527f3b9417681d62b0db     655  crates/httpx-testkit/Cargo.toml
+338bd26091c68e0c5143ecae4e2eb66e4383370b752061dc3d1fe6cbb346df71     347  crates/httpx-testkit/src/lib.rs

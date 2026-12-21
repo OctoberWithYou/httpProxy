@@ -1,0 +1,100 @@
+===== docs/architecture.md (1148 lines) =====
+-- SseQueue: 3 hits
+   L789: - **SSE 载荷/元数据双硬上界（`SseQueue`）**：`SSE_CHUNK` 不再逐帧分配 `StreamEvent`/`Bytes` 进无界通道，而写入每流连续 `BytesMut` 载荷缓冲 + RLE 帧长度元数据 `VecDeque<SseRun{len:u32,count:u32}>`（8B/段）。上界一：载荷字节 = `outstanding_bytes` ≤ `initialWindow`（1 MiB），超窗即协议错误关闭连接；上界二：RLE 段数硬上限 `MAX_PENDING_SSE_
+   L790: - **普通 `RESPONSE`（Buffered 语义）**：`RESPONSE` 帧/`SSE_HEAD`/终态仍经每流内存 mpsc 交给 `request_inner`/`TunnelChunkStream`；普通响应整包收集，响应体无 1 MiB 窗口承诺、内存与响应体大小同阶（由代理并发/请求体上限等约束）；`RESPONSE` 帧校验并同步入队后立即累计 `pending_credits`，reader 不做任何 await。此路径事件数与响应体大小同阶而非按 1B 帧放大（SSE_CHUNK 是唯
+   L794: - 本节最终方案已同步 `protocol.md` §8.3（服务端 SseQueue 双硬上界/pending credits 直发/读循环不等待 writer；客户端合并已就绪帧与 RLE 段上限说明）与 WBS WP-05/WP-06；t62 round 1 的 F-01/F-02/F-03/F-04 全部关闭（详见 `wp05-httpx-tunnel-r2.md`）。TSE 独立验证须覆盖 1B×1MiB 窗口（常量长度 RLE 1 段与大量交替长度触发段上限）、writer 阻塞时 reader/心跳/
+-- 9.7: 1 hits
+   L782: ### 9.7 `httpx-tunnel` 实现定稿注记（SE t62/t64 复核，2026-12-21）
+-- 65,536: 0 hits
+-- 65_536: 1 hits
+   L789: - **SSE 载荷/元数据双硬上界（`SseQueue`）**：`SSE_CHUNK` 不再逐帧分配 `StreamEvent`/`Bytes` 进无界通道，而写入每流连续 `BytesMut` 载荷缓冲 + RLE 帧长度元数据 `VecDeque<SseRun{len:u32,count:u32}>`（8B/段）。上界一：载荷字节 = `outstanding_bytes` ≤ `initialWindow`（1 MiB），超窗即协议错误关闭连接；上界二：RLE 段数硬上限 `MAX_PENDING_SSE_
+-- 512 KiB: 1 hits
+   L789: - **SSE 载荷/元数据双硬上界（`SseQueue`）**：`SSE_CHUNK` 不再逐帧分配 `StreamEvent`/`Bytes` 进无界通道，而写入每流连续 `BytesMut` 载荷缓冲 + RLE 帧长度元数据 `VecDeque<SseRun{len:u32,count:u32}>`（8B/段）。上界一：载荷字节 = `outstanding_bytes` ≤ `initialWindow`（1 MiB），超窗即协议错误关闭连接；上界二：RLE 段数硬上限 `MAX_PENDING_SSE_
+-- pending_credits: 2 hits
+   L790: - **普通 `RESPONSE`（Buffered 语义）**：`RESPONSE` 帧/`SSE_HEAD`/终态仍经每流内存 mpsc 交给 `request_inner`/`TunnelChunkStream`；普通响应整包收集，响应体无 1 MiB 窗口承诺、内存与响应体大小同阶（由代理并发/请求体上限等约束）；`RESPONSE` 帧校验并同步入队后立即累计 `pending_credits`，reader 不做任何 await。此路径事件数与响应体大小同阶而非按 1B 帧放大（SSE_CHUNK 是唯
+   L791: - **读循环绝不等待 writer 队列**：删除 reader 内 `await send_window_update`；`RESPONSE`/SSE 消费只调用 `queue_window_credit`（按流累计到 `pending_credits: Mutex<HashMap<u32,u32>>` + `credit_notify.notify_one()`，纯内存）。writer 在可写时（循环顶部、处理命令前后/`credit_notify` 唤醒）按流合并 `pending_credits` 为一条
+-- queued: 1 hits
+   L793: - **入队前取消回滚（F-04 修复）**：`StreamEntry.queued` 仅在 `writer_tx.send().await` 成功（REQUEST 已进 writer 队列）后置位；future 在等待入队期间被 Drop（tokio mpsc send 取消安全、REQUEST 未入队）时 `abort_downstream` 对 `!queued && !dispatched` 直接移除 entry，不记 target outcome、不发 ABORT(7)；`queued && !dispa
+-- target.sseEvents: 5 hits
+   L780: - **SSE 事件计数说明**：`sse.events` 按服务端写出的 `SSE_CHUNK` 帧计数（每帧一个事件块）；`target.sseEvents` 按客户端实际发出的 `SSE_CHUNK` 帧数。测试目标若把 3 个事件分 3 次写出且间隔足以被独立读出，则均为 3；若被 TCP/读取合并为 1 块，则 `sse.events=1` 但 `sse.bytes` 仍精确等于 30。验收用例（AC-101.6）需让测试目标逐事件 flush 并留 ≥30–50ms 间隔；`api-contract.m
+   L789: - **SSE 载荷/元数据双硬上界（`SseQueue`）**：`SSE_CHUNK` 不再逐帧分配 `StreamEvent`/`Bytes` 进无界通道，而写入每流连续 `BytesMut` 载荷缓冲 + RLE 帧长度元数据 `VecDeque<SseRun{len:u32,count:u32}>`（8B/段）。上界一：载荷字节 = `outstanding_bytes` ≤ `initialWindow`（1 MiB），超窗即协议错误关闭连接；上界二：RLE 段数硬上限 `MAX_PENDING_SSE_
+   L806: - 目标：`target.requests, target.requestBytes, target.responseBytes, target.sseEvents, target.sseBytes, target.failures`；
+-- Encoding: 8 hits
+   L55: | K-14 | 服务端到目标的转发实现？ | 客户端进程内用 **hyper 1.x HTTP/1.1 client + tokio-rustls(ring)** 直接向目标发请求：自行拼装 `scheme://authority + raw_target` 的 `http::Uri`（不经 WHATWG URL 解析，不做点段/编码规范化）；每次请求独立 TCP/TLS 连接；不自动重定向、不自动解压、不添加 `Accept-Encoding`；普通响应整包缓冲后经 `RESPONSE` 帧回传，SSE 用响应
+   L156: | 目标转发客户端 | `hyper` 1.x（`client`、`http1` 特性）+ `hyper-util`（`rt::TokioIo`）+ `http-body-util`；TLS 用 `tokio-rustls`/`rustls`（见下行） | `httpx-tunnel::forward` | 自建 `http::Uri`（`scheme://authority` + 原始 target）保留原始路径；每请求独立 TCP/TLS 连接；不自动重定向/解压/添加 `Accept-Encoding`；按权
+   L283: | | `forward.rs` | `TargetForwarder`（hyper 1 HTTP/1.1 client + tokio-rustls）：用 `scheme://authority + raw_target` 构造 `http::Uri`；每次请求独立连接；连接超时/响应头超时；`targetTlsInsecure`；普通响应整包/SSE 流式判定；分块；错误分类→`AbortCode/ErrorKind`；`TargetOutcome` 统计；不自动重定向/解压/加 `Accept-Encodin
+-- ResponseSendError: 0 hits
+-- 1 MiB: 6 hits
+   L56: | K-15 | 流控与背压？ | 协议级**每流信用窗口**（仅客户端→服务端的 `RESPONSE`/`SSE_CHUNK` 载荷计费，初始 1 MiB、`WINDOW_UPDATE` 归还）；入口每请求整体缓冲请求体（≤`maxRequestBodyBytes`）；服务端/客户端每流有界队列，隧道读循环不等待慢流。 | 满足 R-77/R-79/R-110：慢 SSE 消费者不阻塞其他流，内存有界；实现量适中。 | §9.5、`protocol.md` §8 |
+   L486: - **请求体上限**：管理 JSON 请求体 ≤1 MiB（超出 → 413 JSON `PAYLOAD_TOO_LARGE` 或 400；`api-contract.md` 固定为 413）；静态响应无上限。
+   L732: - `accept_tunnel`：TLS 流已由监听层建立（10s 握手超时由监听层做）；读首帧 `CLIENT_HELLO`（10s 超时；长度 ≤512；magic/version/authMethod 校验）；令牌常量时间比较；失败发 `SERVER_REJECT(code)` 并关闭；成功发 `SERVER_AUTH_OK`（含目标、compressionLevel、心跳/超时/限额、初始窗口 1 MiB、maxChunk 64 KiB），flush 后两侧切换 zstd（服务端写编码器/读解码器用 AU
+===== docs/protocol.md (486 lines) =====
+-- 8.3: 3 hits
+   L218: - 服务端对 `Buffered` 响应：收齐 `END_STREAM` 前不向 hyper 写响应头；收齐后一次性写出（`Content-Length` 由体长重算）。对每个 `RESPONSE` 帧（含首帧）在接收/交付时发 `WINDOW_UPDATE(payload.length)`（§8.3）。
+   L292: - 服务端在成功接收/交付一个流控计费帧后归还对应 `payload.length`（可合并多个帧的归还量，但必须及时；见 §8.3）。流终止后无需再归还/发送。
+   L379: ### 8.3 背压与内存上界（规范）
+-- SseQueue: 1 hits
+   L382: - 服务端（**v1 实现定稿，SE t64**）：每流接收分两类，均有硬上界，**读循环绝不等待下游 socket 写、不 await writer 有界队列**。① `SSE_CHUNK` 进入每流 `SseQueue`：连续 `BytesMut` 载荷缓冲字节数 = `outstanding_bytes`，严格 ≤ `initialStreamWindowBytes`（1 MiB；超窗即协议错误关闭连接）；原始帧长度用 RLE 段 `SseRun{len:u32,count:u32}`（8B/段）记录在 `V
+-- 65,536: 2 hits
+   L363: - 客户端发送的计费帧载荷分块：`SSE_CHUNK` 1..=65,536 字节；`RESPONSE` 首帧 ≤196,608 字节（headers 编码 ≤65,535 + 首段体 ≤65,536 + status 2），后续 ≤65,536 字节；首帧 headers+body 超过剩余信用时，拆成"首帧仅 headers（body 0，不带 END）"+ 后续 body 帧（需等待信用）；空响应体则首帧带 `END_STREAM`。
+   L382: - 服务端（**v1 实现定稿，SE t64**）：每流接收分两类，均有硬上界，**读循环绝不等待下游 socket 写、不 await writer 有界队列**。① `SSE_CHUNK` 进入每流 `SseQueue`：连续 `BytesMut` 载荷缓冲字节数 = `outstanding_bytes`，严格 ≤ `initialStreamWindowBytes`（1 MiB；超窗即协议错误关闭连接）；原始帧长度用 RLE 段 `SseRun{len:u32,count:u32}`（8B/段）记录在 `V
+-- 512 KiB: 2 hits
+   L382: - 服务端（**v1 实现定稿，SE t64**）：每流接收分两类，均有硬上界，**读循环绝不等待下游 socket 写、不 await writer 有界队列**。① `SSE_CHUNK` 进入每流 `SseQueue`：连续 `BytesMut` 载荷缓冲字节数 = `outstanding_bytes`，严格 ≤ `initialStreamWindowBytes`（1 MiB；超窗即协议错误关闭连接）；原始帧长度用 RLE 段 `SseRun{len:u32,count:u32}`（8B/段）记录在 `V
+   L383: - 由此同时满足：`maxConcurrentRequests` 个在途流、每流未归还 SSE 载荷 ≤1 MiB、RLE 元数据 ≤512 KiB → 服务端每流隧道侧 SSE 缓冲上界约 1.5 MiB（按默认 1024 理论 ~1.5 GiB 上界，但实际只有活跃发送的流占用；实现可按需把初始窗口调小到 256 KiB——`initialStreamWindowBytes` 在 AUTH_OK 中固定下发值，v1 规范值 1 MiB，可通过版本升级调整）；普通 Buffered `RESPONSE` 的响应体
+-- run: 2 hits
+   L345: | 客户端进程退出/被杀 | 连接断开；S 所有未完成流失败（未发头→502；已发头→终止下游）；会话移除、connectedClients-1、实例继续 running |
+   L481: - **心跳**：`heartbeatIntervalSeconds=1`，半开静默 → 双方 ≤2×1+容差秒判定断开；服务端 `connectedClients` 归零、实例仍 running。
+-- pending_credits: 1 hits
+   L382: - 服务端（**v1 实现定稿，SE t64**）：每流接收分两类，均有硬上界，**读循环绝不等待下游 socket 写、不 await writer 有界队列**。① `SSE_CHUNK` 进入每流 `SseQueue`：连续 `BytesMut` 载荷缓冲字节数 = `outstanding_bytes`，严格 ≤ `initialStreamWindowBytes`（1 MiB；超窗即协议错误关闭连接）；原始帧长度用 RLE 段 `SseRun{len:u32,count:u32}`（8B/段）记录在 `V
+-- WINDOW_UPDATE: 27 hits
+   L20: - 认证后：双向各一条持续 **zstd 流**（每帧 flush），其上复用二进制帧：请求 `REQUEST`、普通响应 `RESPONSE`（可分多帧）、`SSE_HEAD`/`SSE_CHUNK`/`SSE_END`、`HEARTBEAT`、`ABORT`、`TARGET_RESULT`、`WINDOW_UPDATE`。
+   L40: │◀═══ zstd 流 + 帧（服务端→客户端）：REQUEST / ABORT / HEARTBEAT / WINDOW_UPDATE ║
+   L92: - `streamId` 规则：连接级控制帧（`CLIENT_HELLO/SERVER_AUTH_OK/SERVER_REJECT/HEARTBEAT`）= 0；请求流帧（`REQUEST/RESPONSE/SSE_HEAD/SSE_CHUNK/SSE_END/ABORT/TARGET_RESULT/WINDOW_UPDATE`）为服务端分配的 `requestId`（1..=2^31-1；见 §7.1）。
+-- 合并: 6 hits
+   L78: - 头部名称按 HTTP 语义大小写不敏感；HPX3 原样透传名称与值的原始字节（实现中 hyper 通常给出小写名称，发送方不得再规范化值或合并多值）。
+   L292: - 服务端在成功接收/交付一个流控计费帧后归还对应 `payload.length`（可合并多个帧的归还量，但必须及时；见 §8.3）。流终止后无需再归还/发送。
+   L368: 服务端在以下时机为对应流发送 `WINDOW_UPDATE(increment = 该帧 payload.length)`（可把同一流多个连续帧合并为一次 `increment` 总和；但**必须在相应数据被交付/消费后**）：
+-- sseEvents: 5 hits
+   L276: u32   sseEvents       // 客户端发出的 SSE_CHUNK 帧数（非 SSE 为 0）
+   L282: - 服务端用它更新 `target.*` 指标（`target.responseBytes`、`target.sseEvents`、`target.sseBytes`、`target.failures`、`target.<status class>`、`latency.target`/`duration.targetSse` 等），并在 `target.inFlight` 中 -1（与 `REQUEST` 发送时 +1 对应）。未知/迟到 `TARGET_RESULT`（流已清理）忽略并计调试日志，不视为协议错误。
+   L283: - `status=0` 表示没有目标响应头到达；`outcome=4`（取消）不计 `target.failures`；`outcome=2/3` 计 `target.failures` 与 `errors[target]`。字段一致性：`outcome=1` 时 `sseEvents` ≥1（若目标 0 字节则 SSE_CHUNK 可为 0、`SSE_END` 仍可正常结束，此时 `sseEvents=0` 允许）；`errorKind` 与失败的 `ABORT` code 对应（1→1，2→2，3→3，4→4
+-- FailedBeforeHeaders: 0 hits
+-- TARGET_PROTOCOL_ERROR: 1 hits
+   L253: | 5 | `TARGET_PROTOCOL_ERROR` | C→S | 目标返回畸形 HTTP/连接在头前异常重置 | `502 BAD_GATEWAY` |
+-- 最多: 3 hits
+   L261: - 每个流最多发送一次 `ABORT`（按方向）；发送后该方向不再为改流发送 `RESPONSE/SSE_*`（`TARGET_RESULT` 仍必须发送一次，见 §6.6）。
+   L442: 6. **不重放/不重试**：服务端不自动重发 REQUEST；客户端每个 REQUEST 最多一次目标请求。
+   L443: 7. **资源隔离**：每连接 reader/writer/heartbeat/每流任务；连接关闭时取消全部子任务；服务端每实例最多连接数不设独立上限（由 `maxConcurrentRequests` + 内存窗口约束；可另行运维限流，不在首版配置）。
+===== docs/wbs-wave2.md (541 lines) =====
+-- WP-05: 21 hits
+   L44: | WP-05 | `httpx-tunnel` 隧道会话/客户端连接/zstd/流控/目标转发 | backend-core | WP-02、WP-03、WP-04（接口） | 2 |
+   L45: | WP-06 | `httpx-proxy` 实例代理入口/客户端池/限额/SSE 桥接 | backend-core | WP-01、WP-03、WP-04、WP-05（接口） | 2–3 |
+   L46: | WP-07 | `httpx-client` 二进制 | backend-core | WP-02、WP-05 | 3 |
+-- WP-06: 11 hits
+   L45: | WP-06 | `httpx-proxy` 实例代理入口/客户端池/限额/SSE 桥接 | backend-core | WP-01、WP-03、WP-04、WP-05（接口） | 2–3 |
+   L49: | WP-10 | 配置存储热生效 + 实例管理器（生命周期/自动恢复） | backend-control | WP-01、WP-04、WP-06（接口）、WP-08、WP-09 | 3–4 |
+   L50: | WP-11 | REST API 汇总、路由/静态装配、HTTP 冒烟脚本、README | backend-control | WP-04、WP-06、WP-07、WP-08、WP-09、WP-10 | 4 |
+-- SseQueue: 2 hits
+   L201: - **实现定稿补充（SE t62/t64，2026-12-21 定稿）**：SE 接受 `TunnelSession::request_with_ctx(req, RequestCtx)` 命名与兼容扩展（保留 `OutboundRequest` 四字段与 `request(req)` 签名）：WP-06 采集路径一律用 `request_with_ctx(req, ctx.clone())`；`request(req)` 不产生 target 指标（仅 metrics disabled/单测/兼容）。顺序：仅 
+   L223: - **WP-06 调用方约定（SE t62，2026-12-21）**：proxy 采集路径必须 `request_admitted` 得到 `RequestCtx` 并调用 `TunnelSession::request_with_ctx(req, ctx.clone())`（不得用不产生 target 指标的旧 `request(req)` 做采集）；同一 ctx 用于 tunnel 的 target_dispatched/outcome 与 proxy 的 `request_completed_ctx`/`
+-- 65,536: 2 hits
+   L201: - **实现定稿补充（SE t62/t64，2026-12-21 定稿）**：SE 接受 `TunnelSession::request_with_ctx(req, RequestCtx)` 命名与兼容扩展（保留 `OutboundRequest` 四字段与 `request(req)` 签名）：WP-06 采集路径一律用 `request_with_ctx(req, ctx.clone())`；`request(req)` 不产生 target 指标（仅 metrics disabled/单测/兼容）。顺序：仅 
+   L223: - **WP-06 调用方约定（SE t62，2026-12-21）**：proxy 采集路径必须 `request_admitted` 得到 `RequestCtx` 并调用 `TunnelSession::request_with_ctx(req, ctx.clone())`（不得用不产生 target 指标的旧 `request(req)` 做采集）；同一 ctx 用于 tunnel 的 target_dispatched/outcome 与 proxy 的 `request_completed_ctx`/`
+-- 512 KiB: 1 hits
+   L201: - **实现定稿补充（SE t62/t64，2026-12-21 定稿）**：SE 接受 `TunnelSession::request_with_ctx(req, RequestCtx)` 命名与兼容扩展（保留 `OutboundRequest` 四字段与 `request(req)` 签名）：WP-06 采集路径一律用 `request_with_ctx(req, ctx.clone())`；`request(req)` 不产生 target 指标（仅 metrics disabled/单测/兼容）。顺序：仅 
+-- pending_credits: 1 hits
+   L201: - **实现定稿补充（SE t62/t64，2026-12-21 定稿）**：SE 接受 `TunnelSession::request_with_ctx(req, RequestCtx)` 命名与兼容扩展（保留 `OutboundRequest` 四字段与 `request(req)` 签名）：WP-06 采集路径一律用 `request_with_ctx(req, ctx.clone())`；`request(req)` 不产生 target 指标（仅 metrics disabled/单测/兼容）。顺序：仅 
+-- Encoding: 1 hits
+   L457: 1. 测试目标（Python stdlib，`ThreadingHTTPServer` 或原始 socket；可放 `tests/fixtures/targets.py` 与 qa-auth 共享）：`/echo`（回显 method/raw request-target/headers/body hash）、`/gzip`（预压缩字节 + Content-Encoding）、`/binary`（随机二进制/204/304/空体）、`/sse`（逐事件 flush + 间隔；可编程事件数/间隔/无限流/中途断开）、
+-- target.sseEvents: 2 hits
+   L201: - **实现定稿补充（SE t62/t64，2026-12-21 定稿）**：SE 接受 `TunnelSession::request_with_ctx(req, RequestCtx)` 命名与兼容扩展（保留 `OutboundRequest` 四字段与 `request(req)` 签名）：WP-06 采集路径一律用 `request_with_ctx(req, ctx.clone())`；`request(req)` 不产生 target 指标（仅 metrics disabled/单测/兼容）。顺序：仅 
+   L223: - **WP-06 调用方约定（SE t62，2026-12-21）**：proxy 采集路径必须 `request_admitted` 得到 `RequestCtx` 并调用 `TunnelSession::request_with_ctx(req, ctx.clone())`（不得用不产生 target 指标的旧 `request(req)` 做采集）；同一 ctx 用于 tunnel 的 target_dispatched/outcome 与 proxy 的 `request_completed_ctx`/`
+-- RLE: 2 hits
+   L201: - **实现定稿补充（SE t62/t64，2026-12-21 定稿）**：SE 接受 `TunnelSession::request_with_ctx(req, RequestCtx)` 命名与兼容扩展（保留 `OutboundRequest` 四字段与 `request(req)` 签名）：WP-06 采集路径一律用 `request_with_ctx(req, ctx.clone())`；`request(req)` 不产生 target 指标（仅 metrics disabled/单测/兼容）。顺序：仅 
+   L223: - **WP-06 调用方约定（SE t62，2026-12-21）**：proxy 采集路径必须 `request_admitted` 得到 `RequestCtx` 并调用 `TunnelSession::request_with_ctx(req, ctx.clone())`（不得用不产生 target 指标的旧 `request(req)` 做采集）；同一 ctx 用于 tunnel 的 target_dispatched/outcome 与 proxy 的 `request_completed_ctx`/`
+-- queued: 1 hits
+   L201: - **实现定稿补充（SE t62/t64，2026-12-21 定稿）**：SE 接受 `TunnelSession::request_with_ctx(req, RequestCtx)` 命名与兼容扩展（保留 `OutboundRequest` 四字段与 `request(req)` 签名）：WP-06 采集路径一律用 `request_with_ctx(req, ctx.clone())`；`request(req)` 不产生 target 指标（仅 metrics disabled/单测/兼容）。顺序：仅 
+-- 合并: 5 hits
+   L89: # t15 回归（会话内直接调用并合并 stderr 不得误报；修复后必须均为 exit 0 / $LASTEXITCODE=0）：
+   L201: - **实现定稿补充（SE t62/t64，2026-12-21 定稿）**：SE 接受 `TunnelSession::request_with_ctx(req, RequestCtx)` 命名与兼容扩展（保留 `OutboundRequest` 四字段与 `request(req)` 签名）：WP-06 采集路径一律用 `request_with_ctx(req, ctx.clone())`；`request(req)` 不产生 target 指标（仅 metrics disabled/单测/兼容）。顺序：仅 
+   L223: - **WP-06 调用方约定（SE t62，2026-12-21）**：proxy 采集路径必须 `request_admitted` 得到 `RequestCtx` 并调用 `TunnelSession::request_with_ctx(req, ctx.clone())`（不得用不产生 target 指标的旧 `request(req)` 做采集）；同一 ctx 用于 tunnel 的 target_dispatched/outcome 与 proxy 的 `request_completed_ctx`/`

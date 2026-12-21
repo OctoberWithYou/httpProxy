@@ -1,0 +1,16 @@
+===== web/src/components/config/configModel.ts 500-514 (total 514) =====
+500:     }
+501:   }
+502: 
+503:   // 枚举与布尔
+504:   if (form.logLevel !== initial.logLevel) {
+505:     patch.logLevel = form.logLevel;
+506:     changedCount += 1;
+507:   }
+508:   if (form.metricsEnabled !== initial.metricsEnabled) {
+509:     patch.metricsEnabled = form.metricsEnabled;
+510:     changedCount += 1;
+511:   }
+512: 
+513:   return { errors, patch, changedCount };
+514: }

@@ -1,0 +1,27 @@
+Red copy isolated at D:\proxy\new\docs\reviews\evidence\t94-wp06-f81\red-copy
+Removed only listener.rs lines 684-704 (Cancelled special arm), letting TunnelReject::Cancelled fall into generic Err(reject) (metrics tunnel.client + warn).
+Production crates untouched. tests/proxy_e2e.rs in red copy identical to production: b92ac60088359044954ebe6375e285b1f4b8c2f12f9cde8dad6beae9e131d469 == b92ac60088359044954ebe6375e285b1f4b8c2f12f9cde8dad6beae9e131d469
+Original listener sha256=a561c03217e2f2ab2ca7757d77bb498109d0c420c8b62a11122a3d6d67820dc2; red listener sha256=63940a5762c0143bec938b693b62855a0f06abec442221bbb2b45f3e84b06fb7
+Removed block:
+        Err(TunnelReject::Cancelled) => {
+            // t90 / F-81-01：主动取消（实例停止/外部取消或入口容量淘汰待定连接）发生在 TLS 已完成
+            // 但预认证 CLIENT_HELLO 尚未完成的待定阶段，不是隧道客户端故障：仅 debug 记录并返回，
+            // 不增加 tunnel.client、不 warn。用运行时连接级令牌是否取消区分 shutdown 与容量淘汰；
+            // 两种情况都不产生 tunnel_opened，不改变数据面/连接上限/active 语义。
+            if runtime.connection_token().is_cancelled() {
+                debug!(
+                    target: "tunnel",
+                    instance_id = %instance_id,
+                    remote_ip = %peer.ip(),
+                    "tunnel pre-authentication cancelled by instance shutdown"
+                );
+            } else {
+                debug!(
+                    target: "tunnel",
+                    instance_id = %instance_id,
+                    remote_ip = %peer.ip(),
+                    "pending tunnel connection evicted by admission control before authentication"
+                );
+            }
+        }
+

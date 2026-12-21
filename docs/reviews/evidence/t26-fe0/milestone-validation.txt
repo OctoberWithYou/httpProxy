@@ -1,0 +1,10 @@
+milestone-FE0.md lines 130 bytes 21630 tables 6 issues 0
+t7-fe0-r2.md => True
+TSE 验证结论：`passed` => True
+NOT YET PASSED => True
+pending（待签） => True
+AUTH_RACE_HARNESS_SUMMARY => True
+711,082 => True
+d64ae14ab4fcba4422797012d37c149a5088 => True
+0b169c89 => True
+post-record web snapshot check: 2026-12-21T00:01:33+08:00 checked 25 changed [] missing []

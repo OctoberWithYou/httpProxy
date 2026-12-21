@@ -1,0 +1,2 @@
+{"id":1,"ts":"2026-12-21T04:44:01.478Z","actor":"admin","sourceIp":"127.0.0.1","action":"instance.create","target":"instance:449a32a7-711f-4aaa-9321-0198979ca152","result":"success","detail":{"name":"race-patch","proxyPort":1987,"tunnelPort":1988}}
+{"id":2,"ts":"2026-12-21T04:44:01.890Z","actor":"admin","sourceIp":"127.0.0.1","action":"config.update","target":"config","result":"success","detail":{"adminPort":1992,"changedFields":["adminPort"]}}

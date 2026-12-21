@@ -1,0 +1,8 @@
+2026-12-21T03:21:07.330208Z  INFO httpx_server::bootstrap: httpx-server 启动 version="0.1.0" data_dir=D:\proxy\new\docs\reviews\evidence\t93-wp08-wp09\tmp-wp08-regression\data static_dir=D:\proxy\new\web\out admin_bind=0.0.0.0 admin_port=6273
+2026-12-21T03:21:07.573286Z  INFO httpx_server::bootstrap: TLS 材料已就绪 configured_cert=false configured_key=false
+2026-12-21T03:21:08.057281Z  INFO httpx_server::bootstrap: 管理入口 HTTPS 监听已绑定 local_addr=0.0.0.0:6273
+2026-12-21T03:21:08.057498Z  INFO httpx_server::bootstrap: 管理入口 HTTPS 监听已绑定 local_addr=[::]:6273
+2026-12-21T03:21:08.057662Z  INFO httpx_server::bootstrap: httpx-server 就绪
+2026-12-21T03:21:20.490170Z  WARN httpx_server::tls_glue: 管理入口连接数达到上限，立即关闭新连接 peer=127.0.0.1:6340 max_connections=256
+2026-12-21T03:21:21.855720Z  INFO httpx_server::bootstrap: 收到退出信号，开始优雅关闭
+2026-12-21T03:21:22.499529Z  INFO httpx_server::bootstrap: httpx-server 已关闭

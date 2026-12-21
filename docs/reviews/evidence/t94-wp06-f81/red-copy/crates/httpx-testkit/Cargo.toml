@@ -1,0 +1,19 @@
+[package]
+name = "httpx-testkit"
+description = "Shared test helpers: free ports, temp dirs, test certificates, process launch/wait (maintained by TSE/QA/backend-control)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "httpx_testkit"
+path = "src/lib.rs"
+
+# 依赖方向（architecture §4.1）：仅测试辅助；可按需依赖 httpx-types / httpx-tls，不进入生产二进制。
+# 当前无内部依赖；TSE/QA/backend-control 协调后在本文件添加所需依赖。
+[dependencies]
+
+# 继承根 [workspace.lints]（WP-00/t15 脚手架；见根 Cargo.toml）
+[lints]
+workspace = true

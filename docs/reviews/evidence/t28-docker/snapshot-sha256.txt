@@ -1,0 +1,10 @@
+# t28 Docker assets snapshot SHA-256 captured 2026-12-21T00:03:50+08:00
+# t25 review record mtime: 2026-12-20T23:56:24
+
+d0a3739d3393488f6bbabffc44c51c17540fe28765734dd67e3a212caf362b6f    44835  2026-12-20T23:43:44  tests/acceptance/docker_e2e.py  size_ok
+779a532f7f8232385b0dfbfea56dc3970991d5697611fbc6b9cc4604944a4751    45086  2026-12-20T23:45:20  tests/acceptance/selftest.py  size_ok
+a81c63d4bf22d30b2467c3faa78b1c5c4c10d7d6366086446436ac1398708f5a    10315  2026-12-20T23:46:48  tests/acceptance/README.md  size_ok
+dae6a2c2269bd459bf43721d5c6450b31b20be8ea71991c6018050479d527dc2    17553  2026-12-20T23:46:48  tests/fixtures/docker/README.md  size_ok
+80a5903446473dd686cc26b752f2beb9c19189a45d547c5411dac4ac08029f14     8010  2026-12-20T23:46:48  tests/fixtures/README.md  size_ok
+095388a58808f6ef75ba7d0366046caf57c88fd5a0897e95e830cd8d60435df4   351418  2026-12-20T23:47:30  docs/test-plan.md  size_ok
+396673fa27ec1e25dbed10fb012083375c22eed297c9ad48511e1370ba851c0b     2538  2026-12-20T23:18:20  .dockerignore  size_ok

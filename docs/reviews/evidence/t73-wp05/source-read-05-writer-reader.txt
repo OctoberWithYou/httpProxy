@@ -1,0 +1,199 @@
+===== crates/httpx-tunnel/src/server.rs 1365-1562 (total 2152) =====
+1365:     }
+1366: }
+1367: 
+1368: /// 把 reader/消费者累计的窗口信用合并为每流一条 `WINDOW_UPDATE` 直接写出（不经过写出队列）。
+1369: ///
+1370: /// 只有 writer 任务调用；返回 `false` 表示已写出失败并 `mark_closed`（`tunnel.send` 仅记一次）
+1371: /// 或取消令牌已触发，writer 循环应静默退出。
+1372: async fn flush_pending_credits<S: AsyncWrite + Unpin>(
+1373:     writer: &mut ZstdWriter<CountingWriter<WriteHalf<S>>>,
+1374:     inner: &Arc<SessionInner>,
+1375:     codec: &FrameCodec,
+1376: ) -> bool {
+1377:     if inner.cancel.is_cancelled() {
+1378:         return false;
+1379:     }
+1380:     // 每次只取一个快照（每流一条合并后的 WINDOW_UPDATE）：写期间新到的信用由 writer 循环下一轮
+1381:     // （或 credit_notify 唤醒）继续补发，避免持续入站 RESPONSE 时 flush 循环饿死 REQUEST/Heartbeat。
+1382:     let batch: Vec<(u32, u32)> = {
+1383:         let mut pending = lock_mutex(&inner.pending_credits);
+1384:         if pending.is_empty() {
+1385:             return true;
+1386:         }
+1387:         pending.drain().collect()
+1388:     };
+1389:     for (stream_id, amount) in batch {
+1390:         if amount == 0 {
+1391:             continue;
+1392:         }
+1393:         let Ok(payload) = WindowUpdate::new(amount).and_then(|update| update.encode()) else {
+1394:             continue;
+1395:         };
+1396:         let frame = Frame::new(FrameType::WindowUpdate, 0, stream_id, payload);
+1397:         let bytes = match codec.encode_frame(&frame) {
+1398:             Ok(bytes) => bytes,
+1399:             Err(err) => {
+1400:                 debug!(error = %err, "tunnel outbound WINDOW_UPDATE encode error");
+1401:                 inner.metrics.error(Some(inner.instance_id), "tunnel.send");
+1402:                 inner.mark_closed("outbound encode error");
+1403:                 return false;
+1404:             }
+1405:         };
+1406:         if let Err(err) = writer.write_frame(&bytes).await {
+1407:             debug!(error = %err, "tunnel zstd/wire write error while flushing credit");
+1408:             inner.metrics.error(Some(inner.instance_id), "tunnel.send");
+1409:             inner.mark_closed("write error");
+1410:             return false;
+1411:         }
+1412:         inner.metrics.tunnel_frame_out(
+1413:             inner.instance_id,
+1414:             FrameKind::WindowUpdate,
+1415:             frame.payload.len() as u64,
+1416:         );
+1417:         if inner.cancel.is_cancelled() {
+1418:             return false;
+1419:         }
+1420:     }
+1421:     true
+1422: }
+1423: 
+1424: /// 写入任务：从有界队列取帧（REQUEST/Heartbeat/ABORT）→ 帧编码 → zstd 写+flush；并在可写时
+1425: /// 优先补发 `pending_credits` 中累计的 WINDOW_UPDATE（不占队列，容量由 pending 累计实现）。
+1426: async fn writer_loop<S: AsyncWrite + Unpin>(
+1427:     mut writer: ZstdWriter<CountingWriter<WriteHalf<S>>>,
+1428:     inner: Arc<SessionInner>,
+1429:     codec: FrameCodec,
+1430:     mut rx: mpsc::Receiver<WriterCmd>,
+1431: ) {
+1432:     loop {
+1433:         if !flush_pending_credits(&mut writer, &inner, &codec).await {
+1434:             return;
+1435:         }
+1436:         tokio::select! {
+1437:             biased;
+1438:             _ = inner.cancel.cancelled() => break,
+1439:             cmd = rx.recv() => match cmd {
+1440:                 None => break,
+1441:                 Some(WriterCmd { frame, ack }) => {
+1442:                     let typ = frame.typ;
+1443:                     let stream_id = frame.stream_id;
+1444:                     let payload_len = frame.payload.len() as u64;
+1445:                     let bytes = match codec.encode_frame(&frame) {
+1446:                         Ok(bytes) => bytes,
+1447:                         Err(err) => {
+1448:                             debug!(error = %err, "tunnel outbound frame encode error");
+1449:                             inner.metrics.error(Some(inner.instance_id), "tunnel.send");
+1450:                             drop(ack);
+1451:                             inner.mark_closed("outbound encode error");
+1452:                             break;
+1453:                         }
+1454:                     };
+1455:                     if let Err(err) = writer.write_frame(&bytes).await {
+1456:                         debug!(error = %err, "tunnel zstd/wire write error");
+1457:                         inner.metrics.error(Some(inner.instance_id), "tunnel.send");
+1458:                         drop(ack);
+1459:                         inner.mark_closed("write error");
+1460:                         break;
+1461:                     }
+1462:                     if let Some(kind) = metrics_frame_kind(typ) {
+1463:                         inner.metrics.tunnel_frame_out(inner.instance_id, kind, payload_len);
+1464:                     }
+1465:                     if typ == FrameType::Request {
+1466:                         inner.on_request_written(stream_id);
+1467:                         if let Some(ack) = ack {
+1468:                             let _ = ack.send(());
+1469:                         }
+1470:                     }
+1471:                 }
+1472:             },
+1473:             _ = inner.credit_notify.notified() => {
+1474:                 if !flush_pending_credits(&mut writer, &inner, &codec).await {
+1475:                     return;
+1476:                 }
+1477:             }
+1478:         }
+1479:     }
+1480: }
+1481: 
+1482: /// 读取任务：zstd 增量解码 → `FrameCodec::decode_from` 切帧 → 逐帧分发；协议违规关闭整条连接。
+1483: async fn reader_loop<S: AsyncRead + Unpin>(
+1484:     mut reader: ZstdReader<CountingReader<ReadHalf<S>>>,
+1485:     inner: Arc<SessionInner>,
+1486:     codec: FrameCodec,
+1487: ) {
+1488:     let mut buffer = BytesMut::with_capacity(32 * 1024);
+1489:     let mut chunk = [0u8; 16 * 1024];
+1490:     loop {
+1491:         loop {
+1492:             // writer 已关闭/取消（mark_closed）或实例取消：静默退出，不记 tunnel.receive。
+1493:             if inner.cancel.is_cancelled() {
+1494:                 return;
+1495:             }
+1496:             match codec.decode_from(&mut buffer) {
+1497:                 Ok(Some(frame)) => {
+1498:                     inner.touch();
+1499:                     if let Some(kind) = metrics_frame_kind(frame.typ) {
+1500:                         inner.metrics.tunnel_frame_in(
+1501:                             inner.instance_id,
+1502:                             kind,
+1503:                             frame.payload.len() as u64,
+1504:                         );
+1505:                     }
+1506:                     if let Err(reason) = inner.handle_inbound(frame) {
+1507:                         debug!(reason = %reason, "tunnel inbound protocol violation");
+1508:                         inner
+1509:                             .metrics
+1510:                             .error(Some(inner.instance_id), "tunnel.receive");
+1511:                         inner.mark_closed("protocol error");
+1512:                         return;
+1513:                     }
+1514:                     if inner.cancel.is_cancelled() {
+1515:                         return;
+1516:                     }
+1517:                 }
+1518:                 Ok(None) => break,
+1519:                 Err(err) => {
+1520:                     debug!(error = %err, "tunnel inbound frame decode error");
+1521:                     inner
+1522:                         .metrics
+1523:                         .error(Some(inner.instance_id), "tunnel.receive");
+1524:                     inner.mark_closed("protocol error");
+1525:                     return;
+1526:                 }
+1527:             }
+1528:         }
+1529:         let read_result = tokio::select! {
+1530:             _ = inner.cancel.cancelled() => return,
+1531:             result = reader.read(&mut chunk) => result,
+1532:         };
+1533:         match read_result {
+1534:             Ok(0) => {
+1535:                 if inner.cancel.is_cancelled() {
+1536:                     return;
+1537:                 }
+1538:                 inner
+1539:                     .metrics
+1540:                     .error(Some(inner.instance_id), "tunnel.connection");
+1541:                 inner.mark_closed("client disconnected");
+1542:                 return;
+1543:             }
+1544:             Ok(n) => buffer.extend_from_slice(&chunk[..n]),
+1545:             Err(err) => {
+1546:                 if inner.cancel.is_cancelled() {
+1547:                     return;
+1548:                 }
+1549:                 debug!(error = %err, "tunnel inbound read error");
+1550:                 inner
+1551:                     .metrics
+1552:                     .error(Some(inner.instance_id), "tunnel.connection");
+1553:                 inner.mark_closed("read error");
+1554:                 return;
+1555:             }
+1556:         }
+1557:     }
+1558: }
+1559: 
+1560: /// 心跳任务：周期发送 `HEARTBEAT`，并在 `2×interval + 宽限` 无任何合法入站帧时判定对端死亡。
+1561: async fn heartbeat_loop(inner: Arc<SessionInner>, interval_secs: u64) {
+1562:     let period = Duration::from_secs(interval_secs.max(1));

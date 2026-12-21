@@ -1,0 +1,35 @@
+# WP-FE-2 TSE snapshot captured 2026-12-21T09:03:10+08:00 (attempt 1)
+# t56 record mtime 2026-12-21T09:00:25; 11/11 match t56 record; all mtime earlier than t56 record
+a6b764464044ed78f1bd6ff889377a7e0af92f1f9c658095f793a581b36603cb    21045  2026-12-21T08:37:26  newer_than_t56=False  match_t56=True  web/src/components/config/configModel.ts
+c5f872531042a82dfa48d9edcc990276f0df5493d077ebfa65ee5bd5c3258a42     7234  2026-12-21T08:37:38  newer_than_t56=False  match_t56=True  web/src/components/config/ConfigForm.tsx
+7d5185de822cc317ae5b50eaf5f2b07f9aa1da644e96529142bf0b31a6200fcc    10962  2026-12-21T08:39:20  newer_than_t56=False  match_t56=True  web/src/app/(app)/metrics/page.tsx
+f47b31228351c779c71e1a8257ab4ae2caf2700439775a1dc0c76a85a4295859    14749  2026-12-21T08:38:38  newer_than_t56=False  match_t56=True  web/src/components/metrics/metricsModel.ts
+dcc9f8272c548c9076f078b6fc9dd35463f34f90b11045e570ed7ec5dec1a866     1043  2026-12-21T00:43:58  newer_than_t56=False  match_t56=True  web/src/app/(app)/config/page.tsx
+4ddea5c2ebb53f0b54f597bdeff0a578efa13e63568b0880194b03559e642385    16077  2026-12-21T00:43:44  newer_than_t56=False  match_t56=True  web/src/components/config/ConfigEditor.tsx
+39709c460fcb4e9f61d171d95b45e4cbd750249e23d52bdbd77840f0e2c999b5     3631  2026-12-21T00:42:42  newer_than_t56=False  match_t56=True  web/src/components/config/config.module.css
+dfad0e29da6ef798a8f692a7be9f1701ce9d17dde863465d1d3f0d805afe963b    35940  2026-12-21T01:19:51  newer_than_t56=False  match_t56=True  web/src/components/metrics/MetricsPanels.tsx
+c04bf1be70d4a9ebd4935aae7db881c4eaf4a928d4e2c13a85f5a9370791276b     2617  2026-12-21T00:46:23  newer_than_t56=False  match_t56=True  web/src/components/metrics/Sparkline.tsx
+c743d571afc62896d94c01da6907e3a17aeb5fe5ce3761bdf4c68ca120dd33e1     6430  2026-12-21T00:46:24  newer_than_t56=False  match_t56=True  web/src/components/metrics/TrendChart.tsx
+ae1019036a74dc57b00c0dccee5bda87e7dd6b6f38a609b48fe6e49cd2159785     8851  2026-12-21T00:47:59  newer_than_t56=False  match_t56=True  web/src/components/metrics/metrics.module.css
+# --- package / config / lib / globals (must be unchanged vs t56) ---
+02b8f1561ab9225cad841f11d79158ee13909e1e819c13133e416b4c0f741b2a      673  2026-12-20T22:38:48  web/package.json
+1f29a880caa47c92b3f041e8eefc05b7172300ff50e43f00ac2566240c51911d   219808  2026-12-20T22:36:45  web/package-lock.json
+bd6e55bd0e9b92c402f84bb888904a787d637adedf0b083eb955ef7d455e84a1      388  2026-12-20T22:18:57  web/next.config.ts
+b7e5696e8048bd0b5a05efa0dfea8fdbb83f2f8ac824e62273c08d781628eab0      957  2026-12-20T22:38:49  web/tsconfig.json
+10f4af02df10a1aa0dae3a5718e5e758f090cab3d57e1e98dab6d2dc98c494e0      747  2026-12-20T22:38:46  web/eslint.config.mjs
+594a95b7e7c2cb10564ec0630470a386be9d2ada61da550a2e9c3af33b5ca350    22570  2026-12-20T23:09:00  web/src/lib/types.ts
+b743cd22bf03687a715453d1814c20ab6a36bfb73f8c0e06fd21e0adb738276b    16333  2026-12-20T22:20:09  web/src/lib/api.ts
+cd99b98ba84d9b75e1ab63e1c26fd5f993aa7101c733bd820ee7554d9a0a1f29     7911  2026-12-20T22:47:29  web/src/lib/polling.ts
+71b2b69953dfa9ce18f43410fcdfb1da03a42fab1e72e67bd9c7ac20a4a9e88b    12919  2026-12-20T22:20:49  web/src/lib/format.ts
+9dc2872b3db429e7b241268c81ae5806174d96708ce3a34792b4f011b0a9f0ba    33258  2026-12-20T22:47:29  web/src/app/globals.css
+# context out-before-own-build: files=65 bytes=1087962 latest_mtime=2026-12-21T09:02:43
+# out-before index.html exists=True size=9342
+# out-before login.html exists=True size=9122
+# out-before config.html exists=True size=9848
+# out-before metrics.html exists=True size=10098
+# out-before logs.html exists=True size=9844
+# out-before audit.html exists=True size=9846
+# out-before bans.html exists=True size=9844
+# out-before instances.html exists=True size=10102
+# out-before 404.html exists=True size=8607
+# out-before server.js exists=False size=None

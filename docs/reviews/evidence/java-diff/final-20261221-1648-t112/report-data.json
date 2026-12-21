@@ -1,0 +1,955 @@
+{
+  "summary": {
+    "runId": "final-20261221-1648-t112",
+    "stage": "WP-TSE-JAVADIFF stage C (FINAL RC formal E2E run; SE independent review and PM JD-05 final gate sign-off pending)",
+    "preliminary": false,
+    "notFinal": false,
+    "isFinal": true,
+    "formalE2EExecuted": true,
+    "finalGateStatus": "FINAL_E2E_EXECUTED_PENDING_SE_REVIEW_AND_PM_SIGNOFF",
+    "matrixRevision": "r161-echo-oracle-plan-a-20261221",
+    "oracleRuling": {
+      "task": "t106",
+      "path": "docs/reviews/java-diff-echo-oracle-se-ruling.md",
+      "sha256": "8818419d2630546b897830b98091d568750295f7f0425ce32e073b9bd0bf8cdc"
+    },
+    "finalGateWording": "最终验收 = 三签齐全 + Java 差分 E2E 报告无 REGRESSION、无 NOT_RUN/BLOCKED；本次为最终 RC 上的正式 E2E 执行（0 REGRESSION/NOT_RUN/BLOCKED），仍待 SE 独立复核 + PM JD-05 最终门禁签署，TSE 不代签最终验收/三签",
+    "startedAt": "2026-12-21T16:44:17+08:00",
+    "finishedAt": "2026-12-21T16:50:13+08:00",
+    "matrix": {
+      "totalCases": 45,
+      "selectedCases": 45,
+      "notSelected": []
+    },
+    "counts": {
+      "CONSISTENT": 34,
+      "INTENTIONAL_DIFFERENCE": 11,
+      "REGRESSION": 0,
+      "NOT_RUN": 0,
+      "BLOCKED(ENV)": 0
+    },
+    "exitCode": 0,
+    "resultJson": "D:\\proxy\\new\\tests\\artifacts\\final-20261221-1648-t112\\java-diff\\java-diff-results.json"
+  },
+  "cases": [
+    {
+      "id": "JD-M-01",
+      "category": "methods",
+      "title": "GET 正常请求",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-M-01/JD-M-01-java.json",
+        "rust": "cases/JD-M-01/JD-M-01-rust.json",
+        "case_dir": "cases/JD-M-01"
+      }
+    },
+    {
+      "id": "JD-M-02",
+      "category": "methods",
+      "title": "POST 带请求体并回显",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-M-02/JD-M-02-java.json",
+        "rust": "cases/JD-M-02/JD-M-02-rust.json",
+        "case_dir": "cases/JD-M-02"
+      }
+    },
+    {
+      "id": "JD-M-03",
+      "category": "methods",
+      "title": "PUT 带请求体",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-M-03/JD-M-03-java.json",
+        "rust": "cases/JD-M-03/JD-M-03-rust.json",
+        "case_dir": "cases/JD-M-03"
+      }
+    },
+    {
+      "id": "JD-M-04",
+      "category": "methods",
+      "title": "HEAD 无响应体",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-M-04/JD-M-04-java.json",
+        "rust": "cases/JD-M-04/JD-M-04-rust.json",
+        "case_dir": "cases/JD-M-04"
+      }
+    },
+    {
+      "id": "JD-M-05",
+      "category": "methods",
+      "title": "DELETE 空体",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [
+        "OLD_METHOD_REJECTION"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-M-05/JD-M-05-java.json",
+        "rust": "cases/JD-M-05/JD-M-05-rust.json",
+        "case_dir": "cases/JD-M-05"
+      }
+    },
+    {
+      "id": "JD-M-06",
+      "category": "methods",
+      "title": "未知/非白名单方法（TRACE）",
+      "status": "INTENTIONAL_DIFFERENCE",
+      "reason": "有意差异 [OLD_METHOD_REJECTION]: 旧 Java 对未知/非白名单方法抛错或无 HTTP 响应；Rust 按 R-68 返回 405，属有意改进",
+      "differences": [
+        "status"
+      ],
+      "allowed_difference_codes": [
+        "OLD_METHOD_REJECTION"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-M-06/JD-M-06-java.json",
+        "rust": "cases/JD-M-06/JD-M-06-rust.json",
+        "case_dir": "cases/JD-M-06"
+      }
+    },
+    {
+      "id": "JD-P-01",
+      "category": "path",
+      "title": "普通路径 + 查询串保真",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-P-01/JD-P-01-java.json",
+        "rust": "cases/JD-P-01/JD-P-01-rust.json",
+        "case_dir": "cases/JD-P-01"
+      }
+    },
+    {
+      "id": "JD-P-02",
+      "category": "path",
+      "title": "百分号编码斜杠/中文查询",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [
+        "OLD_PATH_DECODING"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-P-02/JD-P-02-java.json",
+        "rust": "cases/JD-P-02/JD-P-02-rust.json",
+        "case_dir": "cases/JD-P-02"
+      }
+    },
+    {
+      "id": "JD-P-03",
+      "category": "path",
+      "title": "点段与双斜杠不被归一",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [
+        "OLD_PATH_DECODING"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-P-03/JD-P-03-java.json",
+        "rust": "cases/JD-P-03/JD-P-03-rust.json",
+        "case_dir": "cases/JD-P-03"
+      }
+    },
+    {
+      "id": "JD-P-04",
+      "category": "path",
+      "title": "%20 与 + 查询保真",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [
+        "OLD_PATH_DECODING"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-P-04/JD-P-04-java.json",
+        "rust": "cases/JD-P-04/JD-P-04-rust.json",
+        "case_dir": "cases/JD-P-04"
+      }
+    },
+    {
+      "id": "JD-P-05",
+      "category": "path",
+      "title": "保留编码字符 & = % /",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [
+        "OLD_PATH_DECODING"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-P-05/JD-P-05-java.json",
+        "rust": "cases/JD-P-05/JD-P-05-rust.json",
+        "case_dir": "cases/JD-P-05"
+      }
+    },
+    {
+      "id": "JD-S-01",
+      "category": "status",
+      "title": "201 Created 自定义体",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-S-01/JD-S-01-java.json",
+        "rust": "cases/JD-S-01/JD-S-01-rust.json",
+        "case_dir": "cases/JD-S-01"
+      }
+    },
+    {
+      "id": "JD-S-02",
+      "category": "status",
+      "title": "204 No Content 无体",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-S-02/JD-S-02-java.json",
+        "rust": "cases/JD-S-02/JD-S-02-rust.json",
+        "case_dir": "cases/JD-S-02"
+      }
+    },
+    {
+      "id": "JD-S-03",
+      "category": "status",
+      "title": "404 未知路由 JSON",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-S-03/JD-S-03-java.json",
+        "rust": "cases/JD-S-03/JD-S-03-rust.json",
+        "case_dir": "cases/JD-S-03"
+      }
+    },
+    {
+      "id": "JD-S-04",
+      "category": "status",
+      "title": "500 目标状态透传",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-S-04/JD-S-04-java.json",
+        "rust": "cases/JD-S-04/JD-S-04-rust.json",
+        "case_dir": "cases/JD-S-04"
+      }
+    },
+    {
+      "id": "JD-S-05",
+      "category": "status",
+      "title": "302 重定向（不自动跟随）",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-S-05/JD-S-05-java.json",
+        "rust": "cases/JD-S-05/JD-S-05-rust.json",
+        "case_dir": "cases/JD-S-05"
+      }
+    },
+    {
+      "id": "JD-H-01",
+      "category": "headers",
+      "title": "普通请求头到达目标",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-H-01/JD-H-01-java.json",
+        "rust": "cases/JD-H-01/JD-H-01-rust.json",
+        "case_dir": "cases/JD-H-01"
+      }
+    },
+    {
+      "id": "JD-H-02",
+      "category": "headers",
+      "title": "重复请求头保持数量与值",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-H-02/JD-H-02-java.json",
+        "rust": "cases/JD-H-02/JD-H-02-rust.json",
+        "case_dir": "cases/JD-H-02"
+      }
+    },
+    {
+      "id": "JD-H-03",
+      "category": "headers",
+      "title": "重复响应头 Set-Cookie 保留",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-H-03/JD-H-03-java.json",
+        "rust": "cases/JD-H-03/JD-H-03-rust.json",
+        "case_dir": "cases/JD-H-03"
+      }
+    },
+    {
+      "id": "JD-H-04",
+      "category": "headers",
+      "title": "hop-by-hop 响应头过滤（/hop）",
+      "status": "INTENTIONAL_DIFFERENCE",
+      "reason": "有意差异 [OLD_HEADER_POLICY]: 旧 Java 固定头过滤列表；Rust 按 R-70/R-71 过滤 Connection 逐项 hop-by-hop 头（X-Remove/Keep-Alive/Upgrade/Proxy-Authenticate 等）并保留端到端头，属有意改进",
+      "differences": [
+        "x_remove_present"
+      ],
+      "allowed_difference_codes": [
+        "OLD_HEADER_POLICY"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-H-04/JD-H-04-java.json",
+        "rust": "cases/JD-H-04/JD-H-04-rust.json",
+        "case_dir": "cases/JD-H-04"
+      }
+    },
+    {
+      "id": "JD-H-05",
+      "category": "headers",
+      "title": "Host 由目标侧重建（不转发伪造 Host）",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-H-05/JD-H-05-java.json",
+        "rust": "cases/JD-H-05/JD-H-05-rust.json",
+        "case_dir": "cases/JD-H-05"
+      }
+    },
+    {
+      "id": "JD-H-06",
+      "category": "headers",
+      "title": "大小写头名/值：X-MiXeD-Case: VaLuE 目标不区分大小写查得同值",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-H-06/JD-H-06-java.json",
+        "rust": "cases/JD-H-06/JD-H-06-rust.json",
+        "case_dir": "cases/JD-H-06"
+      }
+    },
+    {
+      "id": "JD-H-07",
+      "category": "headers",
+      "title": "响应头名大小写不敏感查询与值保真（X-Resp/Content-Type）",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-H-07/JD-H-07-java.json",
+        "rust": "cases/JD-H-07/JD-H-07-rust.json",
+        "case_dir": "cases/JD-H-07"
+      }
+    },
+    {
+      "id": "JD-B-01",
+      "category": "bodies",
+      "title": "空响应体 200",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-B-01/JD-B-01-java.json",
+        "rust": "cases/JD-B-01/JD-B-01-rust.json",
+        "case_dir": "cases/JD-B-01"
+      }
+    },
+    {
+      "id": "JD-B-02",
+      "category": "bodies",
+      "title": "POST 空请求体回显",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-B-02/JD-B-02-java.json",
+        "rust": "cases/JD-B-02/JD-B-02-rust.json",
+        "case_dir": "cases/JD-B-02"
+      }
+    },
+    {
+      "id": "JD-B-03",
+      "category": "bodies",
+      "title": "404 自定义文本体",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-B-03/JD-B-03-java.json",
+        "rust": "cases/JD-B-03/JD-B-03-rust.json",
+        "case_dir": "cases/JD-B-03"
+      }
+    },
+    {
+      "id": "JD-B-04",
+      "category": "bodies",
+      "title": "8MiB 响应体（确定性 /bytes）",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-B-04/JD-B-04-java.json",
+        "rust": "cases/JD-B-04/JD-B-04-rust.json",
+        "case_dir": "cases/JD-B-04"
+      }
+    },
+    {
+      "id": "JD-B-05",
+      "category": "bodies",
+      "title": "8MiB 请求体回显（POST /echo）",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-B-05/JD-B-05-java.json",
+        "rust": "cases/JD-B-05/JD-B-05-rust.json",
+        "case_dir": "cases/JD-B-05"
+      }
+    },
+    {
+      "id": "JD-B-06",
+      "category": "bodies",
+      "title": "gzip 响应保真（Content-Encoding + 原始字节 + 解压后语义等价）",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-B-06/JD-B-06-java.json",
+        "rust": "cases/JD-B-06/JD-B-06-rust.json",
+        "case_dir": "cases/JD-B-06"
+      }
+    },
+    {
+      "id": "JD-B-07",
+      "category": "bodies",
+      "title": "普通响应体 /ok 完整且仅一份",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-B-07/JD-B-07-java.json",
+        "rust": "cases/JD-B-07/JD-B-07-rust.json",
+        "case_dir": "cases/JD-B-07"
+      }
+    },
+    {
+      "id": "JD-SSE-01",
+      "category": "sse",
+      "title": "SSE 5 事件顺序/时延/增量到达与正常结束",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-SSE-01/JD-SSE-01-java.json",
+        "rust": "cases/JD-SSE-01/JD-SSE-01-rust.json",
+        "case_dir": "cases/JD-SSE-01"
+      }
+    },
+    {
+      "id": "JD-SSE-02",
+      "category": "sse",
+      "title": "Text/Event-Stream 大小写判定（混合大小写）",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [
+        "OLD_SSE_CONTENT_TYPE_CASE"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-SSE-02/JD-SSE-02-java.json",
+        "rust": "cases/JD-SSE-02/JD-SSE-02-rust.json",
+        "case_dir": "cases/JD-SSE-02"
+      }
+    },
+    {
+      "id": "JD-SSE-03",
+      "category": "sse",
+      "title": "SSE 目标中断（/sse/abort）",
+      "status": "INTENTIONAL_DIFFERENCE",
+      "reason": "有意差异 [OLD_SSE_ABORT_SEMANTICS]: 旧 Java 对 SSE 中断/取消的传播与收尾语义与 Rust 新契约（R-77/R-78）不同；以 Rust 合约与合理性测试为准，记录为有意差异",
+      "differences": [
+        "interrupted"
+      ],
+      "allowed_difference_codes": [
+        "OLD_SSE_ABORT_SEMANTICS"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-SSE-03/JD-SSE-03-java.json",
+        "rust": "cases/JD-SSE-03/JD-SSE-03-rust.json",
+        "case_dir": "cases/JD-SSE-03"
+      }
+    },
+    {
+      "id": "JD-SSE-04",
+      "category": "sse",
+      "title": "无限 SSE 流式观察 + 客户端主动中断",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-SSE-04/JD-SSE-04-java.json",
+        "rust": "cases/JD-SSE-04/JD-SSE-04-rust.json",
+        "case_dir": "cases/JD-SSE-04"
+      }
+    },
+    {
+      "id": "JD-SSE-05",
+      "category": "sse",
+      "title": "零事件 SSE（立即正常结束）",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-SSE-05/JD-SSE-05-java.json",
+        "rust": "cases/JD-SSE-05/JD-SSE-05-rust.json",
+        "case_dir": "cases/JD-SSE-05"
+      }
+    },
+    {
+      "id": "JD-CONC-01",
+      "category": "concurrency",
+      "title": "12 并发 GET /ok",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-CONC-01/JD-CONC-01-java.json",
+        "rust": "cases/JD-CONC-01/JD-CONC-01-rust.json",
+        "case_dir": "cases/JD-CONC-01"
+      }
+    },
+    {
+      "id": "JD-CONC-02",
+      "category": "concurrency",
+      "title": "8 并发不同 /slow 请求",
+      "status": "CONSISTENT",
+      "reason": "全部比较维度一致",
+      "differences": [],
+      "allowed_difference_codes": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-CONC-02/JD-CONC-02-java.json",
+        "rust": "cases/JD-CONC-02/JD-CONC-02-rust.json",
+        "case_dir": "cases/JD-CONC-02"
+      }
+    },
+    {
+      "id": "JD-ERR-01",
+      "category": "target-errors",
+      "title": "目标连接前重置（/close-before-headers）→ 新 502",
+      "status": "INTENTIONAL_DIFFERENCE",
+      "reason": "有意差异 [OLD_ERROR_MAPPING_500]: 旧 Java 目标失败统一 500 空体；Rust 按 R-82/api-contract 映射 502（连接/读失败）或 504（超时），属有意改进",
+      "differences": [
+        "status"
+      ],
+      "allowed_difference_codes": [
+        "OLD_ERROR_MAPPING_500"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-ERR-01/JD-ERR-01-java.json",
+        "rust": "cases/JD-ERR-01/JD-ERR-01-rust.json",
+        "case_dir": "cases/JD-ERR-01"
+      }
+    },
+    {
+      "id": "JD-ERR-02",
+      "category": "target-errors",
+      "title": "目标响应畸形（/malformed）→ 新 502",
+      "status": "INTENTIONAL_DIFFERENCE",
+      "reason": "有意差异 [OLD_ERROR_MAPPING_500]: 旧 Java 目标失败统一 500 空体；Rust 按 R-82/api-contract 映射 502（连接/读失败）或 504（超时），属有意改进",
+      "differences": [
+        "status"
+      ],
+      "allowed_difference_codes": [
+        "OLD_ERROR_MAPPING_500"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-ERR-02/JD-ERR-02-java.json",
+        "rust": "cases/JD-ERR-02/JD-ERR-02-rust.json",
+        "case_dir": "cases/JD-ERR-02"
+      }
+    },
+    {
+      "id": "JD-ERR-03",
+      "category": "target-errors",
+      "title": "目标连接被拒（指向未监听端口）→ 新 502",
+      "status": "INTENTIONAL_DIFFERENCE",
+      "reason": "有意差异 [OLD_ERROR_MAPPING_500]: 旧 Java 目标失败统一 500 空体；Rust 按 R-82/api-contract 映射 502（连接/读失败）或 504（超时），属有意改进",
+      "differences": [
+        "status"
+      ],
+      "allowed_difference_codes": [
+        "OLD_ERROR_MAPPING_500"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-ERR-03/JD-ERR-03-java.json",
+        "rust": "cases/JD-ERR-03/JD-ERR-03-rust.json",
+        "case_dir": "cases/JD-ERR-03"
+      }
+    },
+    {
+      "id": "JD-ERR-04",
+      "category": "target-errors",
+      "title": "目标响应超时（/slow 超过配置超时）→ 新 504",
+      "status": "INTENTIONAL_DIFFERENCE",
+      "reason": "有意差异 [OLD_ERROR_MAPPING_500]: 旧 Java 目标失败统一 500 空体；Rust 按 R-82/api-contract 映射 502（连接/读失败）或 504（超时），属有意改进",
+      "differences": [
+        "status"
+      ],
+      "allowed_difference_codes": [
+        "OLD_ERROR_MAPPING_500"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-ERR-04/JD-ERR-04-java.json",
+        "rust": "cases/JD-ERR-04/JD-ERR-04-rust.json",
+        "case_dir": "cases/JD-ERR-04"
+      }
+    },
+    {
+      "id": "JD-ERR-05",
+      "category": "target-errors",
+      "title": "目标响应中途断开（/close-mid-body）→ 新按错误映射 502",
+      "status": "INTENTIONAL_DIFFERENCE",
+      "reason": "有意差异 [OLD_ERROR_MAPPING_500]: 旧 Java 目标失败统一 500 空体；Rust 按 R-82/api-contract 映射 502（连接/读失败）或 504（超时），属有意改进",
+      "differences": [
+        "status"
+      ],
+      "allowed_difference_codes": [
+        "OLD_ERROR_MAPPING_500"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-ERR-05/JD-ERR-05-java.json",
+        "rust": "cases/JD-ERR-05/JD-ERR-05-rust.json",
+        "case_dir": "cases/JD-ERR-05"
+      }
+    },
+    {
+      "id": "JD-MULTI-01",
+      "category": "multi-client",
+      "title": "两个客户端同时在线并均可服务",
+      "status": "INTENTIONAL_DIFFERENCE",
+      "reason": "有意差异 [NEW_MULTI_CLIENT]: 旧 Java 为单隧道单客户端；Rust 支持多客户端连接与分发（R-57/R-62），属有意改进",
+      "differences": [
+        "concurrent_two_clients"
+      ],
+      "allowed_difference_codes": [
+        "NEW_MULTI_CLIENT"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-MULTI-01/JD-MULTI-01-java.json",
+        "rust": "cases/JD-MULTI-01/JD-MULTI-01-rust.json",
+        "case_dir": "cases/JD-MULTI-01"
+      }
+    },
+    {
+      "id": "JD-MULTI-02",
+      "category": "multi-client",
+      "title": "全部客户端断开 → 503 等待 → 新客户端接入恢复",
+      "status": "INTENTIONAL_DIFFERENCE",
+      "reason": "有意差异 [NEW_DISCONNECT_WAIT]: 旧 Java 客户端断连后服务不可用/不自动恢复；Rust 实例不退出、请求 503 NO_CLIENT_CONNECTED 等待并在新客户端接入后恢复（R-62/R-63/R-64），属有意改进",
+      "differences": [
+        "after_disconnect_status",
+        "reconnect_recovers"
+      ],
+      "allowed_difference_codes": [
+        "NEW_DISCONNECT_WAIT"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-MULTI-02/JD-MULTI-02-java.json",
+        "rust": "cases/JD-MULTI-02/JD-MULTI-02-rust.json",
+        "case_dir": "cases/JD-MULTI-02"
+      }
+    },
+    {
+      "id": "JD-MULTI-03",
+      "category": "multi-client",
+      "title": "杀掉活动客户端后新客户端接管并恢复服务",
+      "status": "INTENTIONAL_DIFFERENCE",
+      "reason": "有意差异 [NEW_DISCONNECT_WAIT]: 旧 Java 客户端断连后服务不可用/不自动恢复；Rust 实例不退出、请求 503 NO_CLIENT_CONNECTED 等待并在新客户端接入后恢复（R-62/R-63/R-64），属有意改进",
+      "differences": [
+        "reconnect_recovers",
+        "proxy_recovers"
+      ],
+      "allowed_difference_codes": [
+        "NEW_DISCONNECT_WAIT"
+      ],
+      "rust_violations": [],
+      "missing_facts": [],
+      "evidence": {
+        "java": "cases/JD-MULTI-03/JD-MULTI-03-java.json",
+        "rust": "cases/JD-MULTI-03/JD-MULTI-03-rust.json",
+        "case_dir": "cases/JD-MULTI-03"
+      }
+    }
+  ],
+  "metadata": {
+    "finalMode": true,
+    "matrix": {
+      "revision": "r161-echo-oracle-plan-a-20261221",
+      "script": "tests/acceptance/java_diff_e2e.py",
+      "scriptSha256": "8ff3f075d90af9296121abe24b3c7d3dd2e540a0927ddb93af73ccf710e16cb9",
+      "runnerScript": "tests/acceptance/java_diff_runner.py",
+      "runnerScriptSha256": "26914db811c1ec896e069a1c93a12d1408956926e06554f7adc940f55be307ad",
+      "oracleRuling": {
+        "task": "t106",
+        "path": "docs/reviews/java-diff-echo-oracle-se-ruling.md",
+        "sha256": "8818419d2630546b897830b98091d568750295f7f0425ce32e073b9bd0bf8cdc"
+      }
+    },
+    "originBefore": {
+      "head": "d64ae14ab4fcba4422797012d37c149a50881614",
+      "status": "",
+      "diff": ""
+    },
+    "originAfter": {
+      "head": "d64ae14ab4fcba4422797012d37c149a50881614",
+      "status": "",
+      "diff": ""
+    },
+    "originGuardBefore": {
+      "rc": 0,
+      "out": "[origin_guard] origin=D:\\proxy\\origin head=d64ae14ab4fcba4422797012d37c149a50881614 manifest_files=64\nORIGIN_GUARD: CLEAN",
+      "json": "D:\\proxy\\new\\tests\\artifacts\\final-20261221-1648-t112\\java-diff\\origin-guard-before.json"
+    },
+    "originGuardAfter": {
+      "rc": 0,
+      "out": "[origin_guard] origin=D:\\proxy\\origin head=d64ae14ab4fcba4422797012d37c149a50881614 manifest_files=64\nORIGIN_GUARD: CLEAN",
+      "json": "D:\\proxy\\new\\tests\\artifacts\\final-20261221-1648-t112\\java-diff\\origin-guard-after.json"
+    },
+    "rustBinaries": {
+      "httpx-server.exe": {
+        "source": "D:\\proxy\\new\\target\\release\\httpx-server.exe",
+        "source_mtime": "2026-12-21T15:09:25+08:00",
+        "source_sha256": "c280bff650acb046583afc4bed165d47a8d082d00528182a4f133be787f494aa",
+        "pinned": "D:\\proxy\\new\\tests\\artifacts\\final-20261221-1648-t112\\java-diff\\rust-bin\\httpx-server.exe",
+        "pinned_sha256": "c280bff650acb046583afc4bed165d47a8d082d00528182a4f133be787f494aa",
+        "size": 9878528
+      },
+      "httpx-client.exe": {
+        "source": "D:\\proxy\\new\\target\\release\\httpx-client.exe",
+        "source_mtime": "2026-12-21T13:10:34+08:00",
+        "source_sha256": "7a05a6998dcf19fd8bee43264abb89fe4525666d3187d5ddc3d7cb500e667c7b",
+        "pinned": "D:\\proxy\\new\\tests\\artifacts\\final-20261221-1648-t112\\java-diff\\rust-bin\\httpx-client.exe",
+        "pinned_sha256": "7a05a6998dcf19fd8bee43264abb89fe4525666d3187d5ddc3d7cb500e667c7b",
+        "size": 5801984
+      }
+    },
+    "webOutPinned": {
+      "source": "D:\\proxy\\new\\web\\out",
+      "pinned": "D:\\proxy\\new\\tests\\artifacts\\final-20261221-1648-t112\\java-diff\\web-out",
+      "fileCount": 65,
+      "totalBytes": 1087962,
+      "aggregateSha256": "d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f"
+    },
+    "javaBaseline": {
+      "path": "D:\\proxy\\new\\docs\\reviews\\evidence\\java-diff\\20261221-1350-t104-java-baseline\\baseline",
+      "files": {
+        "http-proxy.jar": {
+          "size": 21157627,
+          "sha256": "9fc33d83a141a72844c8e9bc7b7ff15180679c401a6f5808dc4c5ffb859c085a"
+        },
+        "keystore.jks": {
+          "size": 2248,
+          "sha256": "d9431cefc9ec799510079389560ba35598652c4dc84ba6e7510a1493f321d16c"
+        },
+        "ip-whitelist.txt": {
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "compression-level.txt": {
+          "size": 8,
+          "sha256": "d6ee1c2b7dfad4f349d358418e69b3e226581354f911d8292deb7662673266bd"
+        }
+      }
+    },
+    "javaCopy": {
+      "commit": "d64ae14ab4fcba4422797012d37c149a50881614 (source origin HEAD; stage-A baseline artifacts reused; no origin write)",
+      "baselineDir": "D:\\proxy\\new\\docs\\reviews\\evidence\\java-diff\\20261221-1350-t104-java-baseline\\baseline"
+    },
+    "environment": {
+      "os": "win32 Windows_NT",
+      "python": "3.13.15",
+      "java": "java version \"21.0.8\" 2025-07-15 LTS",
+      "javac": "javac 21.0.8",
+      "node": "v24.13.0",
+      "gradle": "------------------------------------------------------------",
+      "rustc": null,
+      "cargo": null,
+      "rust_server_version": "httpx-server 0.1.0",
+      "rust_client_version": "httpx-client 0.1.0"
+    },
+    "runtime": {
+      "javaExe": "C:\\Users\\44380\\.jdks\\graalvm-jdk-21.0.8\\bin\\java.exe",
+      "python": "C:\\Users\\44380\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "args": {
+        "plan": false,
+        "list_cases": false,
+        "preflight": false,
+        "self_test": false,
+        "execute": true,
+        "run_id": "final-20261221-1648-t112",
+        "json": false,
+        "json_out": "",
+        "out_dir": "",
+        "rust_server_bin": "D:\\proxy\\new\\target\\release\\httpx-server.exe",
+        "rust_client_bin": "D:\\proxy\\new\\target\\release\\httpx-client.exe",
+        "web_out": "D:\\proxy\\new\\web\\out",
+        "java_baseline_dir": "D:\\proxy\\new\\docs\\reviews\\evidence\\java-diff\\20261221-1350-t104-java-baseline\\baseline",
+        "cases": "",
+        "categories": "",
+        "keep_workdir": false,
+        "matrix_revision": "r161-echo-oracle-plan-a-20261221",
+        "oracle_ruling_task": "t106",
+        "oracle_ruling_path": "docs/reviews/java-diff-echo-oracle-se-ruling.md",
+        "oracle_ruling_sha256": "8818419d2630546b897830b98091d568750295f7f0425ce32e073b9bd0bf8cdc"
+      }
+    }
+  },
+  "reportRevision": {
+    "revision": "t117",
+    "date": "2026-12-21",
+    "path": "docs/reports/java-diff-e2e-report.md",
+    "size": 43523,
+    "sha256": "6ad287c8a2b2fdd692c2b059d42786ed083d1a94895a120029f4c1c8a1e4a8f0",
+    "previousSize": 38215,
+    "previousSha256": "49f67ac3fcd5a655dea66bf4645e24de965aefea2067fb076444d93a20736964",
+    "previousSnapshot": "formal-report-snapshot-pre-t117.md",
+    "currentSnapshot": "formal-report-snapshot.md",
+    "findingsAddressed": [
+      "F-115-01",
+      "F-115-02",
+      "F-115-03"
+    ],
+    "seReviewStatus": "t118 independent re-review pending",
+    "note": "Only report/archive text and manifests revised; formal results/RC/runner/e2e unchanged; no rerun."
+  }
+}

@@ -1,0 +1,30 @@
+# t110 warm-up calibration provenance (2026-12-21T15:38:26+08:00)
+runId=20261221-1536-t110-java-warmup-bench
+scratchRunScriptSha256=9ccc38149a24050bd8d966fcd96da2ea9723aa890c356462a5ac2dca5d79ccc2
+scratchRunScriptSize=50799
+reportingScriptSha256=9badc8686d42f1c0849f35a3faca0e18f41dc536c1fddde472209fd3e7760e50
+currentScriptSha256=9badc8686d42f1c0849f35a3faca0e18f41dc536c1fddde472209fd3e7760e50
+currentScriptSize=54177
+note=raw samples/statistics/metadata produced by scratchRunScriptSha256; after clean run, conclusion/limitation wording and markdown report regenerated from unchanged raw samples/statistics using reportingScriptSha256/current script; no raw sample/statistic changed. Earlier aborted setup attempts are not included in reported statistics and are disclosed in results.limitations/HANDOFF.
+pinnedServerSha256=c280bff650acb046583afc4bed165d47a8d082d00528182a4f133be787f494aa
+pinnedServerSize=9878528
+pinnedServerSourceMtime=2026-12-21T15:09:25+08:00
+pinnedClientSha256=7a05a6998dcf19fd8bee43264abb89fe4525666d3187d5ddc3d7cb500e667c7b
+pinnedClientSize=5801984
+webOutAggregateSha256=d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f
+webOutFiles=65
+webOutBytes=1087962
+javaJarSha256=9fc33d83a141a72844c8e9bc7b7ff15180679c401a6f5808dc4c5ffb859c085a
+javaJarSize=21157627
+targetPort=18080
+targetControlPort=19080
+targetRuntimeBacklog=1024
+finalGate=false
+r161Final=false
+exploratory=true
+oldT105ResultsSha256=054403aaf219e99741f4366a0d90dc10d3eadf55d23d571ee6396742f386cd58 (unchanged; prior recorded in its manifest)
+oldT107ResultsSha256=804c57b31004313fc0623cf7ce2a2a2c430ab385778f4ed670184f65e2e1f898 (unchanged; prior recorded in its manifest)
+oldT105Counts={'CONSISTENT': 31, 'INTENTIONAL_DIFFERENCE': 11, 'REGRESSION': 3, 'NOT_RUN': 0, 'BLOCKED(ENV)': 0}
+oldT107Counts={'CONSISTENT': 34, 'INTENTIONAL_DIFFERENCE': 11, 'REGRESSION': 0, 'NOT_RUN': 0, 'BLOCKED(ENV)': 0}
+newWarmupExit=0
+newWarmupCounts(not applicable; benchmark only six stacks)

@@ -1,0 +1,64 @@
+{
+  "id": "JD-B-03",
+  "side": "rust",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "status": 404,
+      "body_len": 9,
+      "body_sha256": "f507a5088d932fb0b07a4eb755ae3d30fbb8b8081ec45750c03ddedbb3e04f45",
+      "x_target": null,
+      "location": null,
+      "content_encoding": null,
+      "set_cookie_pairs": [],
+      "x_keep": null,
+      "x_remove_present": false,
+      "connection_present": false,
+      "resp_x_resp_value": null,
+      "resp_content_type_value": "text/plain"
+    },
+    "raw": {
+      "driver": "http",
+      "status": 404,
+      "reason": "Not Found",
+      "headers": [
+        [
+          "content-type",
+          "text/plain"
+        ],
+        [
+          "content-length",
+          "9"
+        ],
+        [
+          "date",
+          "Mon, 21 Dec 2026 06:43:26 GMT"
+        ]
+      ],
+      "body_len": 9,
+      "body_sha256": "f507a5088d932fb0b07a4eb755ae3d30fbb8b8081ec45750c03ddedbb3e04f45",
+      "body_preview": "not-found",
+      "elapsed_ms": 11.4,
+      "error": null,
+      "request_body_len": 0,
+      "rust_status": {
+        "connectedClients": 1,
+        "lastError": null,
+        "since": "2026-12-21T06:43:26.397Z",
+        "state": "running"
+      }
+    },
+    "elapsed_ms": 11.6,
+    "stack": {
+      "side": "rust",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1440-t107-java-diff-preliminary\\java-diff\\cases\\JD-B-03",
+      "target_port": 14353,
+      "adminPort": 11122,
+      "proxyPort": 11123,
+      "tunnelPort": 11124,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "connectedClients": 1
+    },
+    "error": null
+  }
+}

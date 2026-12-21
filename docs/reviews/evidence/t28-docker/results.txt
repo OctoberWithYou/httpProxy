@@ -1,0 +1,7 @@
+﻿PY 01-compileall exit=0 seconds=0.2 argv=[-m compileall -q tests/common tests/fixtures tests/acceptance]
+PY 02-selftest exit=0 seconds=33.4 argv=[tests\acceptance\selftest.py]
+PY 03-check-matrix exit=0 seconds=0.5 argv=[tests\acceptance\check_matrix.py]
+PY 04-origin-guard exit=0 seconds=0.6 argv=[tests\acceptance\origin_guard.py]
+PY 05-docker-env exit=0 seconds=2.2 argv=[tests\common\docker_env.py --json]
+PY 06-plan-valid-1 exit=0 seconds=1.1 argv=[tests\acceptance\docker_e2e.py --plan --run-id valid-1]
+PY 07-plan-dotted exit=0 seconds=1.2 argv=[tests\acceptance\docker_e2e.py --plan --run-id 2026.12.20-01]

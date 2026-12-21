@@ -1,0 +1,17 @@
+{
+  "adminBind": "0.0.0.0",
+  "adminPort": 6683,
+  "tlsCertFile": null,
+  "tlsKeyFile": null,
+  "sessionTtlSeconds": 43200,
+  "logLevel": "info",
+  "logRetentionDays": 7,
+  "auditRetentionDays": 90,
+  "metricsEnabled": true,
+  "metricsIntervalSeconds": 10,
+  "metricsRetentionDays": 7,
+  "metricsMaxIps": 10000,
+  "metricsMaxPaths": 1000,
+  "metricsStoreTopIps": 100,
+  "metricsStoreTopPaths": 100
+}

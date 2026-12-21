@@ -1,0 +1,28 @@
+# WP-08 httpx-server TSE snapshot captured 2026-12-21T10:27:27+08:00
+# t77 record mtime 2026-12-21T10:23:16; 22/22 must match t77 record
+df1ff5ee05ad24e7d3c5952174b87e6b544ff7be98b3be98bf65ec11b0fc6a5f   31521  2026-12-21T10:09:39  newer_than_t77=False  match_t77=True  crates/httpx-server/src/bootstrap.rs
+7a83cd6f46e8f43f5fadbbf0c0f9abcead217c1d517315daa0ab9660ed5f0ea6   14782  2026-12-21T10:07:09  newer_than_t77=False  match_t77=True  crates/httpx-server/src/config_store.rs
+9f77fa6b5d594b493adb39ef920be971ff99d114461ce5e3c472ba9b4f2cb83c   17655  2026-12-21T10:11:02  newer_than_t77=False  match_t77=True  crates/httpx-server/src/tls_glue.rs
+005368b2358e83a562ee44ad6663f8eabd8d7c575346432996dcf6da4804bc76     927  2026-12-21T10:08:43  newer_than_t77=False  match_t77=True  crates/httpx-server/src/logging/mod.rs
+1b9fa26394c66f8a288371ad59a010586f3c16abe13c43fd9b18c524ad729a1c    8423  2026-12-21T10:12:10  newer_than_t77=False  match_t77=True  crates/httpx-server/src/logging/redact.rs
+b2979771085f973258920df438a774bea043e1e1ff7f8e1e6b54042162788fd7   32011  2026-12-21T10:09:39  newer_than_t77=False  match_t77=True  crates/httpx-server/src/logging/store.rs
+74a210d05cc36645ef64f8797dc7c6029a28a13eb4386d03b569f4998de8247c   17322  2026-12-21T10:12:40  newer_than_t77=False  match_t77=True  crates/httpx-server/src/logging/subscriber.rs
+12768fe6ca39e45e6af899f1b31c5ef9fe25ee1da0d26f669591d58f14144cc5    1637  2026-12-21T09:42:52  newer_than_t77=False  match_t77=True  crates/httpx-server/Cargo.toml
+29176656f4044d136bda9b2f4bd313634ba13e2c5a66c4b6c5c8cf686b7ce844    6941  2026-12-21T09:46:09  newer_than_t77=False  match_t77=True  crates/httpx-server/src/cli.rs
+ec8153d2c8edad445cb1b4af39637917a8855ed7e390e177a609d40c4be56e82     492  2026-12-21T09:46:09  newer_than_t77=False  match_t77=True  crates/httpx-server/src/lib.rs
+0e1ff62927fb5ffdbd9ac2bb95e195ecbc7da3e6a8008c47df35d8c7b50be9ab     782  2026-12-21T09:46:09  newer_than_t77=False  match_t77=True  crates/httpx-server/src/main.rs
+710c1c05216416fff37c7deeb69d8d20978c185e936b563cfadf2ce8fc7ac7ec    2104  2026-12-21T09:46:09  newer_than_t77=False  match_t77=True  crates/httpx-server/src/state.rs
+7c85d14e8ac1c6852ed648a9fab843f2b601868a2abb9708035ce5b90b1bcda5     346  2026-12-21T09:46:09  newer_than_t77=False  match_t77=True  crates/httpx-server/src/admin/mod.rs
+98766278be07af5b19b67199b84ac2f43bed1b0097a54cdf65b0c5a6983429ec    8933  2026-12-21T09:46:44  newer_than_t77=False  match_t77=True  crates/httpx-server/src/admin/router.rs
+d29e8fe9a88d19a5c7ae808795bd0a7ae641680d2d71a1b7acc6d8642c0e2ba4    2290  2026-12-21T09:46:09  newer_than_t77=False  match_t77=True  crates/httpx-server/src/admin/security_headers.rs
+5399f0b37eeecafe1622128b73e5337282f62649fd023946396b24b19370ba33   26157  2026-12-21T09:46:09  newer_than_t77=False  match_t77=True  crates/httpx-server/src/admin/static_files.rs
+736492d09793832cf5dc56f308ab33dd230daa0dc898a7587d76c4d45c97a3c2   10479  2026-12-21T09:46:44  newer_than_t77=False  match_t77=True  crates/httpx-server/src/logging/file.rs
+5d91ad088012b060b8f06af8df9112a3544c4c438616ef3f18e67988923679de    3120  2026-12-21T09:46:09  newer_than_t77=False  match_t77=True  crates/httpx-server/src/logging/layer.rs
+931d7a8ad48fa81bfeb24dd5ffbade736945213880a02c8d45c797ade8ad3716    3050  2026-12-21T09:46:09  newer_than_t77=False  match_t77=True  crates/httpx-server/src/logging/level.rs
+0b30ea287fe3f23b5bba11546e71ab8b4bca5ebfa46f143a4614e80c5050d85d    7163  2026-12-21T09:46:09  newer_than_t77=False  match_t77=True  crates/httpx-server/src/util/atomic_file.rs
+f444603af07c481ad635adfa220b920153bea654eed64b83440c40091c2bd990     169  2026-12-21T09:46:09  newer_than_t77=False  match_t77=True  crates/httpx-server/src/util/mod.rs
+2ab776ad85634bb88a0771db74fc7a8031aebabb54401c1b8f62869bdb6b5d08    3161  2026-12-21T09:49:12  newer_than_t77=False  match_t77=True  crates/httpx-server/tests/cli_contract.rs
+# httpx-server recursive files=22: ['crates/httpx-server/Cargo.toml', 'crates/httpx-server/src/admin/mod.rs', 'crates/httpx-server/src/admin/router.rs', 'crates/httpx-server/src/admin/security_headers.rs', 'crates/httpx-server/src/admin/static_files.rs', 'crates/httpx-server/src/bootstrap.rs', 'crates/httpx-server/src/cli.rs', 'crates/httpx-server/src/config_store.rs', 'crates/httpx-server/src/lib.rs', 'crates/httpx-server/src/logging/file.rs', 'crates/httpx-server/src/logging/layer.rs', 'crates/httpx-server/src/logging/level.rs', 'crates/httpx-server/src/logging/mod.rs', 'crates/httpx-server/src/logging/redact.rs', 'crates/httpx-server/src/logging/store.rs', 'crates/httpx-server/src/logging/subscriber.rs', 'crates/httpx-server/src/main.rs', 'crates/httpx-server/src/state.rs', 'crates/httpx-server/src/tls_glue.rs', 'crates/httpx-server/src/util/atomic_file.rs', 'crates/httpx-server/src/util/mod.rs', 'crates/httpx-server/tests/cli_contract.rs']
+# context Cargo.lock 50958B 37f773e4ddccb76696eb7f2ab68b07392d2be45c8616d6002e1bc21f7d1e46eb packages=215 mtime=2026-12-21T09:43:41
+# context Cargo.toml 4757B 1918f5735c84569399377948486dd2aebb565ccf4a8b08a731f8661dad6a2ce7 packages=0 mtime=2026-12-20T22:40:03
+# context crates/httpx-server/Cargo.toml 1637B 12768fe6ca39e45e6af899f1b31c5ef9fe25ee1da0d26f669591d58f14144cc5 packages=3 mtime=2026-12-21T09:42:52

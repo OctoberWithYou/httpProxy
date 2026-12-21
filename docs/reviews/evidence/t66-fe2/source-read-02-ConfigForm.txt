@@ -1,0 +1,121 @@
+===== web/src/components/config/ConfigForm.tsx 1-120 (total 172) =====
+1: "use client";
+2: 
+3: import { useCallback, useRef, useState, type ReactNode } from "react";
+4: import { ConfirmDialog } from "@/components/ConfirmDialog";
+5: import { ErrorBanner } from "@/components/ErrorBanner";
+6: import { Spinner } from "@/components/Spinner";
+7: import { useToast } from "@/components/Toast";
+8: import { configApi, getErrorDetails, getErrorMessage } from "@/lib/api";
+9: import { useAuth } from "@/lib/auth";
+10: import { usePolling } from "@/lib/polling";
+11: import type { ConfigView } from "@/lib/types";
+12: import { ConfigEditor } from "./ConfigEditor";
+13: import { CONFIG_FIELD_META } from "./configModel";
+14: import styles from "./config.module.css";
+15: 
+16: /**
+17:  * 服务端配置页主体（WP-FE-2，路由 `/config`）。
+18:  *
+19:  * - 挂载时通过 usePolling 加载一次 `GET /api/config`（intervalMs=0：不轮询）；加载失败显示错误条与「重试加载」。
+20:  * - 保存：ConfigEditor 仅 PATCH 变更字段 → 以 PATCH 返回视图作为最新视图立即刷新
+21:  *   values/effective/pendingRestart，重新挂载编辑器（表单与新视图一致）并 Toast；同时展示保存提示与待重启提示。
+22:  * - 「重新加载」：若表单有未保存修改，先 ConfirmDialog 确认放弃；成功后用最新 GET 视图重建编辑器并清除保存提示；
+23:  *   失败保留当前视图与表单内容并显示错误条（可重试）。
+24:  * - 「存在待重启生效的配置」告警由当前视图的 `pendingRestart` 驱动（刷新后仍存在，重启服务端后消失）。
+25:  */
+26: export function ConfigForm(): ReactNode {
+27:   const { csrfToken } = useAuth();
+28:   const toast = useToast();
+29:   // 配置页不轮询：intervalMs=0 只做挂载时的一次 GET；手动刷新/保存后更新使用下方 latestView。
+30:   const {
+31:     data: polledView,
+32:     error: pollError,
+33:     loading: pollLoading,
+34:   } = usePolling<ConfigView>(() => configApi.get(), [], 0, { pauseWhenHidden: false });
+35: 
+36:   const [latestView, setLatestView] = useState<ConfigView | null>(null);
+37:   const [reloading, setReloading] = useState(false);
+38:   const [reloadError, setReloadError] = useState<unknown | null>(null);
+39:   const [editorKey, setEditorKey] = useState(0);
+40:   const [dirty, setDirty] = useState(false);
+41:   const [saveNotice, setSaveNotice] = useState<string | null>(null);
+42:   const [reloadConfirmOpen, setReloadConfirmOpen] = useState(false);
+43:   const reloadingRef = useRef(false);
+44: 
+45:   const view = latestView ?? polledView ?? null;
+46:   const loadError = latestView !== null ? reloadError : (reloadError ?? pollError);
+47:   // 首屏加载态：usePolling 的 loading = refreshing && data === null，首次 effect 执行前 refreshing 仍为 false，
+48:   // 因此「尚无视图且尚无错误」也必须视为加载中，避免首帧闪现误导的「暂不可用」；手动重试期间同样显示加载态。
+49:   // 首次加载失败时 pollError 非空且不在重试 → loading=false，保留 loadError 错误条（可重试）。
+50:   const loading =
+51:     view === null && (pollLoading || pollError === null || (reloading && latestView === null && polledView === null));
+52: 
+53:   const performReload = useCallback(async () => {
+54:     if (reloadingRef.current) return;
+55:     reloadingRef.current = true;
+56:     setReloading(true);
+57:     try {
+58:       const data = await configApi.get();
+59:       setLatestView(data);
+60:       setReloadError(null);
+61:       setEditorKey((key) => key + 1);
+62:       setDirty(false);
+63:       setSaveNotice(null);
+64:       toast.info("已重新加载服务端配置");
+65:     } catch (error) {
+66:       setReloadError(error);
+67:     } finally {
+68:       reloadingRef.current = false;
+69:       setReloading(false);
+70:     }
+71:   }, [toast]);
+72: 
+73:   const handleReloadClick = useCallback(() => {
+74:     if (reloadingRef.current) return;
+75:     if (dirty) setReloadConfirmOpen(true);
+76:     else void performReload();
+77:   }, [dirty, performReload]);
+78: 
+79:   const handleSaved = useCallback(
+80:     (updated: ConfigView) => {
+81:       setLatestView(updated);
+82:       setReloadError(null);
+83:       setEditorKey((key) => key + 1);
+84:       setDirty(false);
+85:       const pendingLabels = updated.pendingRestart.map((field) => CONFIG_FIELD_META[field].label);
+86:       setSaveNotice(
+87:         pendingLabels.length > 0
+88:           ? `配置已保存。以下重启生效项的新值已写入配置，但需重启服务端后生效：${pendingLabels.join("、")}。`
+89:           : "配置已保存；热生效项已立即生效（无待重启生效的变更）。",
+90:       );
+91:       toast.success("配置已保存");
+92:     },
+93:     [toast],
+94:   );
+95: 
+96:   const pendingLabels = view !== null ? view.pendingRestart.map((field) => CONFIG_FIELD_META[field].label) : [];
+97: 
+98:   return (
+99:     <div className="stack">
+100:       {pendingLabels.length > 0 ? (
+101:         <div className="alert alert-warning" role="status">
+102:           <div className="alert-content">
+103:             <p className="alert-title">存在待重启生效的配置</p>
+104:             <p className="alert-text">
+105:               以下配置项的新值已保存，但当前进程仍在使用旧生效值，需重启服务端后生效：{pendingLabels.join("、")}
+106:               。重启服务端并重新打开本页后，本提示与对应「待重启生效」徽标会自动消失。
+107:             </p>
+108:           </div>
+109:         </div>
+110:       ) : null}
+111: 
+112:       {saveNotice !== null ? (
+113:         <div className="alert alert-success" role="status">
+114:           <div className="alert-content">
+115:             <p className="alert-text">{saveNotice}</p>
+116:           </div>
+117:           <button type="button" className="btn btn-sm btn-ghost" onClick={() => setSaveNotice(null)}>
+118:             关闭提示
+119:           </button>
+120:         </div>

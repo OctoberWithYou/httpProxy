@@ -1,0 +1,38 @@
+# t99 WP-10 merged httpx-server snapshot captured 2026-12-21T12:26:27+08:00
+# t98 record mtime 2026-12-21T12:23:42; recursive files=32; baseline=t93 snapshot (31 entries)
+bc2d0a4ffaac013168d3559a20efc415f07cccf5d8458cf8cb75e6ac9391b76a     1792  2026-12-21T11:42:08  lines=53  newer_than_t98=False  crates/httpx-server/Cargo.toml expected_changed_match=True
+fcf49d2d7f0a8e6bc9dd3564c7c29a9b8c427bef0b8d164eedfc6ae21a02c02e    53307  2026-12-21T11:05:37  lines=1435  newer_than_t98=False  crates/httpx-server/src/admin/handlers/auth.rs vs_t93_unchanged=True
+4eb849fe3ba7eb6c2df1ce9ccc86eec06207ac0e16632e8403361a520bdab2a0      199  2026-12-21T10:40:44  lines=4  newer_than_t98=False  crates/httpx-server/src/admin/handlers/mod.rs vs_t93_unchanged=True
+f35e35b3023454caa8d22a09e221ae3ce1a7303cd4d8d5edd179a8cdd38355e3    11554  2026-12-21T10:40:44  lines=305  newer_than_t98=False  crates/httpx-server/src/admin/middleware.rs vs_t93_unchanged=True
+9e9ae74cc52c5b4663cd62050cb103dc361af46d655349298f523c5a5479779f      384  2026-12-21T10:35:44  lines=11  newer_than_t98=False  crates/httpx-server/src/admin/mod.rs vs_t93_unchanged=True
+c92504fa0665e7c39ae6407d8dcfb6cb6216efbb1d832b86353ccf4ad11f9be9    10533  2026-12-21T10:36:00  lines=275  newer_than_t98=False  crates/httpx-server/src/admin/router.rs vs_t93_unchanged=True
+d29e8fe9a88d19a5c7ae808795bd0a7ae641680d2d71a1b7acc6d8642c0e2ba4     2290  2026-12-21T09:46:09  lines=63  newer_than_t98=False  crates/httpx-server/src/admin/security_headers.rs vs_t93_unchanged=True
+5399f0b37eeecafe1622128b73e5337282f62649fd023946396b24b19370ba33    26157  2026-12-21T09:46:09  lines=677  newer_than_t98=False  crates/httpx-server/src/admin/static_files.rs vs_t93_unchanged=True
+9995321a4941c2865704afbb197215bcf21e65bc1a5281f23c760d44b1975bff    47589  2026-12-21T11:02:11  lines=1295  newer_than_t98=False  crates/httpx-server/src/audit.rs vs_t93_unchanged=True
+e4ae77fea128adf726a8f2808158f29e49572dfbc24444523605245063603e4f    14959  2026-12-21T10:43:38  lines=370  newer_than_t98=False  crates/httpx-server/src/auth/bans_file.rs vs_t93_unchanged=True
+26fefb1226105ecd878c1224bf8c1f4c51161d3cae40d0982bd704cae7f14dc6    43346  2026-12-21T11:01:00  lines=1051  newer_than_t98=False  crates/httpx-server/src/auth/login_guard.rs vs_t93_unchanged=True
+440f1291b5682975dadf828906b0e1ba494dd000003ddae54165f662a39a53d0      290  2026-12-21T10:40:44  lines=8  newer_than_t98=False  crates/httpx-server/src/auth/mod.rs vs_t93_unchanged=True
+f02fd7969fb19265cc1d7837d5f87937b45d40a3d1aa708ac2f8e9544cc138d2     3315  2026-12-21T10:40:44  lines=76  newer_than_t98=False  crates/httpx-server/src/auth/password.rs vs_t93_unchanged=True
+d562aa0817eec9cdb4d7dad5a30089ecd877db1e366a2563f8c14a52a4e59cf8     9872  2026-12-21T10:40:44  lines=258  newer_than_t98=False  crates/httpx-server/src/auth/session.rs vs_t93_unchanged=True
+70f21378b21cbcd214891a884f92fbef8640956d60909d3596bf77ae5204fc4e    35395  2026-12-21T11:01:01  lines=887  newer_than_t98=False  crates/httpx-server/src/bootstrap.rs vs_t93_unchanged=True
+29176656f4044d136bda9b2f4bd313634ba13e2c5a66c4b6c5c8cf686b7ce844     6941  2026-12-21T09:46:09  lines=166  newer_than_t98=False  crates/httpx-server/src/cli.rs vs_t93_unchanged=True
+8c0d128c6b33aabb7d2d15afced62aaa085686249b3c1a32512bbd98ee257ae2    52021  2026-12-21T12:08:37  lines=1341  newer_than_t98=False  crates/httpx-server/src/config_store.rs expected_changed_match=True
+57d57a8f5288d5df629529be6bbf16e6ba8d9c513fa7d31157c242038f6c0a05    78643  2026-12-21T12:16:02  lines=1995  newer_than_t98=False  crates/httpx-server/src/instances/mod.rs expected_changed_match=True
+e9b5494727ce1fad5db9f74581f3998fac4c8eb86efc01c406cf524d4b134720      540  2026-12-21T11:42:08  lines=19  newer_than_t98=False  crates/httpx-server/src/lib.rs expected_changed_match=True
+736492d09793832cf5dc56f308ab33dd230daa0dc898a7587d76c4d45c97a3c2    10479  2026-12-21T09:46:44  lines=281  newer_than_t98=False  crates/httpx-server/src/logging/file.rs vs_t93_unchanged=True
+5d91ad088012b060b8f06af8df9112a3544c4c438616ef3f18e67988923679de     3120  2026-12-21T09:46:09  lines=94  newer_than_t98=False  crates/httpx-server/src/logging/layer.rs vs_t93_unchanged=True
+931d7a8ad48fa81bfeb24dd5ffbade736945213880a02c8d45c797ade8ad3716     3050  2026-12-21T09:46:09  lines=96  newer_than_t98=False  crates/httpx-server/src/logging/level.rs vs_t93_unchanged=True
+005368b2358e83a562ee44ad6663f8eabd8d7c575346432996dcf6da4804bc76      927  2026-12-21T10:08:43  lines=26  newer_than_t98=False  crates/httpx-server/src/logging/mod.rs vs_t93_unchanged=True
+1b9fa26394c66f8a288371ad59a010586f3c16abe13c43fd9b18c524ad729a1c     8423  2026-12-21T10:12:10  lines=220  newer_than_t98=False  crates/httpx-server/src/logging/redact.rs vs_t93_unchanged=True
+b2979771085f973258920df438a774bea043e1e1ff7f8e1e6b54042162788fd7    32011  2026-12-21T10:09:39  lines=890  newer_than_t98=False  crates/httpx-server/src/logging/store.rs vs_t93_unchanged=True
+74a210d05cc36645ef64f8797dc7c6029a28a13eb4386d03b569f4998de8247c    17322  2026-12-21T10:12:40  lines=470  newer_than_t98=False  crates/httpx-server/src/logging/subscriber.rs vs_t93_unchanged=True
+0e1ff62927fb5ffdbd9ac2bb95e195ecbc7da3e6a8008c47df35d8c7b50be9ab      782  2026-12-21T09:46:09  lines=23  newer_than_t98=False  crates/httpx-server/src/main.rs vs_t93_unchanged=True
+1a33b6704905aaed1876d0edd72e8b2582726cf791813e4db39dbf5a00f9f55a     2691  2026-12-21T10:34:28  lines=65  newer_than_t98=False  crates/httpx-server/src/state.rs vs_t93_unchanged=True
+51265deaf013231792ddc4a5900157093d062dbf2a28fd312fbf4e96e035f062    17852  2026-12-21T10:36:06  lines=427  newer_than_t98=False  crates/httpx-server/src/tls_glue.rs vs_t93_unchanged=True
+0b30ea287fe3f23b5bba11546e71ab8b4bca5ebfa46f143a4614e80c5050d85d     7163  2026-12-21T09:46:09  lines=186  newer_than_t98=False  crates/httpx-server/src/util/atomic_file.rs vs_t93_unchanged=True
+f444603af07c481ad635adfa220b920153bea654eed64b83440c40091c2bd990      169  2026-12-21T09:46:09  lines=5  newer_than_t98=False  crates/httpx-server/src/util/mod.rs vs_t93_unchanged=True
+2ab776ad85634bb88a0771db74fc7a8031aebabb54401c1b8f62869bdb6b5d08     3161  2026-12-21T09:49:12  lines=103  newer_than_t98=False  crates/httpx-server/tests/cli_contract.rs vs_t93_unchanged=True
+# context Cargo.toml 4757B 1918f5735c84569399377948486dd2aebb565ccf4a8b08a731f8661dad6a2ce7 packages=0 mtime=2026-12-20T22:40:03
+# context Cargo.lock 56651B 533503b79db490697f12211d914b6068dc70e810a00a911782817bda65595322 packages=239 mtime=2026-12-21T11:44:34
+# context crates/httpx-server/Cargo.toml 1792B bc2d0a4ffaac013168d3559a20efc415f07cccf5d8458cf8cb75e6ac9391b76a packages=3 mtime=2026-12-21T11:42:08
+# before build EXE target/debug/httpx-server.exe 13954560B sha256=49c52b3baa28113a22989eb685010d5ae720b3323cbb2bf06b93a8b0ee114d90 mtime=2026-12-21T12:16:08

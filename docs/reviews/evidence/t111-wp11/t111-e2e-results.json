@@ -1,0 +1,1614 @@
+{
+  "schema": "httpx.t111-wp11-e2e.v1",
+  "checks": [
+    {
+      "name": "serverA_health_200",
+      "ok": true,
+      "detail": "{\"status\":\"ok\",\"version\":\"0.1.0\"}"
+    },
+    {
+      "name": "page / == web/out/index.html 200 html sec no-cors",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "len": 9342,
+        "ct": "text/html; charset=utf-8",
+        "sec": true,
+        "cors": false
+      }
+    },
+    {
+      "name": "page /login == web/out/login.html 200 html sec no-cors",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "len": 9122,
+        "ct": "text/html; charset=utf-8",
+        "sec": true,
+        "cors": false
+      }
+    },
+    {
+      "name": "page /instances == web/out/instances.html 200 html sec no-cors",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "len": 10102,
+        "ct": "text/html; charset=utf-8",
+        "sec": true,
+        "cors": false
+      }
+    },
+    {
+      "name": "page /config == web/out/config.html 200 html sec no-cors",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "len": 9848,
+        "ct": "text/html; charset=utf-8",
+        "sec": true,
+        "cors": false
+      }
+    },
+    {
+      "name": "page /metrics == web/out/metrics.html 200 html sec no-cors",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "len": 10098,
+        "ct": "text/html; charset=utf-8",
+        "sec": true,
+        "cors": false
+      }
+    },
+    {
+      "name": "page /logs == web/out/logs.html 200 html sec no-cors",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "len": 9844,
+        "ct": "text/html; charset=utf-8",
+        "sec": true,
+        "cors": false
+      }
+    },
+    {
+      "name": "page /audit == web/out/audit.html 200 html sec no-cors",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "len": 9846,
+        "ct": "text/html; charset=utf-8",
+        "sec": true,
+        "cors": false
+      }
+    },
+    {
+      "name": "page /bans == web/out/bans.html 200 html sec no-cors",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "len": 9844,
+        "ct": "text/html; charset=utf-8",
+        "sec": true,
+        "cors": false
+      }
+    },
+    {
+      "name": "rsc dotted existing 200 exact file",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "len": 5526,
+        "ct": "text/plain; charset=utf-8"
+      }
+    },
+    {
+      "name": "rsc missing -> 404 non-SPA",
+      "ok": true,
+      "detail": {
+        "status": 404,
+        "len": 22
+      }
+    },
+    {
+      "name": "rsc direct tree file 200",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "len": 318
+      }
+    },
+    {
+      "name": "static js 200 correct MIME/cache",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ct": "text/javascript; charset=utf-8",
+        "cache": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "name": "HEAD / 200 no body",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "len": 0
+      }
+    },
+    {
+      "name": "api health security headers no CORS",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "ac": []
+      }
+    },
+    {
+      "name": "OPTIONS no CORS not 200",
+      "ok": true,
+      "detail": {
+        "status": 405
+      }
+    },
+    {
+      "name": "unauth GET config 401",
+      "ok": true,
+      "detail": {
+        "status": 401
+      }
+    },
+    {
+      "name": "unauth DELETE config 401 no Allow",
+      "ok": true,
+      "detail": {
+        "status": 401,
+        "allow": null
+      }
+    },
+    {
+      "name": "unauth unknown api 401",
+      "ok": true,
+      "detail": {
+        "status": 401
+      }
+    },
+    {
+      "name": "admin login default 200",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "authenticated no CSRF -> 403",
+      "ok": true,
+      "detail": {
+        "status": 403
+      }
+    },
+    {
+      "name": "auth+CSRF unsupported method -> 405 JSON+Allow",
+      "ok": true,
+      "detail": {
+        "status": 405,
+        "allow": "GET,HEAD,PATCH",
+        "ct": "application/json; charset=utf-8"
+      }
+    },
+    {
+      "name": "auth unknown api 404 JSON",
+      "ok": true,
+      "detail": {
+        "status": 404
+      }
+    },
+    {
+      "name": "public POST health -> 405 Allow",
+      "ok": true,
+      "detail": {
+        "status": 405,
+        "allow": "GET,HEAD"
+      }
+    },
+    {
+      "name": "empty snapshot global 200",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "logs invalid limit -> 422",
+      "ok": true,
+      "detail": {
+        "status": 422
+      }
+    },
+    {
+      "name": "logs non-numeric limit -> 422",
+      "ok": true,
+      "detail": {
+        "status": 422
+      }
+    },
+    {
+      "name": "PATCH config hot fields 200",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": "{\"applyMode\":{\"adminBind\":\"restart\",\"adminPort\":\"restart\",\"auditRetentionDays\":\"hot\",\"logLevel\":\"hot\",\"logRetentionDays\":\"hot\",\"metricsEnabled\":\"hot\",\"metricsIntervalSeconds\":\"hot\",\"metricsMaxIps\":\"ho"
+      }
+    },
+    {
+      "name": "config values+effective hot updated; pendingRestart restart-only",
+      "ok": true,
+      "detail": {
+        "values_subset": {
+          "logLevel": "debug",
+          "sessionTtlSeconds": 120,
+          "logRetentionDays": 3,
+          "metricsIntervalSeconds": 2
+        },
+        "effective_subset": {
+          "logLevel": "debug",
+          "sessionTtlSeconds": 120,
+          "logRetentionDays": 3,
+          "metricsIntervalSeconds": 2
+        },
+        "pendingRestart": [
+          "adminBind",
+          "adminPort"
+        ]
+      }
+    },
+    {
+      "name": "sessionTtlSeconds affects subsequent login Max-Age=120",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "max_age": "120"
+      }
+    },
+    {
+      "name": "F103 login CL 17MiB -> 413 JSON PAYLOAD_TOO_LARGE fast",
+      "ok": true,
+      "detail": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.072,
+        "error": null
+      }
+    },
+    {
+      "name": "F103 login CL 20MiB -> 413 JSON PAYLOAD_TOO_LARGE fast",
+      "ok": true,
+      "detail": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.083,
+        "error": null
+      }
+    },
+    {
+      "name": "F103 login chunked 17MiB -> 413 JSON PAYLOAD_TOO_LARGE fast",
+      "ok": true,
+      "detail": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.081,
+        "error": null
+      }
+    },
+    {
+      "name": "F103 authenticated PATCH config 17MiB -> 413 JSON",
+      "ok": true,
+      "detail": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.064,
+        "error": null
+      }
+    },
+    {
+      "name": "F103 authenticated POST instances 17MiB -> 413 JSON",
+      "ok": true,
+      "detail": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.07,
+        "error": null
+      }
+    },
+    {
+      "name": "F103 unauthenticated unknown API 17MiB -> 413 JSON",
+      "ok": true,
+      "detail": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.078,
+        "error": null
+      }
+    },
+    {
+      "name": "F103 exact 1MiB valid JSON login -> 200",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"csrfToken\":\"17ef9dd4e4ae9326a5fe77d3e557cd38a7f1f4bfb7ad22c4c9a162d71f883205\",\"expiresAt\":\"2026-12-21T08:03:31.352Z\",\"user\":{\"role\":\"admin\",\"username\":\"admin\"}}",
+        "elapsed_s": 0.186,
+        "error": null
+      }
+    },
+    {
+      "name": "F103 exact 1MiB config JSON -> business 422 (not 413)",
+      "ok": true,
+      "detail": {
+        "status": 422,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"配置校验失败\",\"details\":[{\"field\":\"pad\",\"message\":\"未知字段，不可在 PATCH /api/config 中提交\"}]}}",
+        "elapsed_s": 0.03,
+        "error": null
+      }
+    },
+    {
+      "name": "F103 login CL 1MiB+1 -> 413 JSON",
+      "ok": true,
+      "detail": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.031,
+        "error": null
+      }
+    },
+    {
+      "name": "F103 login CL 1.1MiB -> 413 JSON",
+      "ok": true,
+      "detail": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.011,
+        "error": null
+      }
+    },
+    {
+      "name": "F103 login CL 2.2MiB -> 413 JSON",
+      "ok": true,
+      "detail": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.043,
+        "error": null
+      }
+    },
+    {
+      "name": "F103 login chunked 2.2MiB -> 413 JSON",
+      "ok": true,
+      "detail": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.016,
+        "error": null
+      }
+    },
+    {
+      "name": "F103 slow/incomplete 20MiB response ~5s JSON 413, connection released",
+      "ok": true,
+      "detail": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制或读取失败\"}}",
+        "elapsed_s": 5.039,
+        "error": null
+      }
+    },
+    {
+      "name": "F103 declared >64MiB bounded early 413/close (<2s)",
+      "ok": true,
+      "detail": {
+        "status": 413,
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制或读取失败\"}}",
+        "elapsed_s": 0.011,
+        "error": null
+      }
+    },
+    {
+      "name": "server healthy after F103 stream tests",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "F103 code review: poll_frame per-frame + no to_bytes whole-body + buffer release",
+      "ok": true,
+      "detail": {
+        "poll_frame": true,
+        "to_bytes_removed": true,
+        "max_api_body_line": "const MAX_API_BODY: usize = 1024 * 1024;",
+        "max_discard_line": "const MAX_DISCARD_BODY_BYTES: u64 = 64 * 1024 * 1024;",
+        "buffer_none_on_overflow": true,
+        "router_sha256": "7bd56c6c351664d81660e8d119fb34a80a9d2e37e41049a015c93be5287321b9"
+      }
+    },
+    {
+      "name": "create 3 instances 201 with tokens",
+      "ok": true,
+      "detail": {
+        "statuses": [
+          201,
+          201,
+          201
+        ]
+      }
+    },
+    {
+      "name": "start d95b4b3b -> running",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "state": {
+          "connectedClients": 0,
+          "lastError": null,
+          "since": "2026-12-21T08:01:36.747Z",
+          "state": "running"
+        }
+      }
+    },
+    {
+      "name": "start 3c288ffb -> running",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "state": {
+          "connectedClients": 0,
+          "lastError": null,
+          "since": "2026-12-21T08:01:36.814Z",
+          "state": "running"
+        }
+      }
+    },
+    {
+      "name": "start 687ca46d -> running",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "state": {
+          "connectedClients": 0,
+          "lastError": null,
+          "since": "2026-12-21T08:01:36.876Z",
+          "state": "running"
+        }
+      }
+    },
+    {
+      "name": "client b connectedClients>=1",
+      "ok": true,
+      "detail": {
+        "view": {
+          "connectedClients": 1,
+          "lastError": null,
+          "since": "2026-12-21T08:01:36.814Z",
+          "state": "running"
+        }
+      }
+    },
+    {
+      "name": "inst1 IPv4 127.0.0.1 via proxy 200 (IPv4 whitelist hit)",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": "T111-TARGET-OK:GET:/ok",
+        "error": null
+      }
+    },
+    {
+      "name": "client a connectedClients>=1",
+      "ok": true,
+      "detail": {
+        "view": {
+          "connectedClients": 1,
+          "lastError": null,
+          "since": "2026-12-21T08:01:36.747Z",
+          "state": "running"
+        }
+      }
+    },
+    {
+      "name": "inst1 IPv6 ::1 denied 403 by 127-only whitelist",
+      "ok": true,
+      "detail": {
+        "status": 403,
+        "body": "Forbidden: IP not allowed",
+        "error": null
+      }
+    },
+    {
+      "name": "inst2 IPv4 127.0.0.1 200",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "error": null
+      }
+    },
+    {
+      "name": "inst2 IPv6 ::1 200",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "error": null
+      }
+    },
+    {
+      "name": "inst1 source IP visible in logs/metrics (IPv4/mapped or 127.0.0.1)",
+      "ok": true,
+      "detail": {
+        "metrics_instance_status": 200,
+        "metrics_global_status": 200,
+        "ip_in_metrics": true,
+        "src_lines": [
+          "2026-12-21T08:01:37.112052Z  INFO proxy: proxy access instance_id=d95b4b3b-01f2-4924-87bf-e11567b2bead method=GET path=/ok status=200 duration_ms=17 bytes=22 client_ip=127.0.0.1 blocked=false aborted=false",
+          "2026-12-21T08:01:37.148821Z  INFO proxy: proxy access instance_id=d95b4b3b-01f2-4924-87bf-e11567b2bead method=GET path=/ok status=403 duration_ms=0 bytes=25 client_ip=::1 blocked=true aborted=false",
+          "2026-12-21T08:01:37.189801Z  INFO proxy: proxy access instance_id=3c288ffb-6628-46eb-9a7f-7a4710b91977 method=GET path=/ok status=200 duration_ms=16 bytes=22 client_ip=127.0.0.1 blocked=false aborted=false",
+          "2026-12-21T08:01:37.221420Z  INFO proxy: proxy access instance_id=3c288ffb-6628-46eb-9a7f-7a4710b91977 method=GET path=/ok status=200 duration_ms=2 bytes=22 client_ip=::1 blocked=false aborted=false"
+        ],
+        "snapshot_keys": {
+          "instance": [
+            "buckets",
+            "deltas",
+            "enabled",
+            "errorsByCategory",
+            "gaugePeaks",
+            "gauges",
+            "instances",
+            "intervalSeconds",
+            "ips",
+            "ipsFromPreviousPeriod",
+            "methods",
+            "paths",
+            "pathsFromPreviousPeriod",
+            "process",
+            "rates",
+            "requestSeries",
+            "role",
+            "sseSeries",
+            "statusClasses",
+            "storage",
+            "totals",
+            "trends",
+            "ts",
+            "tunnel",
+            "uptimeSeconds"
+          ],
+          "instance_ips": [
+            {
+              "blocked": 0,
+              "errors": 0,
+              "inFlight": 0,
+              "ip": "127.0.0.1",
+              "requestBytes": 0,
+              "requests": 1,
+              "responseBytes": 22
+            },
+            {
+              "blocked": 1,
+              "errors": 0,
+              "inFlight": 0,
+              "ip": "::1",
+              "requestBytes": 0,
+              "requests": 0,
+              "responseBytes": 0
+            }
+          ],
+          "global": [
+            "buckets",
+            "deltas",
+            "enabled",
+            "errorsByCategory",
+            "gaugePeaks",
+            "gauges",
+            "instances",
+            "intervalSeconds",
+            "ips",
+            "ipsFromPreviousPeriod",
+            "methods",
+            "paths",
+            "pathsFromPreviousPeriod",
+            "process",
+            "rates",
+            "requestSeries",
+            "role",
+            "sseSeries",
+            "statusClasses",
+            "storage",
+            "totals",
+            "trends",
+            "ts",
+            "tunnel",
+            "uptimeSeconds"
+          ],
+          "global_ips": [
+            {
+              "blocked": 0,
+              "errors": 0,
+              "inFlight": 0,
+              "ip": "127.0.0.1",
+              "requestBytes": 0,
+              "requests": 2,
+              "responseBytes": 44
+            },
+            {
+              "blocked": 1,
+              "errors": 0,
+              "inFlight": 0,
+              "ip": "::1",
+              "requestBytes": 0,
+              "requests": 1,
+              "responseBytes": 22
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "rotate token 200 new!=old",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "new_differs": true
+      }
+    },
+    {
+      "name": "rotate token disconnects running old client / connectedClients->0 within <=2s",
+      "ok": true,
+      "detail": {
+        "old_client_exit": 2,
+        "disconnect_elapsed_s": 1.046,
+        "view_after": {
+          "connectedClients": 0,
+          "lastError": null,
+          "since": "2026-12-21T08:01:36.814Z",
+          "state": "running"
+        }
+      }
+    },
+    {
+      "name": "old token rejected after rotate (client exit 2)",
+      "ok": true,
+      "detail": {
+        "exit": 2,
+        "elapsed": 0.05
+      }
+    },
+    {
+      "name": "new token connects connectedClients>=1",
+      "ok": true,
+      "detail": {
+        "view": {
+          "connectedClients": 1,
+          "lastError": null,
+          "since": "2026-12-21T08:01:36.814Z",
+          "state": "running"
+        }
+      }
+    },
+    {
+      "name": "proxy via inst2 new token IPv6 200",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "audit/log files do not leak old/new tunnel tokens",
+      "ok": true,
+      "detail": {
+        "hits": []
+      }
+    },
+    {
+      "name": "DELETE running instance -> 409",
+      "ok": true,
+      "detail": {
+        "status": 409,
+        "body": "{\"error\":{\"code\":\"INSTANCE_RUNNING\",\"message\":\"实例运行中，不能修改结构字段\",\"details\":[{\"field\":\"id\",\"message\":\"实例运行中，不能删除\"}]}}"
+      }
+    },
+    {
+      "name": "stop inst3 -> stopped connectedClients=0",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "DELETE stopped instance -> 204",
+      "ok": true,
+      "detail": {
+        "status": 204
+      }
+    },
+    {
+      "name": "deleted instance absent from list",
+      "ok": true,
+      "detail": {
+        "count": 2
+      }
+    },
+    {
+      "name": "logLevel=debug observable debug events",
+      "ok": true,
+      "detail": {
+        "api_debug_count": 33,
+        "file_debug_count": 0,
+        "sample": [
+          {
+            "instanceId": "687ca46d-9eca-4f80-83c3-150e41f5512a",
+            "level": "info",
+            "message": "instance proxy servers stopped",
+            "module": "proxy",
+            "ts": "2026-12-21T08:01:40.221Z"
+          },
+          {
+            "instanceId": "687ca46d-9eca-4f80-83c3-150e41f5512a",
+            "level": "debug",
+            "message": "tunnel accept loop stopped",
+            "module": "tunnel",
+            "ts": "2026-12-21T08:01:40.221Z"
+          }
+        ],
+        "file_sample": []
+      }
+    },
+    {
+      "name": "PATCH logLevel=error 200",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "logLevel=error suppresses new info/debug/warn events",
+      "ok": true,
+      "detail": {
+        "appended_nonerror_after_patch": [],
+        "count": 0
+      }
+    },
+    {
+      "name": "restore logLevel=info 200",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "persisted instances.json: tokens/delete/desired running",
+      "ok": true,
+      "detail": [
+        {
+          "name": "t111-a",
+          "desiredState": "running",
+          "has_new_token": false
+        },
+        {
+          "name": "t111-b",
+          "desiredState": "running",
+          "has_new_token": true
+        }
+      ]
+    },
+    {
+      "name": "A real CTRL_C_EVENT: exit 0 within budget",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "elapsed": 1.431,
+        "sig": {
+          "rc": 0,
+          "stdout": "GENERATE_CTRL_C ok=True err=0 target_pid=26924",
+          "stderr": ""
+        }
+      }
+    },
+    {
+      "name": "A in-flight /slow response completes 200 after CTRL_C",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "error": null
+      }
+    },
+    {
+      "name": "A instances.json desiredState all stopped (inst1+inst2)",
+      "ok": true,
+      "detail": [
+        {
+          "name": "t111-a",
+          "desiredState": "stopped"
+        },
+        {
+          "name": "t111-b",
+          "desiredState": "stopped"
+        }
+      ]
+    },
+    {
+      "name": "A audit instance.stop success covers both instances",
+      "ok": true,
+      "detail": {
+        "stop_rows": 3,
+        "actions": [
+          [
+            "instance.create",
+            "instance:3c288ffb-6628-46eb-9a7f-7a4710b91977",
+            "success"
+          ],
+          [
+            "instance.create",
+            "instance:687ca46d-9eca-4f80-83c3-150e41f5512a",
+            "success"
+          ],
+          [
+            "instance.start",
+            "instance:d95b4b3b-01f2-4924-87bf-e11567b2bead",
+            "success"
+          ],
+          [
+            "instance.start",
+            "instance:3c288ffb-6628-46eb-9a7f-7a4710b91977",
+            "success"
+          ],
+          [
+            "instance.start",
+            "instance:687ca46d-9eca-4f80-83c3-150e41f5512a",
+            "success"
+          ],
+          [
+            "instance.token.rotate",
+            "instance:3c288ffb-6628-46eb-9a7f-7a4710b91977",
+            "success"
+          ],
+          [
+            "instance.stop",
+            "instance:687ca46d-9eca-4f80-83c3-150e41f5512a",
+            "success"
+          ],
+          [
+            "instance.delete",
+            "instance:687ca46d-9eca-4f80-83c3-150e41f5512a",
+            "success"
+          ],
+          [
+            "config.update",
+            "config",
+            "success"
+          ],
+          [
+            "config.update",
+            "config",
+            "success"
+          ],
+          [
+            "instance.stop",
+            "instance:3c288ffb-6628-46eb-9a7f-7a4710b91977",
+            "success"
+          ],
+          [
+            "instance.stop",
+            "instance:d95b4b3b-01f2-4924-87bf-e11567b2bead",
+            "success"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "A all admin/proxy/tunnel ports released and rebindable IPv4+IPv6",
+      "ok": true,
+      "detail": {
+        "admin": true,
+        "inst1_proxy": true,
+        "inst1_tunnel": true,
+        "inst2_proxy": true,
+        "inst2_tunnel": true
+      }
+    },
+    {
+      "name": "A metrics.db flushed/changed & logs have shutdown marker",
+      "ok": true,
+      "detail": {
+        "metrics_before": {
+          "size": 4096,
+          "sha256": "1826b4fb392425da2a0063f7e423e0507a477e3b7c1219d8992dbad0781a5e1b"
+        },
+        "metrics_after": {
+          "size": 118784,
+          "sha256": "e71e159462e14db101c5094507cbe2ba63ce7a8e37069462815565de6d4c3c73"
+        },
+        "has_shutdown_marker": true
+      }
+    },
+    {
+      "name": "A no residual server process",
+      "ok": true,
+      "detail": {
+        "tasklist": "INFO: No tasks are running which match the specified criteria."
+      }
+    },
+    {
+      "name": "B auto_resume real restart: both desired-running instances running",
+      "ok": true,
+      "detail": {
+        "ready_s": 0.524,
+        "resume_elapsed_s": 0.008,
+        "states": [
+          [
+            "t111-a",
+            "running",
+            "running"
+          ],
+          [
+            "t111-b",
+            "running",
+            "running"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "B auto_resume: clients reconnect + proxy IPv4/IPv6 200",
+      "ok": true,
+      "detail": {
+        "v1": {
+          "connectedClients": 1,
+          "lastError": null,
+          "since": "2026-12-21T08:01:44.545Z",
+          "state": "running"
+        },
+        "v2": {
+          "connectedClients": 1,
+          "lastError": null,
+          "since": "2026-12-21T08:01:44.596Z",
+          "state": "running"
+        },
+        "ipv4": 200,
+        "ipv6": 200
+      }
+    },
+    {
+      "name": "B auto_resume uses persisted rotated token; old token rejected (exit 2)",
+      "ok": true,
+      "detail": {
+        "token_is_new": true,
+        "old_exit": 2
+      }
+    },
+    {
+      "name": "B running signal: exit 0 within budget, desired stopped, audit stops, ports released",
+      "ok": true,
+      "detail": {
+        "signal": {
+          "rc": 0,
+          "stdout": "GENERATE_CTRL_C ok=True err=0 target_pid=12448",
+          "stderr": ""
+        },
+        "exit_code": 0,
+        "elapsed_s": 0.629,
+        "instances_after": [
+          {
+            "name": "t111-a",
+            "desiredState": "stopped"
+          },
+          {
+            "name": "t111-b",
+            "desiredState": "stopped"
+          }
+        ],
+        "stop_audit_count": 5,
+        "ports": {
+          "admin": true,
+          "inst1_proxy": true,
+          "inst1_tunnel": true,
+          "inst2_proxy": true,
+          "inst2_tunnel": true
+        }
+      }
+    },
+    {
+      "name": "C CTRL_C during auto_resume startup: exit 0, desired stopped, no ports left",
+      "ok": true,
+      "detail": {
+        "signal": {
+          "rc": 0,
+          "stdout": "GENERATE_CTRL_C ok=True err=0 target_pid=39788",
+          "stderr": ""
+        },
+        "exit_code": 0,
+        "elapsed_s": 0.432,
+        "instances_after": [
+          {
+            "name": "t111-a",
+            "desiredState": "stopped"
+          },
+          {
+            "name": "t111-b",
+            "desiredState": "stopped"
+          }
+        ],
+        "ports": {
+          "admin": true,
+          "inst1_proxy": true,
+          "inst1_tunnel": true,
+          "inst2_proxy": true,
+          "inst2_tunnel": true
+        },
+        "stdout_tail": [
+          "2026-12-21T08:01:46.677103Z  INFO tunnel: tunnel listener started instance_id=3c288ffb-6628-46eb-9a7f-7a4710b91977 port=21580",
+          "2026-12-21T08:01:47.016048Z  INFO httpx_server::bootstrap: 收到退出信号，开始优雅关闭",
+          "2026-12-21T08:01:47.016301Z  INFO proxy: instance proxy stop requested instance_id=d95b4b3b-01f2-4924-87bf-e11567b2bead",
+          "2026-12-21T08:01:47.016301Z  INFO proxy: instance proxy stop requested instance_id=3c288ffb-6628-46eb-9a7f-7a4710b91977",
+          "2026-12-21T08:01:47.016438Z  INFO proxy: instance proxy servers stopped instance_id=3c288ffb-6628-46eb-9a7f-7a4710b91977 idle=true",
+          "2026-12-21T08:01:47.016438Z  INFO proxy: instance proxy servers stopped instance_id=d95b4b3b-01f2-4924-87bf-e11567b2bead idle=true",
+          "2026-12-21T08:01:47.115222Z  INFO httpx_server::bootstrap: 实例并行关闭阶段完成 elapsed_ms=98 stopped=2",
+          "2026-12-21T08:01:47.138284Z  INFO httpx_server::bootstrap: httpx-server 已关闭"
+        ]
+      }
+    }
+  ],
+  "failed": 0,
+  "passed": 84,
+  "observations": {
+    "target_port": 17080,
+    "frozen_bins": {
+      "httpx-server.exe": {
+        "size": 9878528,
+        "sha256": "c280bff650acb046583afc4bed165d47a8d082d00528182a4f133be787f494aa"
+      },
+      "httpx-client.exe": {
+        "size": 5801984,
+        "sha256": "7a05a6998dcf19fd8bee43264abb89fe4525666d3187d5ddc3d7cb500e667c7b"
+      }
+    },
+    "adminA": 15080,
+    "serverA_ready_s": 1.627,
+    "config_initial": {
+      "values_keys": [
+        "adminBind",
+        "adminPort",
+        "auditRetentionDays",
+        "logLevel",
+        "logRetentionDays",
+        "metricsEnabled",
+        "metricsIntervalSeconds",
+        "metricsMaxIps",
+        "metricsMaxPaths",
+        "metricsRetentionDays",
+        "metricsStoreTopIps",
+        "metricsStoreTopPaths",
+        "sessionTtlSeconds",
+        "tlsCertFile",
+        "tlsKeyFile"
+      ],
+      "effective": {
+        "adminBind": "127.0.0.1",
+        "adminPort": 15080,
+        "auditRetentionDays": 90,
+        "dataDir": "D:\\proxy\\new\\docs\\reviews\\evidence\\t111-wp11\\tmp\\e2e\\dataA",
+        "logLevel": "info",
+        "logRetentionDays": 7,
+        "metricsDbPath": "D:\\proxy\\new\\docs\\reviews\\evidence\\t111-wp11\\tmp\\e2e\\dataA\\metrics\\metrics.db",
+        "metricsEnabled": true,
+        "metricsIntervalSeconds": 10,
+        "metricsMaxIps": 10000,
+        "metricsMaxPaths": 1000,
+        "metricsRetentionDays": 7,
+        "metricsStoreTopIps": 100,
+        "metricsStoreTopPaths": 100,
+        "sessionTtlSeconds": 43200,
+        "staticDir": "D:\\proxy\\new\\web\\out",
+        "tlsCertFile": null,
+        "tlsKeyFile": null,
+        "version": "0.1.0"
+      },
+      "pendingRestart": [
+        "adminBind",
+        "adminPort"
+      ],
+      "applyMode": {
+        "adminBind": "restart",
+        "adminPort": "restart",
+        "auditRetentionDays": "hot",
+        "logLevel": "hot",
+        "logRetentionDays": "hot",
+        "metricsEnabled": "hot",
+        "metricsIntervalSeconds": "hot",
+        "metricsMaxIps": "hot",
+        "metricsMaxPaths": "hot",
+        "metricsRetentionDays": "hot",
+        "metricsStoreTopIps": "hot",
+        "metricsStoreTopPaths": "hot",
+        "sessionTtlSeconds": "hot",
+        "tlsCertFile": "restart",
+        "tlsKeyFile": "restart"
+      }
+    },
+    "config_after_patch": {
+      "values_subset": {
+        "logLevel": "debug",
+        "sessionTtlSeconds": 120,
+        "logRetentionDays": 3,
+        "metricsIntervalSeconds": 2
+      },
+      "effective_subset": {
+        "logLevel": "debug",
+        "sessionTtlSeconds": 120,
+        "logRetentionDays": 3,
+        "metricsIntervalSeconds": 2
+      },
+      "pendingRestart": [
+        "adminBind",
+        "adminPort"
+      ]
+    },
+    "new_login_set_cookie_max_age": "120",
+    "f103_big": {
+      "login_CL_17MiB": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.072,
+        "error": null
+      },
+      "login_CL_20MiB": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.083,
+        "error": null
+      },
+      "login_chunked_17MiB": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.081,
+        "error": null
+      },
+      "config_PATCH_17MiB": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.064,
+        "error": null
+      },
+      "instances_POST_17MiB": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.07,
+        "error": null
+      },
+      "unknown_api_17MiB": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.078,
+        "error": null
+      },
+      "login_exact_1MiB": {
+        "status": 200,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"csrfToken\":\"17ef9dd4e4ae9326a5fe77d3e557cd38a7f1f4bfb7ad22c4c9a162d71f883205\",\"expiresAt\":\"2026-12-21T08:03:31.352Z\",\"user\":{\"role\":\"admin\",\"username\":\"admin\"}}",
+        "elapsed_s": 0.186,
+        "error": null
+      },
+      "config_exact_1MiB": {
+        "status": 422,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"VALIDATION_FAILED\",\"message\":\"配置校验失败\",\"details\":[{\"field\":\"pad\",\"message\":\"未知字段，不可在 PATCH /api/config 中提交\"}]}}",
+        "elapsed_s": 0.03,
+        "error": null
+      },
+      "login_CL_1MiB+1": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.031,
+        "error": null
+      },
+      "login_CL_1.1MiB": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.011,
+        "error": null
+      },
+      "login_CL_2.2MiB": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.043,
+        "error": null
+      },
+      "login_chunked_2.2MiB": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制\"}}",
+        "body_len": 79,
+        "elapsed_s": 0.016,
+        "error": null
+      },
+      "slow_incomplete_20MiB": {
+        "status": 413,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制或读取失败\"}}",
+        "elapsed_s": 5.039,
+        "error": null
+      },
+      "declared_66MiB_headers_only": {
+        "status": 413,
+        "body": "{\"error\":{\"code\":\"PAYLOAD_TOO_LARGE\",\"message\":\"请求体超过 1 MiB 限制或读取失败\"}}",
+        "elapsed_s": 0.011,
+        "error": null
+      }
+    },
+    "router_stream_evidence": {
+      "poll_frame": true,
+      "to_bytes_removed": true,
+      "max_api_body_line": "const MAX_API_BODY: usize = 1024 * 1024;",
+      "max_discard_line": "const MAX_DISCARD_BODY_BYTES: u64 = 64 * 1024 * 1024;",
+      "buffer_none_on_overflow": true,
+      "router_sha256": "7bd56c6c351664d81660e8d119fb34a80a9d2e37e41049a015c93be5287321b9"
+    },
+    "inst1_ipv6_127only_whitelist": {
+      "status": 403,
+      "body": "Forbidden: IP not allowed",
+      "error": null
+    },
+    "inst1_logs_metrics": {
+      "logs_status": 200,
+      "logs_sample": "{\"items\":[{\"instanceId\":\"d95b4b3b-01f2-4924-87bf-e11567b2bead\",\"level\":\"info\",\"message\":\"proxy access\",\"module\":\"proxy\",\"ts\":\"2026-12-21T08:01:37.148Z\"},{\"instanceId\":\"d95b4b3b-01f2-4924-87bf-e11567b2bead\",\"level\":\"info\",\"message\":\"proxy access\",\"module\":\"proxy\",\"ts\":\"2026-12-21T08:01:37.112Z\"},{\"clientId\":\"t111-c1\",\"instanceId\":\"d95b4b3b-01f2-4924-87bf-e11567b2bead\",\"level\":\"info\",\"message\":\"tunnel client authenticated\",\"module\":\"tunnel\",\"ts\":\"2026-12-21T08:01:36.949Z\"},{\"clientId\":\"t111-c1\",\"instanceId\":\"d95b4b3b-01f2-4924-87bf-e11567b2bead\",\"level\":\"info\",\"message\":\"tunnel client added to pool\",\"module\":\"proxy\",\"ts\":\"2026-12-21T08:01:36.949Z\"},{\"instanceId\":\"d95b4b3b-01f2-4924-87bf-e11567b2bead\",\"level\":\"info\",\"message\":\"proxy listener started\",\"module\":\"proxy\",\"ts\":\"2026-12-21T08:01:36.747Z\"},{\"instanceId\":\"d95b4b3b-01f2-4924-87bf-e11567b2bead\",\"level\":\"info\",\"message\":\"tunnel listen",
+      "metrics_instance_status": 200,
+      "metrics_global_status": 200,
+      "snapshot_keys": {
+        "instance": [
+          "buckets",
+          "deltas",
+          "enabled",
+          "errorsByCategory",
+          "gaugePeaks",
+          "gauges",
+          "instances",
+          "intervalSeconds",
+          "ips",
+          "ipsFromPreviousPeriod",
+          "methods",
+          "paths",
+          "pathsFromPreviousPeriod",
+          "process",
+          "rates",
+          "requestSeries",
+          "role",
+          "sseSeries",
+          "statusClasses",
+          "storage",
+          "totals",
+          "trends",
+          "ts",
+          "tunnel",
+          "uptimeSeconds"
+        ],
+        "instance_ips": [
+          {
+            "blocked": 0,
+            "errors": 0,
+            "inFlight": 0,
+            "ip": "127.0.0.1",
+            "requestBytes": 0,
+            "requests": 1,
+            "responseBytes": 22
+          },
+          {
+            "blocked": 1,
+            "errors": 0,
+            "inFlight": 0,
+            "ip": "::1",
+            "requestBytes": 0,
+            "requests": 0,
+            "responseBytes": 0
+          }
+        ],
+        "global": [
+          "buckets",
+          "deltas",
+          "enabled",
+          "errorsByCategory",
+          "gaugePeaks",
+          "gauges",
+          "instances",
+          "intervalSeconds",
+          "ips",
+          "ipsFromPreviousPeriod",
+          "methods",
+          "paths",
+          "pathsFromPreviousPeriod",
+          "process",
+          "rates",
+          "requestSeries",
+          "role",
+          "sseSeries",
+          "statusClasses",
+          "storage",
+          "totals",
+          "trends",
+          "ts",
+          "tunnel",
+          "uptimeSeconds"
+        ],
+        "global_ips": [
+          {
+            "blocked": 0,
+            "errors": 0,
+            "inFlight": 0,
+            "ip": "127.0.0.1",
+            "requestBytes": 0,
+            "requests": 2,
+            "responseBytes": 44
+          },
+          {
+            "blocked": 1,
+            "errors": 0,
+            "inFlight": 0,
+            "ip": "::1",
+            "requestBytes": 0,
+            "requests": 1,
+            "responseBytes": 22
+          }
+        ]
+      },
+      "ip_in_metrics": true,
+      "log_source_lines": [
+        "2026-12-21T08:01:36.949471Z  INFO tunnel: tunnel client authenticated instance_id=d95b4b3b-01f2-4924-87bf-e11567b2bead client_id=\"t111-c1\" remote_ip=::ffff:127.0.0.1 connected_clients=1",
+        "2026-12-21T08:01:36.958688Z  INFO tunnel: tunnel client authenticated instance_id=3c288ffb-6628-46eb-9a7f-7a4710b91977 client_id=\"t111-c2\" remote_ip=::ffff:127.0.0.1 connected_clients=1",
+        "2026-12-21T08:01:37.112052Z  INFO proxy: proxy access instance_id=d95b4b3b-01f2-4924-87bf-e11567b2bead method=GET path=/ok status=200 duration_ms=17 bytes=22 client_ip=127.0.0.1 blocked=false aborted=false",
+        "2026-12-21T08:01:37.148821Z  INFO proxy: proxy access instance_id=d95b4b3b-01f2-4924-87bf-e11567b2bead method=GET path=/ok status=403 duration_ms=0 bytes=25 client_ip=::1 blocked=true aborted=false",
+        "2026-12-21T08:01:37.189801Z  INFO proxy: proxy access instance_id=3c288ffb-6628-46eb-9a7f-7a4710b91977 method=GET path=/ok status=200 duration_ms=16 bytes=22 client_ip=127.0.0.1 blocked=false aborted=false",
+        "2026-12-21T08:01:37.221420Z  INFO proxy: proxy access instance_id=3c288ffb-6628-46eb-9a7f-7a4710b91977 method=GET path=/ok status=200 duration_ms=2 bytes=22 client_ip=::1 blocked=false aborted=false"
+      ]
+    },
+    "rotate_old_client_disconnect": {
+      "old_client_exit": 2,
+      "disconnect_elapsed_s": 1.046,
+      "view_after": {
+        "connectedClients": 0,
+        "lastError": null,
+        "since": "2026-12-21T08:01:36.814Z",
+        "state": "running"
+      }
+    },
+    "logLevel_debug": {
+      "api_debug_count": 33,
+      "file_debug_count": 0,
+      "sample": [
+        {
+          "instanceId": "687ca46d-9eca-4f80-83c3-150e41f5512a",
+          "level": "info",
+          "message": "instance proxy servers stopped",
+          "module": "proxy",
+          "ts": "2026-12-21T08:01:40.221Z"
+        },
+        {
+          "instanceId": "687ca46d-9eca-4f80-83c3-150e41f5512a",
+          "level": "debug",
+          "message": "tunnel accept loop stopped",
+          "module": "tunnel",
+          "ts": "2026-12-21T08:01:40.221Z"
+        }
+      ],
+      "file_sample": []
+    },
+    "logLevel_error_suppression": {
+      "appended_nonerror_after_patch": [],
+      "count": 0
+    },
+    "instances_json_shape": {
+      "top_keys": [
+        "version",
+        "instances"
+      ],
+      "items_key": "instances"
+    },
+    "instances_after_ops": [
+      {
+        "name": "t111-a",
+        "desiredState": "running",
+        "has_new_token": false
+      },
+      {
+        "name": "t111-b",
+        "desiredState": "running",
+        "has_new_token": true
+      }
+    ],
+    "shutdown_A": {
+      "signal": {
+        "rc": 0,
+        "stdout": "GENERATE_CTRL_C ok=True err=0 target_pid=26924",
+        "stderr": ""
+      },
+      "exit_code": 0,
+      "elapsed_s": 1.431,
+      "inflight_status": 200,
+      "inflight_body": "T111-TARGET-OK:GET:/slow",
+      "inflight_error": null,
+      "stdout_tail": [
+        "2026-12-21T08:01:42.494087Z  INFO httpx_server::bootstrap: 收到退出信号，开始优雅关闭",
+        "2026-12-21T08:01:42.494387Z  INFO proxy: instance proxy stop requested instance_id=d95b4b3b-01f2-4924-87bf-e11567b2bead",
+        "2026-12-21T08:01:42.494393Z  INFO proxy: instance proxy stop requested instance_id=3c288ffb-6628-46eb-9a7f-7a4710b91977",
+        "2026-12-21T08:01:42.494456Z  INFO proxy: closed all tunnel clients instance_id=3c288ffb-6628-46eb-9a7f-7a4710b91977 closed_clients=1",
+        "2026-12-21T08:01:42.494467Z  INFO tunnel: tunnel client disconnected instance_id=3c288ffb-6628-46eb-9a7f-7a4710b91977 client_id=\"t111-new\" remote_ip=::ffff:127.0.0.1 connected_clients=0",
+        "2026-12-21T08:01:42.494553Z  INFO proxy: instance proxy servers stopped instance_id=3c288ffb-6628-46eb-9a7f-7a4710b91977 idle=true",
+        "2026-12-21T08:01:43.433223Z  INFO proxy: proxy access instance_id=d95b4b3b-01f2-4924-87bf-e11567b2bead method=GET path=/slow status=200 duration_ms=1503 bytes=24 client_ip=127.0.0.1 blocked=false aborted=false",
+        "2026-12-21T08:01:43.433439Z  INFO proxy: closed all tunnel clients instance_id=d95b4b3b-01f2-4924-87bf-e11567b2bead closed_clients=1",
+        "2026-12-21T08:01:43.433468Z  INFO tunnel: tunnel client disconnected instance_id=d95b4b3b-01f2-4924-87bf-e11567b2bead client_id=\"t111-c1\" remote_ip=::ffff:127.0.0.1 connected_clients=0",
+        "2026-12-21T08:01:43.433636Z  INFO proxy: instance proxy servers stopped instance_id=d95b4b3b-01f2-4924-87bf-e11567b2bead idle=true",
+        "2026-12-21T08:01:43.483511Z  INFO httpx_server::bootstrap: 实例并行关闭阶段完成 elapsed_ms=989 stopped=2",
+        "2026-12-21T08:01:43.694820Z  INFO httpx_server::bootstrap: httpx-server 已关闭"
+      ],
+      "stderr_bytes": 0,
+      "instances_after": [
+        {
+          "name": "t111-a",
+          "desiredState": "stopped"
+        },
+        {
+          "name": "t111-b",
+          "desiredState": "stopped"
+        }
+      ],
+      "stop_audit_count": 3,
+      "metrics_before": {
+        "size": 4096,
+        "sha256": "1826b4fb392425da2a0063f7e423e0507a477e3b7c1219d8992dbad0781a5e1b"
+      },
+      "metrics_after": {
+        "size": 118784,
+        "sha256": "e71e159462e14db101c5094507cbe2ba63ce7a8e37069462815565de6d4c3c73"
+      },
+      "logs_tail": [
+        "{\"ts\":\"2026-12-21T08:01:42.494Z\",\"level\":\"info\",\"module\":\"httpx_server::bootstrap\",\"message\":\"收到退出信号，开始优雅关闭\"}",
+        "{\"ts\":\"2026-12-21T08:01:42.494Z\",\"level\":\"info\",\"module\":\"proxy\",\"message\":\"instance proxy stop requested\",\"instanceId\":\"d95b4b3b-01f2-4924-87bf-e11567b2bead\"}",
+        "{\"ts\":\"2026-12-21T08:01:42.494Z\",\"level\":\"info\",\"module\":\"proxy\",\"message\":\"instance proxy stop requested\",\"instanceId\":\"3c288ffb-6628-46eb-9a7f-7a4710b91977\"}",
+        "{\"ts\":\"2026-12-21T08:01:42.494Z\",\"level\":\"info\",\"module\":\"proxy\",\"message\":\"closed all tunnel clients\",\"instanceId\":\"3c288ffb-6628-46eb-9a7f-7a4710b91977\"}",
+        "{\"ts\":\"2026-12-21T08:01:42.494Z\",\"level\":\"info\",\"module\":\"tunnel\",\"message\":\"tunnel client disconnected\",\"instanceId\":\"3c288ffb-6628-46eb-9a7f-7a4710b91977\",\"clientId\":\"t111-new\"}",
+        "{\"ts\":\"2026-12-21T08:01:42.494Z\",\"level\":\"info\",\"module\":\"proxy\",\"message\":\"instance proxy servers stopped\",\"instanceId\":\"3c288ffb-6628-46eb-9a7f-7a4710b91977\"}",
+        "{\"ts\":\"2026-12-21T08:01:43.433Z\",\"level\":\"info\",\"module\":\"proxy\",\"message\":\"proxy access\",\"instanceId\":\"d95b4b3b-01f2-4924-87bf-e11567b2bead\"}",
+        "{\"ts\":\"2026-12-21T08:01:43.433Z\",\"level\":\"info\",\"module\":\"proxy\",\"message\":\"closed all tunnel clients\",\"instanceId\":\"d95b4b3b-01f2-4924-87bf-e11567b2bead\"}",
+        "{\"ts\":\"2026-12-21T08:01:43.433Z\",\"level\":\"info\",\"module\":\"tunnel\",\"message\":\"tunnel client disconnected\",\"instanceId\":\"d95b4b3b-01f2-4924-87bf-e11567b2bead\",\"clientId\":\"t111-c1\"}",
+        "{\"ts\":\"2026-12-21T08:01:43.433Z\",\"level\":\"info\",\"module\":\"proxy\",\"message\":\"instance proxy servers stopped\",\"instanceId\":\"d95b4b3b-01f2-4924-87bf-e11567b2bead\"}",
+        "{\"ts\":\"2026-12-21T08:01:43.483Z\",\"level\":\"info\",\"module\":\"httpx_server::bootstrap\",\"message\":\"实例并行关闭阶段完成\"}",
+        "{\"ts\":\"2026-12-21T08:01:43.694Z\",\"level\":\"info\",\"module\":\"httpx_server::bootstrap\",\"message\":\"httpx-server 已关闭\"}"
+      ]
+    },
+    "adminB": 22180,
+    "auto_resume": {
+      "ready_s": 0.524,
+      "resume_elapsed_s": 0.008,
+      "states": [
+        [
+          "t111-a",
+          "running",
+          "running"
+        ],
+        [
+          "t111-b",
+          "running",
+          "running"
+        ]
+      ]
+    },
+    "shutdown_B": {
+      "signal": {
+        "rc": 0,
+        "stdout": "GENERATE_CTRL_C ok=True err=0 target_pid=12448",
+        "stderr": ""
+      },
+      "exit_code": 0,
+      "elapsed_s": 0.629,
+      "instances_after": [
+        {
+          "name": "t111-a",
+          "desiredState": "stopped"
+        },
+        {
+          "name": "t111-b",
+          "desiredState": "stopped"
+        }
+      ],
+      "stop_audit_count": 5,
+      "ports": {
+        "admin": true,
+        "inst1_proxy": true,
+        "inst1_tunnel": true,
+        "inst2_proxy": true,
+        "inst2_tunnel": true
+      }
+    },
+    "shutdown_C_race": {
+      "signal": {
+        "rc": 0,
+        "stdout": "GENERATE_CTRL_C ok=True err=0 target_pid=39788",
+        "stderr": ""
+      },
+      "exit_code": 0,
+      "elapsed_s": 0.432,
+      "instances_after": [
+        {
+          "name": "t111-a",
+          "desiredState": "stopped"
+        },
+        {
+          "name": "t111-b",
+          "desiredState": "stopped"
+        }
+      ],
+      "ports": {
+        "admin": true,
+        "inst1_proxy": true,
+        "inst1_tunnel": true,
+        "inst2_proxy": true,
+        "inst2_tunnel": true
+      },
+      "stdout_tail": [
+        "2026-12-21T08:01:46.677103Z  INFO tunnel: tunnel listener started instance_id=3c288ffb-6628-46eb-9a7f-7a4710b91977 port=21580",
+        "2026-12-21T08:01:47.016048Z  INFO httpx_server::bootstrap: 收到退出信号，开始优雅关闭",
+        "2026-12-21T08:01:47.016301Z  INFO proxy: instance proxy stop requested instance_id=d95b4b3b-01f2-4924-87bf-e11567b2bead",
+        "2026-12-21T08:01:47.016301Z  INFO proxy: instance proxy stop requested instance_id=3c288ffb-6628-46eb-9a7f-7a4710b91977",
+        "2026-12-21T08:01:47.016438Z  INFO proxy: instance proxy servers stopped instance_id=3c288ffb-6628-46eb-9a7f-7a4710b91977 idle=true",
+        "2026-12-21T08:01:47.016438Z  INFO proxy: instance proxy servers stopped instance_id=d95b4b3b-01f2-4924-87bf-e11567b2bead idle=true",
+        "2026-12-21T08:01:47.115222Z  INFO httpx_server::bootstrap: 实例并行关闭阶段完成 elapsed_ms=98 stopped=2",
+        "2026-12-21T08:01:47.138284Z  INFO httpx_server::bootstrap: httpx-server 已关闭"
+      ]
+    }
+  },
+  "complete": true,
+  "frozen_bins": {
+    "httpx-server.exe": {
+      "size": 9878528,
+      "sha256": "c280bff650acb046583afc4bed165d47a8d082d00528182a4f133be787f494aa"
+    },
+    "httpx-client.exe": {
+      "size": 5801984,
+      "sha256": "7a05a6998dcf19fd8bee43264abb89fe4525666d3187d5ddc3d7cb500e667c7b"
+    }
+  }
+}

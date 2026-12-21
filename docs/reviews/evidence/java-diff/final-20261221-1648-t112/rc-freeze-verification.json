@@ -1,0 +1,21 @@
+{
+  "capturedAt": "2026-12-21T16:52:08+08:00",
+  "t111Snapshot": "docs/reviews/evidence/t111-wp11/snapshot-after-docs.json",
+  "server34RootScriptsReadmeFiles": 39,
+  "diffVsT111": [],
+  "webOutFiles": 65,
+  "webOutBytes": 1087962,
+  "webOutAggregate": "d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f",
+  "releaseServer": {
+    "size": 9878528,
+    "mtime": "2026-12-21T15:09:25+08:00",
+    "sha256": "c280bff650acb046583afc4bed165d47a8d082d00528182a4f133be787f494aa"
+  },
+  "releaseClient": {
+    "size": 5801984,
+    "mtime": "2026-12-21T13:10:34+08:00",
+    "sha256": "7a05a6998dcf19fd8bee43264abb89fe4525666d3187d5ddc3d7cb500e667c7b"
+  },
+  "originHead": "d64ae14ab4fcba4422797012d37c149a50881614",
+  "originStatus": "''"
+}

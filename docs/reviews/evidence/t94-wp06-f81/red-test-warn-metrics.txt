@@ -1,0 +1,22 @@
+   Compiling httpx-proxy v0.1.0 (D:\proxy\new\docs\reviews\evidence\t94-wp06-f81\red-copy\crates\httpx-proxy)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.84s
+     Running tests\proxy_e2e.rs (D:\proxy\new\docs\reviews\evidence\t94-wp06-f81\red-target\debug\build\httpx-proxy/5d1f98cfedd5a702\out\proxy_e2e-5d1f98cfedd5a702.exe)
+
+running 1 test
+test pending_preauth_tunnel_connections_evicted_or_cancelled_do_not_count_tunnel_client_errors ... FAILED
+
+failures:
+
+---- pending_preauth_tunnel_connections_evicted_or_cancelled_do_not_count_tunnel_client_errors stdout ----
+
+thread 'pending_preauth_tunnel_connections_evicted_or_cancelled_do_not_count_tunnel_client_errors' (11016) panicked at crates\httpx-proxy\tests\proxy_e2e.rs:3455:5:
+evicted pre-auth tunnel connection must not warn/error: [CapturedLog { level: Level(Warn), target: "tunnel", message: "tunnel client rejected" }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    pending_preauth_tunnel_connections_evicted_or_cancelled_do_not_count_tunnel_client_errors
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.47s
+
+error: test failed, to rerun pass `-p httpx-proxy --test proxy_e2e`

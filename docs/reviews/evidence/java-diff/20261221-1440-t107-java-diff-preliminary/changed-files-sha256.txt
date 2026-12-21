@@ -1,0 +1,6 @@
+# t107 changed files 2026-12-21T14:47:41+08:00
+8ff3f075d90af9296121abe24b3c7d3dd2e540a0927ddb93af73ccf710e16cb9    72024  tests/acceptance/java_diff_e2e.py
+7a26330f8640de688701c6d877ffc5ac04bc8fea7b7a9f992e6ed976d7c883ec    68829  tests/acceptance/java_diff_runner.py
+389b1c1b253e5072395700ef99f949f0e5fbc7cc37a428aef5cdf656fb6b2ec8    34519  tests/acceptance/README.md
+b399617cb04adb5d232a9aa9b88a7a895b279c5c234af54c57b2ce60c21bcc85   391322  docs/test-plan.md
+a06f9833b1a49bed0d6b08b08bef04b2064986d915d3cd0c8e717d5170a3eba2    19573  docs/reports/java-diff-e2e-report.md

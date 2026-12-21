@@ -1,0 +1,8 @@
+phase=post-final time=2026-12-20T23:38:50+08:00
+manifest_sha256=d07efdfe7a318927ad12b172ec256fb3b41a92c0ecce715d813dc91a41371501 entries=27
+checked=27 bad=0 missing=0 []
+crates_files=20 scripts=['cargo.ps1', 'verify.ps1'] httpx_tls_error_rs=False httpx_tls_src=['lib.rs']
+RESULT OK
+Cargo.lock size=576 sha256=3013b98a035bfc4d3885de18787e40ac811947f79f729a123d8b6fdc5defc3f2
+crates/httpx-tls/Cargo.toml size=785 sha256=f8baab558c8a59aff781b5ca92d8335ca9a4191062f52a74858102caa667408b
+crates/httpx-tls/src/lib.rs size=349 sha256=2289a1afc34bcf34148e30f9acd476f5bbec584b20cf87f7c1bc15d588df67af

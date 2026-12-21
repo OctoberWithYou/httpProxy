@@ -1,0 +1,30 @@
+# Rust build output (workspace root target/)
+/target
+**/*.rs.bk
+
+# Next.js / Node (web/)
+web/node_modules
+web/.next
+web/out
+*.tsbuildinfo
+
+# Runtime data (default dataDir), logs and metrics databases
+/data/
+*.log
+metrics*.db*
+*.db-journal
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+
+# Test / tooling artifacts (generated only; never sources or lock files)
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+artifacts/
+test-results/
+playwright-report/
+
+# NOTE: Cargo.lock, web/package-lock.json and docs/ MUST stay tracked (do not ignore them).

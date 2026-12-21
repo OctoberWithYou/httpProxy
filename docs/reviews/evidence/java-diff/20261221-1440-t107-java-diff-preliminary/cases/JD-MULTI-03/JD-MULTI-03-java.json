@@ -1,0 +1,39 @@
+{
+  "id": "JD-MULTI-03",
+  "side": "java",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "reconnect_recovers": false,
+      "proxy_recovers": false,
+      "requests_ok": true
+    },
+    "raw": {
+      "driver": "multi_client",
+      "scenario": "kill_active_client_reconnect",
+      "side": "java",
+      "sequence": [
+        {
+          "label": "before_kill",
+          "status": 200,
+          "body": "0123456789",
+          "error": null,
+          "elapsed_ms": 203.0
+        },
+        {
+          "label": "takeover_exception",
+          "error": "StackError('extra java client takeover handshake failed: 2026-12-21 14:46:00.251 [main] INFO  com.httpproxy.CompressionConfig - 压缩级别已更新: 12 -> 3, 窗口=512KB, 活动连接=0\\n2026-12-21 14:46:00.257 [main] INFO  com.httpproxy.CompressionConfig - 压缩配置热更新已启动: 文件=compression-level.txt, 轮询=10000ms\\n2026-12-21 14:46:00.258 [main] INFO  com.httpproxy.HttpProxyApplication - Starting client...\\n2026-12-21 14:46:00.748 [main] INFO  com.httpproxy.monitor.Monitor - 指标监控已启动: 角色=client, 周期=10s, 文件=D:\\\\proxy\\\\new\\\\tests\\\\artifacts\\\\20261221-1440-t107-java-diff-preliminary\\\\java-diff\\\\work\\\\java-work\\\\metrics.log, 数据库=D:\\\\proxy\\\\new\\\\tests\\\\artifacts\\\\20261221-1440-t107-java-diff-preliminary\\\\java-diff\\\\work\\\\java-work\\\\metrics\\\\metrics.db\\n2026-12-21 14:46:00.760 [main] INFO  com.httpproxy.Client - Starting SSL Client (SSLSocket mode)\\n2026-12-21 14:46:00.765 [main] INFO  com.httpproxy.Client - Connecting to 127.0.0.1:11174...\\n')"
+        }
+      ]
+    },
+    "elapsed_ms": 3823.3,
+    "stack": {
+      "side": "java",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1440-t107-java-diff-preliminary\\java-diff\\cases\\JD-MULTI-03",
+      "target_port": 14353,
+      "httpsPort": 11173,
+      "tcpPort": 11174
+    },
+    "error": null
+  }
+}

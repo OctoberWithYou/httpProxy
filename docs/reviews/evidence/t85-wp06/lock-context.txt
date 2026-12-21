@@ -1,0 +1,6 @@
+# at 2026-12-21T10:56:37+08:00
+t81 record / task note: Cargo.lock 56,488B/239/4cc3f2ee… at t81 time (10:28:13), from parallel WP-09 httpx-server auth deps argon2/rand/sha2/hex; t78 time 50,958B/215/37f773e4…; not proxy/t80.
+TSE snapshot 10:51:53: root Cargo.lock=56635B? see below; actual at snapshot was 56,635B/239/5bf4805269f343a17757f9250e0682c1a9674a3d97f40a3aadddbb8885fa877b mtime 10:45:18 (already moved from 56,488/4cc3f2ee during parallel workspace resolution; package count 239 unchanged).
+final root Cargo.lock: 56635 B / 239 packages / 5bf4805269f343a17757f9250e0682c1a9674a3d97f40a3aadddbb8885fa877b / mtime 2026-12-21T10:45:18
+root Cargo.toml: 4,757B/1918f5735c84569399377948486dd2aebb565ccf4a8b08a731f8661dad6a2ce7 (mtime 22:40:03) unchanged; crates/httpx-proxy/Cargo.toml: 1,347B/625b47e81fa9a7b5… unchanged.
+TSE did not edit manifests or Cargo.lock; root lock belongs to workspace/parallel WP work, not WP-06 7-file snapshot and not attributable to proxy/t80.

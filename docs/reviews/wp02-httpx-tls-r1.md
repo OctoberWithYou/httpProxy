@@ -1,0 +1,98 @@
+# Review Record — t27 · WP-02 `httpx-tls` SE 评审（round 1）
+
+| 项 | 内容 |
+|---|---|
+| 被评审任务 | `t9` WP-02 `httpx-tls`：服务端 TLS 材料与客户端/目标 TLS 配置（owner：backend-core，attempt 2 completed） |
+| 评审任务 | `t27`（WP-02 SE 架构/代码质量评审，kind=review，round 1；reviewer：SE，attempt `de1ff10a-c742-455e-a91a-ce833a9cfc19`） |
+| 评审日期 | 2026-12-20 |
+| 适用门禁 | [`quality-gate.md`](../quality-gate.md) v1.0（三签：owner 自检 → SE review → TSE 验证 → PM 最终签署；RQ-01…RQ-15/DQ/TQ）；WP-02 合同见 [`wbs-wave2.md`](../wbs-wave2.md) WP-02、[`architecture.md`](../architecture.md) §3.2/§4/§5.4/§5.5、[`config.md`](../config.md) §3/§8、[`requirements.md`](../requirements.md) R-04/R-53/R-84 |
+| 被评快照 | `crates/httpx-tls/Cargo.toml` 1,195B `9d8776f421bc…`；`src/lib.rs` 5,709B `64bf8d528dff…`；`src/error.rs` 7,616B `ad8fa6b6e474…`；`src/server.rs` 16,915B `34e6bb589c8f…`；`src/client.rs` 12,230B `1d64321a3508…`；`tests/tls_helpers.rs` 53,179B `2bff64adfe9d…`（6 文件 SHA-256/大小与 t9 自检报告一致）；`Cargo.lock` 27,434B / 122 包 / SHA-256 `ebff5aae8075f5d5d446e7e5b8758913871f428c7d55f26ac19011c5d9f56f23`（cargo 自动更新，与 t9 报告一致） |
+| `origin` 状态 | 评审前后 `git -C D:\proxy\origin status --porcelain` 空、`diff --stat` 空、`HEAD=d64ae14ab4fcba4422797012d37c149a50881614` 未变；评审只写入 `new/docs/reviews/`，未修改 `crates/httpx-tls/**`、`Cargo.lock` 或 `origin/` |
+
+## 1. 结论
+
+- **SE review（round 1）：`verdict = needs_revision`（不通过，退回修复后 round 2 复审）。**
+- `httpx-tls` 主体实现质量很高：18 个集成测试全部通过（+ 1 doctest）、`fmt`/`clippy -D warnings`/`rustdoc -D warnings` 全绿、依赖方向/ring-only 无 aws-lc/reqwest、无 `unsafe`/`unwrap`/`expect`/`panic`/`todo!` 于生产代码、模块与公共 API 文档、why 注释、错误类型化、私钥不泄露、自签不覆盖/残缺拒绝/回滚、TLS 1.3/1.2、native roots/自定义 CA/主机名/`insecure` 语义与目标侧 ALPN 等均实现扎实，测试覆盖全面。
+- **阻断 `pass` 的 finding**：
+  - **F-01（medium）** 自签证书**有效期不符合 config.md §8 的 3650 天约定**：`server.rs::generate_and_store_self_signed` 调用 `rcgen::CertificateParams::new(subject_alt_names)` 后只设置了 `distinguished_name`，从未设置 `not_before`/`not_after`；rcgen 0.14.12 的 `CertificateParams::new` 使用 `..Default::default()`，默认有效期为 **1975-01-01 至 4096-01-01**（约 2121 年），并非 3650 天；现有 18 个测试只断言 SAN/PKCS#8/复用/0600 等，**未解析或断言任何有效期**，因此测试全绿未发现该偏差。需显式设置有效期并补测试。
+- **同批修复的 low findings**：
+  - **F-02（low）** config.md §8 要求“密钥 ECDSA P-256（或 RSA 2048，实现固定并在 README 记录）”；实现已固定 ECDSA P-256（`PKCS_ECDSA_P256_SHA256`，`rcgen`），但根 `README.md` TLS 小节（L208）未记录密钥算法与有效期（也未记录 3650 天/自签策略）。需在 README 记录（若涉及根 README 范围，由 PM/backend-control 协调）。
+  - **F-03（low）** config.md §8 对自签材料损坏/不配对要求“启动失败（提示删除两文件以重新生成）”；当前 `load_or_generate_self_signed` 在文件已存在但损坏/不配对时直接返回 `NoCertificates`/`InvalidCertificatePem`/`InvalidPrivateKeyPem`/`InvalidMaterial`，错误消息只有路径/解析原因，**没有提示删除 `self-signed.crt` 与 `self-signed.key` 后重试**，也没有标明这是自签自动材料；行为（失败、不覆盖）正确，但缺少契约要求的恢复指引。
+- 无 blocker/high finding。三签状态：SE 签（round 1）= needs_revision；TSE 验证未启动；PM 未签署；Gate = **NOT PASSED**。修复后新建 `wp02-httpx-tls-r2.md`（round 2）复审（不覆盖本记录）。
+
+## 2. SE 独立复测证据（`D:\proxy\new`，Windows PowerShell 5.1，官方 `scripts\cargo.ps1` 子进程形式）
+
+| 检查 | 命令 | 实测结果 |
+|---|---|---|
+| 测试（WP-02 合同 verify） | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\cargo.ps1 test -p httpx-tls` | **exit 0**；`Running tests\tls_helpers.rs`：**18 passed; 0 failed; 0 ignored**（0.19s）；Doc-tests `httpx_tls`：**1 passed**（lib.rs 示例 compile）；全部 18 个 test 名称与 t9 报告一致（自签生成/复用、残缺/损坏不覆盖、配置对相对/绝对路径、只读校验、空/单字段、坏 PEM、不配对、server_name、init_crypto、insecure 接受自签/跳过主机名、默认拒绝自签、自定义 CA 校验链+主机名、自签全 SAN 信任、非法 CA 拒绝且 insecure 忽略、TLS1.3/TLS1.2 握手、目标侧默认拒绝自签+insecure 协商 http/1.1、target 非法主机即使 insecure 也拒绝） |
+| 格式化（crate 范围） | `... scripts\cargo.ps1 fmt -p httpx-tls -- --check` | exit 0（无 diff）。注：**workspace 全量 `fmt --all -- --check` 当前 exit 1，diff 位于 `crates/httpx-types/src/config.rs:188` 附近（WP-01 backend-control 在途，mtime 23:52:19）**，不属 t9/WP-02 范围，不计入本评审 finding；已在本记录 §5 观察项提示 PM/backend-control，WP-01 评审前必须修好 |
+| Clippy 严格 | `... scripts\cargo.ps1 clippy -p httpx-tls --all-targets -- -D warnings` | exit 0，零 warning/零 error（`Finished dev profile`） |
+| Rustdoc 严格 | `RUSTDOCFLAGS='-D warnings'` + `... scripts\cargo.ps1 doc --no-deps -p httpx-tls` | exit 0，无 warning（公开 API/模块文档齐全，`#![warn(missing_docs)]` 未产生告警） |
+| 依赖树（aws-lc/reqwest 禁止） | `... scripts\cargo.ps1 tree -p httpx-tls --prefix none` | 115 行；`aws-lc` 匹配 **0**、`reqwest` 匹配 **0**；含 `rustls v0.23.49`、`ring v0.17.14`、`tokio-rustls v0.26.6`、`rcgen v0.14.12`、`rustls-native-certs v0.8.5`、`rustls-pemfile v2.2.0`、`thiserror v2.0.21`；`x509-parser v0.18.1` 仅测试树（dev-dependency）。生产树 `-e normal --depth 1`：仅 `rcgen`、`rustls`、`rustls-native-certs`、`rustls-pemfile`、`thiserror`、`tokio-rustls`（ring 经 rustls 传递），无 aws-lc/reqwest、无内部 crate 依赖（符合 architecture §4.1：httpx-tls 仅可依赖 httpx-types，本 WP 未用内部类型） |
+| 生产源码扫描 | `Select-String crates/httpx-tls/src/*.rs -Pattern 'unwrap|expect|panic!|todo!|unimplemented!|unreachable!|dbg!|println!|eprintln!|TODO|FIXME'` | **0 命中**；`#![forbid(unsafe_code)]`、`#![warn(missing_docs)]`（lib.rs:46-47）；唯一 `#[allow(deprecated, reason=...)]` 在 lib.rs:96-101（ring::default_provider 在 rustls 0.23.49 被弃用，局部 allow + 详细 why 注释）；测试中 `#[allow(deprecated, reason=...)]` 仅 `tests/tls_helpers.rs:146-152` 的 `test_ring_provider()` 亦带充分原因；无 TODO/FIXME/占位/死代码/调试输出 |
+| 快照一致性 | `Get-FileHash` 6 文件 + `Cargo.lock` | 6 文件 SHA-256/大小与 t9 报告一致；`Cargo.lock` 27,434B/122 包/`ebff5aae…` 一致；`Cargo.toml` 继承 workspace 依赖（rcgen/rustls/rustls-native-certs/rustls-pemfile/thiserror/tokio-rustls；dev: tokio、x509-parser="0.18" 直接声明且注释理由——README 允许 crate 专用依赖直接声明），保留 `[lints] workspace = true` |
+| F-01 事实核对（有效期） | 阅读 `server.rs:245-294`、`tests/tls_helpers.rs:324-381`、rcgen 0.14.12 注册表源码 `src/certificate.rs` | `server.rs:266-273` 仅 `CertificateParams::new(subject_alt_names)` + `distinguished_name`（CN），未赋值 `not_before`/`not_after`；rcgen 0.14.12 `CertificateParams::new` 返回 `CertificateParams { subject_alt_names, ..Default::default() }`（L111-133），`Default` 中 `not_before = date_time_ymd(1975, 1, 1)`、`not_after = date_time_ymd(4096, 1, 1)`（L81-90）→ **实际自签有效期 1975-01-01..4096-01-01，而非 config.md §8 的 3650 天**；测试 `assert_self_signed_sans`（L291-320）只检查 SAN 三项，生成/复用测试未读取 validity；全测试文件无 `not_after`/`not_before`/`3650`/有效期断言 |
+| origin/边界 | `git -C D:\proxy\origin status/diff/rev-parse` | status 空、diff 空、HEAD=`d64ae14ab4fcba4422797012d37c149a50881614` 未变 |
+
+## 3. 逐项评审结论（WP-02 合同 + architecture/config/quality-gate）
+
+| 检查项 | 结论 | 依据 |
+|---|---|---|
+| 依赖方向/workspace 继承/禁止项 | **通过** | `Cargo.toml` 仅外部 workspace 依赖；无内部 crate 依赖（未用 httpx-types 类型，符合“只允许依赖 httpx-types”）；`x509-parser 0.18` 仅 dev-dependency 且注释仅用于测试 SAN；生产树仅 ring/rustls/tokio-rustls/rcgen/rustls-native-certs/rustls-pemfile/thiserror；`aws-lc`/`reqwest` 0 匹配；`[lints] workspace = true` 保留 |
+| `lib.rs`：crate/模块文档、公共 API、ring provider、`init_crypto` | **通过** | 模块文档完整说明三类能力、加密提供者/协议版本、不变量、示例（doctest 通过）；`pub mod client/error/server` + re-export；`PROTOCOL_VERSIONS = [TLS13, TLS12]`（无 TLS1.1 及更早）；所有 `ServerConfig`/`ClientConfig` 均 `builder_with_provider(ring_provider())` 显式绑定 ring，不依赖全局默认；`init_crypto()` 幂等且保留既有安装，注释解释为何忽略 `Err`；`ring_provider_owned` 的 deprecated allow 局部、带 reason 与详细 why 注释；`#![forbid(unsafe_code)]`、`#![warn(missing_docs)]` |
+| 服务端材料加载：配置 PEM 相对/绝对路径、配对校验、只读 | **通过** | `load_or_generate_server_tls(Some,Some)`：`resolve_configured_path` 相对 `data_dir`/绝对原样，空串→`EmptyCertPath/EmptyKeyPath`；`fs::read` 失败映射 `ReadCertificate/ReadPrivateKey`；仅 `(Some,None)/(None,Some)`→`IncompletePair`；`parse_certificates` 保持叶→中间顺序并区分 PEM 语法错/无证书；`parse_private_key` 支持 PKCS#8/PKCS#1/SEC1（`rustls_pemfile::private_key`）；`build_server_config` 的 `with_single_cert` 校验配对并映射 `InvalidMaterial`；`validate_server_tls_pair` 只读（不创建目录/文件），复用同一校验路径；测试覆盖相对/绝对、只读、空/单字段、缺失/坏 PEM、不配对且不改写文件 |
+| 服务端自签：路径、SAN、密钥算法、PKCS#8、0600、不覆盖、残缺/损坏报错、回滚 | **基本通过（F-01 有效期不符；F-03 错误提示缺删除指引）** | 路径 `<dataDir>/tls/self-signed.crt|key` 正确；SAN `localhost/127.0.0.1/::1` 由 rcgen 编码并由测试用 x509-parser 断言“恰为”；ECDSA P-256（`PKCS_ECDSA_P256_SHA256`）；私钥 PKCS#8 PEM（`serialize_pem`）且 Unix `create_new` + mode 0600（测试断言）；两文件都存在才复用（不重写、mtime/字节不变）；只存在其一→`PartialSelfSigned` 不补写；坏 PEM/不配对→错误且不覆盖；`create_new(true)` 防并发覆盖；先写 key 后写 cert，cert 失败/写入中途失败尽力删除本次创建的文件回滚；生成后回读校验。**不符合**：有效期使用 rcgen 默认 1975–4096（F-01）。**改进项**：错误无“删除两文件后重试”指引（F-03） |
+| `ServerTlsMaterial`/acceptor：TLS 1.3/1.2、ring、无 client auth、共享 | **通过** | `ServerConfig::builder_with_provider(ring_provider()).with_protocol_versions(&[TLS13,TLS12])` + `with_no_client_auth()`；`TlsAcceptor::from(Arc::new(config))` 可 Clone 共享；`cert_path`/`key_path` 仅路径、`generated_self_signed` 语义明确；测试 TLS1.3 默认握手与仅 TLS1.2 客户端握手均断言实际 `protocol_version()` |
+| 客户端 `build_client_tls_connector`：native roots / 自定义 CA 替换 / 主机名校验 / insecure 显式语义 | **通过** | 先 `server_name(server_host)?` 校验主机名；默认 `load_native_roots()`（`rustls_native_certs`，加入所有可解析根；全部不可用才 `NativeRootsUnavailable`；忽略个别不可解析项有注释）；`tls_ca Some` → `load_custom_roots` 严格（读取失败 `ReadCaFile`、任一区块 PEM/DER 无效 `InvalidCaPem`、无证书 `NoCaCertificates`），仅以自定义根构建 `RootCertStore`（替换系统根），仍由 rustls 校验证书链/有效期/主机名；`insecure=true` 仅用 `InsecureServerVerifier`（`verify_server_cert` 无条件成功），不读取 `tls_ca`、不访问系统根；**保留 TLS1.2/1.3 握手签名校验**（`verify_tls12_signature`/`verify_tls13_signature` + ring provider 算法表），比“全部放行”的最低要求更安全；有 what/why 文档；测试覆盖 insecure 接受自签并跳过主机名、默认拒绝自签、自定义 CA 校验链/主机名（DNS/IPv4/IPv6）、自签全 SAN 信任、非法 CA 拒绝且 insecure 忽略 |
+| `server_name` | **通过** | 去首尾空白；`[...]` 内合法 IP（含 IPv6）按 IP 处理；其余 `ServerName::try_from` 接受 DNS/IP；非法/空返回 `InvalidServerName`；测试覆盖 DNS、IPv4、IPv6、方括号 IPv6、空/非法输入；文档说明 IP 用 IP SAN、DNS 用 DNS SAN |
+| 目标侧 `build_target_tls_config` | **通过** | 校验 `target_host`（即使 insecure 也拒绝非法主机，测试覆盖）；默认 `load_native_roots()` 校验链/主机名；`insecure=true` 跳过；`alpn_protocols = ["http/1.1"]`（测试断言默认配置 ALPN 且 insecure 握手协商 http/1.1）；文档明确返回的 `ClientConfig` 不绑定主机名，调用方须用 `server_name(target_host)?`（architecture §9.6 一致；目标侧不支持自定义 CA） |
+| 错误类型化/秘密不泄露/边界 | **通过（F-03 提示缺失）** | `TlsError` 全部变体有文档；消息只含路径/原因/主机名，不含 PEM/私钥内容；`assert_secret_free` 检查不含 `PRIVATE KEY`/PEM 片段（测试用于多类错误）；`ServerTlsMaterial` 仅暴露路径；生成/写入错误映射清晰（`CreateTlsDirectory`/`SelfSignedGeneration`/`WriteSelfSigned`）；`read_or_not_found` 仅 `NotFound` 视为不存在，其它 I/O 错误照常上报；相关测试（残缺/损坏/不配对/坏 CA）均验证文件未被改写。**F-03**：自签已存在但损坏/不配对时未按 config.md §8 提示“删除两文件后重试” |
+| 测试质量与边界覆盖 | **基本通过（有效性断言缺失，随 F-01 补）** | 18 个集成测试 + 1 doctest 全通过；测试完全在 `tokio::io::duplex` 内存流握手（不绑端口/不访问外网），`TempDir` RAII 清理（测试目录在系统临时目录、不写仓库）；真实 rcgen 生成测试 PKI（CA + 叶链），x509-parser 独立解析 SAN；覆盖生成/复用/不覆盖/残缺/损坏/不配对/坏 PEM/路径解析/只读校验/空单字段/服务器名/insecure/默认拒绝/自定义 CA DNS+IPv4+IPv6/TLS1.2+1.3/目标 ALPN/非法主机；`expect` 仅测试断言辅助且消息说明意图；`test_ring_provider` allow 有原因注释。**缺口**：没有任何测试读取 `not_before/not_after` 校验 3650 天有效期（F-01）；F-03 的恢复提示没有断言；README 记录缺失（F-02）。测试结构/命名/注释清晰（1374 行，分四组 docstring，辅助函数复用、`assert_secret_free`/`assert_certificate_error`/`assert_unknown_issuer` 精确断言错误类别） |
+| 可读性/命名/注释/无 TODO 占位死代码 | **通过** | 模块/公共 API 文档齐全、why 注释充分（ring deprecated 原因、TLS 版本选择、自签不覆盖/回滚、`create_new`、native roots 忽略个别条目、严格自定义 CA、`insecure` 保留签名校验、target host 绑定说明、test_ring_provider allow 原因）；命名一致（`ServerTlsMaterial`、`load_or_generate_server_tls`、`validate_server_tls_pair`、`build_client_tls_connector`、`build_target_tls_config`、`InsecureServerVerifier`、`TlsError::*`）；函数按功能分区、适当抽取 `ConfigField`/`read_or_not_found`/`write_new_file`；生产代码无 `unwrap/expect/panic/todo!/unimplemented!/dbg!/println!`，无 TODO/FIXME/占位/死代码/注释代码 |
+| 文档同步（README/config/错误提示） | **需修（F-02/F-03）** | `config.md` §8 要求 README 记录固定密钥算法（及有效期）→ README L208 未记录（F-02）；自签损坏提示删除两文件 → 错误消息未包含（F-03）；其余文档（lib/server/client 模块注释、TlsError 变体说明）与实现一致；`config.md` §8 说目标/服务端策略均一致；`Cargo.toml` 注释与实现一致 |
+| 只读边界 | **通过** | 评审未改 crate/Cargo.lock/origin；origin status/diff 空、HEAD 未变 |
+
+## 4. 结构化 Findings（本轮须修复/回应）
+
+| id | severity | file:line | problem（问题/影响/责任模块） | requiredFix（可执行修复要求） | 状态 |
+|---|---|---|---|---|---|
+| F-01 | **medium** | `crates/httpx-tls/src/server.rs:266-273`（`generate_and_store_self_signed` 仅 `CertificateParams::new` + `distinguished_name`，未设置 `not_before/not_after`）；`crates/httpx-tls/tests/tls_helpers.rs:324-381`（未断言有效期）；合同 `docs/config.md:363` | **自签证书有效期不符合 config.md §8 的 3650 天约定。** 责任模块：backend-core `httpx-tls`。rcgen 0.14.12 的 `CertificateParams::new` 通过 `..Default::default()` 使用默认有效期 `1975-01-01` → `4096-01-01`（约 2121 年）；实现未覆盖这两个字段。实际生成的自签证书因此从 1975 年有效到 4096 年（`not_before` 早于生成时刻 50 年、`not_after` 距今 2000 余年），与 config.md §8“有效期 3650 天”明确规则不符；也违背预期证书生命周期策略，后续 R-04/AC-04 与安全审查可能按 3650 天核对。现有 18 个测试只检查 SAN/PKCS#8/复用/文件权限，无 `not_before/not_after/3650` 断言，故测试全绿未暴露；属契约不符（medium），必须修复并补测试。 | ① 在 `generate_and_store_self_signed` 中显式设置 `params.not_before` 与 `params.not_after`：建议 `let now = time::OffsetDateTime::now_utc(); params.not_before = now - time::Duration::minutes(5)`（或 now，允许轻微时钟偏差）与 `params.not_after = now + time::Duration::days(3650)`（`rcgen` 0.14 不 re-export `time`，可新增 `time = "0.3"`：**SE 预批准**将其加入根 `[workspace.dependencies]` 并在 `httpx-tls` 用 `time.workspace = true`（按流程与 backend-control 协调/由 backend-control 更新根 Cargo.toml，cargo 自动更新 Cargo.lock），或按 README 允许作为 crate 专用依赖直接声明并说明仅用于有效期；版本以 `cargo update` 解析的 0.3.x 为准）；② 在 `tests/tls_helpers.rs` 增加断言：解析生成的自签证书 X.509 validity（已有 `x509-parser` dev-dep），断言 `not_before <= now + 允许时钟偏差`、`not_after > now`、且 `not_after - not_before` 约等于 3650 天（例如 ±1 天/±几秒，避免 flaky；不要写死具体日期）；同时验证续用已有文件时仍复用不重写；③ 更新 `server.rs` 模块文档（L7-10 附近）写明 notBefore/notAfter 语义（当前 UTC、3650 天）；④ 更新 README（见 F-02）记录 ECDSA P-256 与 3650 天；⑤ 修复后重跑 `test -p httpx-tls`（期望 19 tests 或新增后数量）、`fmt -p httpx-tls -- --check`、`clippy -p httpx-tls --all-targets -- -D warnings`、`RUSTDOCFLAGS=-D warnings cargo doc --no-deps -p httpx-tls` 并贴输出。 | open |
+| F-02 | low | `README.md:208`（TLS 证书小节）；合同 `docs/config.md:363` | **README 未按 config.md §8 记录自签固定密钥算法与有效期。** config.md §8 明确“密钥 ECDSA P-256（或 RSA 2048，实现固定并在 README 记录）”；实现已固定 ECDSA P-256（`rcgen::PKCS_ECDSA_P256_SHA256`、PKCS#8 PEM）但根 `README.md` 仅写自签路径/SAN/损坏提示，未记录算法/有效期（修复 F-01 后为 3650 天）。责任模块：backend-core（若按 t9 范围不能改根 README，由 PM/backend-control 协调 README 范围或交 WP-11 文档收口并登记为 WP-02 关闭前置）。 | 在根 `README.md` “TLS 证书”小节补充：自签密钥固定 **ECDSA P-256**（rcgen ring 后端；私钥 PKCS#8 PEM，Unix 0600/Windows dataDir ACL）、有效期 **3650 天**（notBefore 为生成时 UTC，允许小量时钟偏差；notAfter=生成时+3650 天）、SAN DNS:localhost / IP:127.0.0.1 / IP:::1、路径 `<dataDir>/tls/self-signed.crt|key`、已有文件不覆盖/残缺或损坏报错并提示删除两文件后重试、复用策略；与 config.md §8 一致。若 README 改动超出本任务所有权，请 PM 授权小范围同步或明确由 WP-11 在何时关闭并在 t9 修复报告中记录。 | open |
+| F-03 | low | `crates/httpx-tls/src/server.rs:127-164`、`crates/httpx-tls/src/error.rs:58-98`；合同 `docs/config.md:363` | **自签材料损坏/不配对时的错误缺少“删除两文件后重试”的恢复指引。** config.md §8 要求“存在但无法解析/配对 → 启动失败（提示删除两文件以重新生成）”；当前 `(Some(cert), Some(key))` 已存在但损坏/不配对时直接返回 `validate_and_build` 的 `InvalidCertificatePem`/`NoCertificates`/`InvalidPrivateKeyPem`/`NoPrivateKey`/`InvalidMaterial`，其错误文本只含路径/解析原因，未区分“这是自动自签材料”，也没有提示同时删除 `self-signed.crt` 与 `self-signed.key` 后重试；运维看到 `InvalidMaterial: ...` 可能不知如何恢复（不会覆盖/不自动重建是对的）。测试 `damaged_self_signed_material_is_never_overwritten` 只断言错误类别与文件未改，未断言提示。责任模块：backend-core `httpx-tls`。 | 在自签分支为失败错误增加恢复指引（且保持错误不泄露 PEM/私钥内容）：可在 `load_or_generate_self_signed` 的 `(Some,Some)` 失败路径包装为新的 `TlsError` 变体（如 `InvalidSelfSigned { cert_path, key_path, reason }`，Display 写明“自签 TLS 材料无效/不匹配…请确认或同时删除 `<cert>` 与 `<key>` 后重试重新生成”）或为现有错误添加等价上下文（不丢失原有字段映射；配置 PEM 的 `validate_server_tls_pair` 不套用该提示）；更新 `TlsError` 文档与 `server.rs` 模块说明；在 `damaged_self_signed_material_is_never_overwritten` 增加断言：错误 Display 包含删除两文件/重新生成的明确指引且 `assert_secret_free` 仍通过、文件仍未改写；重跑测试与 clippy/doc。 | open |
+
+**观察项（不属 t9 finding，但需 PM/owner 知悉）**：
+- 评审时 `scripts\cargo.ps1 fmt --all -- --check` 失败，diff 在 `crates/httpx-types/src/config.rs:188` 附近（WP-01 backend-control 在途，mtime 23:52:19）；`fmt -p httpx-tls -- --check` 为 exit 0。请 backend-control 在 WP-01 提交前修复全仓 fmt，WP-01 评审会复核；不计入 t9。
+- `TlsError::InvalidCaPem` 文档/消息包含“PEM/DER”字样，但 `load_custom_roots` 实际只接受 PEM（`rustls_pemfile::certs` 对 DER 会返回 `NoCaCertificates`）；属措辞小瑕疵，可在修复时顺手统一为“PEM”（非必须，不阻断）。
+- `server_name` 用 `str::trim()`（会去除 Unicode 空白）而文档写 ASCII 空白；行为更宽松但无害，可顺手统一，不阻断。
+- `#[allow(deprecated)]` 两处（lib.rs 生产 1 处 + 测试 helper 1 处）均有 reason 与详细注释，属于必要且未解释的 allow 不存在；依赖树 dev 树含 `x509-parser`/`tokio` 仅测试用途，生产树干净。
+- **共享 `Cargo.lock` 并行变动提示**：本评审初段核对 `Cargo.lock` 为 27,434B / 122 包 / `ebff5aae…`（与 t9 报告一致）；收尾时发现其已被其他并行 WP（非 t9）再次更新为 `877cd2443f59fd25535fe06d9c52847e4645e1b3cc54c96793df174f2e355006`（本次评审未执行任何 cargo 写命令；`crates/httpx-tls` 的 6 个文件哈希保持与 t9 报告一致：`server.rs` 仍为 `34e6bb589c8f…`）。共享锁文件由各 WP 依赖变更触发 cargo 自动更新，M0 之后属正常并行演进；本评审对 WP-02 的结论以 `crates/httpx-tls/**` 快照为准；round 2 复审与 TSE 验证请以届时锁文件快照核对 t9 声明，勿把其他 WP 的依赖变化归因于 WP-02。
+
+## 5. 质量门禁核对（quality-gate v1.0；RQ/TQ/DQ）
+
+- **RQ-01 fmt**：`fmt -p httpx-tls -- --check` exit 0（crate 范围）；全仓 fmt 因他 crate 在途失败见观察项。
+- **RQ-02 clippy**：`clippy -p httpx-tls --all-targets -- -D warnings` exit 0、零 warning/零 error；依赖 manifest warning 0（沿用已修 WP-00 的 lint 继承）。
+- **RQ-03 测试**：18 集成测试 + 1 doctest 全通过；覆盖边界/错误/安全/协议版本/目标 TLS；但缺少有效期断言（F-01 同批补）与恢复提示断言（F-03 同批补）；测试独立、确定性（内存 duplex、无网络/端口、TempDir 唯一命名 + Drop 清理、系统临时目录）、失败信息清晰（`expect` 说明意图、错误类别精确断言）。
+- **RQ-04 unsafe/unwrap/expect/panic**：`#![forbid(unsafe_code)]`；生产源码 `unwrap/expect/panic!/todo!/unimplemented!/unreachable!/dbg!/println!` 0 命中；测试中的 `expect` 仅测试辅助断言，允许。
+- **RQ-05 错误处理**：`TlsError` 类型化、分层文档；所有 I/O/解析/rustls 错误映射不吞错；`read_or_not_found` 仅 NotFound 视作缺失；回滚错误不掩盖原始错误；错误消息不含 PEM/私钥；F-03 恢复提示需补。
+- **RQ-06 模块/公共 API 文档**：lib/server/client/error 模块文档完整，公共结构/字段/函数/错误变体均有文档（`#![warn(missing_docs)]`、rustdoc -D warnings exit 0）；doctest 通过。
+- **RQ-07 解释性注释**：ring deprecated allow、TLS 版本、不覆盖/回滚、`create_new`、原生根忽略个别条目、自定义 CA 严格策略、`insecure` 保留签名校验、target host 绑定、测试 allow 等 why 注释充分；可读性/命名优秀。
+- **RQ-08 命名/结构**：模块职责清晰（lib 入口/error/server/client），私有 helper 抽取合理（`ConfigField`/`resolve_configured_path`/`read_required`/`read_or_not_found`/`write_new_file`/`validate_and_build`/`load_native_roots`/`load_custom_roots`/`verified_client_config`/`insecure_client_config`/`InsecureServerVerifier`），无过度复杂或重复。
+- **RQ-09 无死代码/占位/未使用/调试**：扫描 0 命中；无 TODO/FIXME/todo!/unimplemented!/注释代码/调试输出；`#[allow]` 仅两处有 reason。
+- **RQ-10/11 不变量/并发异步**：`ServerConfig`/`ClientConfig` 均显式 ring + TLS1.3/1.2；并发自签 `create_new` 不覆盖、生成失败回滚、回读校验；`insecure` 仅显式；本次仅同步库无自建 tokio task（测试用内存 duplex）。
+- **RQ-12 日志/秘密**：库不打日志；错误/公开结构不含私钥 PEM（`assert_secret_free` 断言）；私钥仅内存用于构建 rustls 配置；Unix 0600/Windows ACL 说明；无硬编码秘密。
+- **RQ-13 依赖边界/版本**：见 §3；无 aws-lc/reqwest；x509-parser dev-only；Cargo.lock 由 cargo 更新一致。
+- **RQ-14 文档同步**：lib/server/client/error 文档与实现一致；config.md §8 的 README 记录（F-02）与自签删除提示（F-03）未满足；`invalid_ca` 的 PEM/DER 措辞小瑕疵。
+- **RQ-15 范围卫生**：t9 仅 `crates/httpx-tls/**` + cargo 自动更新 `Cargo.lock`（共享锁文件变化合理）；无 origin/其他 crate 修改；SE 未改实现。
+- **TQ/DQ**：测试代码质量整体高（见 §3）；文档缺口见 F-02/F-03；修复后需重跑测试、fmt、clippy、doc 并更新记录。
+
+## 6. Gate 记录（WP-02 / t27）
+
+| 环节 | 状态 | 说明 |
+|---|---|---|
+| owner 自检（backend-core，t9） | 已提供 | t9 报告列出 6 文件 SHA-256、18 测试 + 1 doctest、fmt/clippy/doc/tree 结果与依赖理由；SE 独立复跑核对哈希/测试/clippy/doc/fmt(crate)/tree 与报告一致（全仓 fmt 差异属他 crate，见观察） |
+| SE 代码/架构/质量 review（t27，签 1） | **needs_revision（不通过）** | F-01 medium（自签有效期 1975–4096 而非 3650 天，且测试未断言）；F-02 low（README 未记录固定密钥算法/有效期）；F-03 low（自签损坏错误缺删除两文件提示）；其余主体通过（18 测试、clippy/doc/fmt-crate/tree、ring-only、无 aws-lc/reqwest、无 unsafe/unwrap、文档与测试质量优秀） |
+| TSE 验证（签 2） | 未启动 | SE 未 pass；修复后 round 2 SE pass 再流转 TSE |
+| PM 最终签署（签 3） | pending | 待 SE round 2 pass + TSE 验证 passed |
+| Gate 结论 | **NOT PASSED（needs_revision）** | 修复要求见 §4 F-01/F-02/F-03；修复后新建 `wp02-httpx-tls-r2.md` 复审（不覆盖本记录）；SE 预批准为有效期修复新增 `time` 0.3 依赖（根 `[workspace.dependencies]` 或 crate 专用，按 README 流程/由 backend-core 与 backend-control 协调；cargo 自动更新 Cargo.lock），并同意小范围文档更新（README TLS 小节）由 PM/backend-control 协调归属 |
+
+*Review Record t27 · SE · 2026-12-20（WP-02 round 1，verdict=needs_revision）；本评审仅写入 `new/docs/reviews/`（本记录与 `review-log.md`），未修改 `crates/httpx-tls/**`、`Cargo.lock`、其他实现/测试或 `origin/`。*

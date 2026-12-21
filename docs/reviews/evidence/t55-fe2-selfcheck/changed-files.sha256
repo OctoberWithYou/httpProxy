@@ -1,0 +1,4 @@
+a6b764464044ed78f1bd6ff889377a7e0af92f1f9c658095f793a581b36603cb  web/src/components/config/configModel.ts  (500 lines, 21045 B)
+c5f872531042a82dfa48d9edcc990276f0df5493d077ebfa65ee5bd5c3258a42  web/src/components/config/ConfigForm.tsx  (160 lines, 7234 B)
+f47b31228351c779c71e1a8257ab4ae2caf2700439775a1dc0c76a85a4295859  web/src/components/metrics/metricsModel.ts  (345 lines, 14749 B)
+7d5185de822cc317ae5b50eaf5f2b07f9aa1da644e96529142bf0b31a6200fcc  web/src/app/(app)/metrics/page.tsx  (234 lines, 10962 B)

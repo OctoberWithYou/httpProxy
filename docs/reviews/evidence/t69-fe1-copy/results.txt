@@ -1,0 +1,6 @@
+﻿WEB 00-node-version exit=0 seconds=0.1 argv=[node --version]
+WEB 00-npm-version exit=0 seconds=0.6 argv=[npm.cmd --version]
+WEB 01-typecheck exit=0 seconds=13.1 argv=[npm.cmd run typecheck]
+WEB 02-lint exit=0 seconds=37.6 argv=[npm.cmd run lint]
+WEB 03-build exit=0 seconds=31.6 argv=[npm.cmd run build]
+NODE run-copy-check.mjs exit=0 seconds=1.7

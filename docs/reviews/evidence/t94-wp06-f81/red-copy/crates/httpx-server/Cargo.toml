@@ -1,0 +1,52 @@
+[package]
+name = "httpx-server"
+description = "httpx-server binary + library: CLI/bootstrap, HTTPS admin API, static hosting, logging and graceful shutdown (WP-08..WP-11)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "httpx_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "httpx-server"
+path = "src/main.rs"
+
+# 依赖方向（architecture §4.1）：httpx-server 是装配层，可依赖 libraries；不得被其它业务 crate 依赖。
+# 外部依赖经根 [workspace.dependencies] 继承（README 规则）；socket2 未列入根表，按 README“crate 专用
+# 新依赖由 owner 直接声明并说明理由”使用 0.6（已作为 tokio 传递依赖存在于 Cargo.lock），用于
+# architecture §6.1/§2.2 要求的双栈 listener 与 IPV6_V6ONLY。
+[dependencies]
+httpx-types = { path = "../httpx-types" }
+httpx-tls = { path = "../httpx-tls" }
+httpx-metrics = { path = "../httpx-metrics" }
+axum = { workspace = true }
+clap = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+tokio-rustls = { workspace = true }
+hyper = { workspace = true }
+hyper-util = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+socket2 = "0.6"
+mime_guess = { workspace = true }
+base64 = { workspace = true }
+argon2 = { workspace = true }
+rand = { workspace = true }
+sha2 = { workspace = true }
+hex = { workspace = true }
+
+[dev-dependencies]
+tower = { workspace = true }
+
+# 继承根 [workspace.lints]（WP-00/t15 脚手架；见根 Cargo.toml）
+[lints]
+workspace = true

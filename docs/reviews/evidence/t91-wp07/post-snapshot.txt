@@ -1,0 +1,7 @@
+# final snapshot check 2026-12-21T11:10:32+08:00
+checked=5 changed=[] missing=[]
+d860af9def1985d02f39f4132e18516f72acb5ddef9c7f97229e86b7aced3b31      957  crates/httpx-client/Cargo.toml
+35693c386d627a88460f52bb21f6176cd09796980d034873ee7aa7c466211e33    22280  crates/httpx-client/src/cli.rs
+a0778641008cbfc86a00e1753cf5ce3ef5746c87850e653aa149770d11361874     7336  crates/httpx-client/src/logging.rs
+ba0a3816aafa0359edd6a0797d9479cde21bbdccc5a6136888313922bc53d8e0    29505  crates/httpx-client/src/lib.rs
+b88d5765b5b389d9cada06521c785ae7785b87e8267f8ee057e297570cfe339d     3432  crates/httpx-client/src/main.rs

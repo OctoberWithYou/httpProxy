@@ -1,0 +1,64 @@
+{
+  "id": "JD-ERR-03",
+  "side": "rust",
+  "preliminary": false,
+  "observation": {
+    "facts": {
+      "status": 502,
+      "body_len": 69,
+      "body_sha256": "4110a4a2708bb850b61ab90193abddf06271279bc4136feed24685ce821a2f0b",
+      "x_target": null,
+      "location": null,
+      "content_encoding": null,
+      "set_cookie_pairs": [],
+      "x_keep": null,
+      "x_remove_present": false,
+      "connection_present": false,
+      "resp_x_resp_value": null,
+      "resp_content_type_value": "application/json; charset=utf-8"
+    },
+    "raw": {
+      "driver": "target_error",
+      "status": 502,
+      "reason": "Bad Gateway",
+      "headers": [
+        [
+          "content-type",
+          "application/json; charset=utf-8"
+        ],
+        [
+          "content-length",
+          "69"
+        ],
+        [
+          "date",
+          "Mon, 21 Dec 2026 08:48:41 GMT"
+        ]
+      ],
+      "body_len": 69,
+      "body_sha256": "4110a4a2708bb850b61ab90193abddf06271279bc4136feed24685ce821a2f0b",
+      "body_preview": "{\"error\":{\"code\":\"BAD_GATEWAY\",\"message\":\"无法连接目标服务\"}}",
+      "elapsed_ms": 2055.1,
+      "error": null,
+      "request_body_len": 0,
+      "rust_status": {
+        "connectedClients": 1,
+        "lastError": null,
+        "since": "2026-12-21T08:48:39.048Z",
+        "state": "running"
+      }
+    },
+    "elapsed_ms": 2055.4,
+    "stack": {
+      "side": "rust",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\final-20261221-1648-t112\\java-diff\\cases\\JD-ERR-03",
+      "target_port": 4651,
+      "adminPort": 4652,
+      "proxyPort": 4653,
+      "tunnelPort": 4654,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "connectedClients": 1
+    },
+    "error": null
+  }
+}

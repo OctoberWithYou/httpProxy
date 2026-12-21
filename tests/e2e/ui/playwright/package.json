@@ -1,0 +1,16 @@
+{
+  "name": "httpx-ui-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "qa-auth Playwright UI E2E specs for the httpProxy admin console (TC-J01..J11, TC-F03/F04/F05/F06, TC-B03, TC-C14 UI)",
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "test:login": "playwright test specs/login.spec.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "typescript": "5.9.3"
+  }
+}

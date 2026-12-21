@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "instances": [
+    {
+      "id": "e8572fdf-0d88-4b06-a5c0-71e20506c156",
+      "name": "race-proxy",
+      "proxyPort": 13688,
+      "tunnelPort": 13689,
+      "targetScheme": "http",
+      "targetHost": "127.0.0.1",
+      "targetPort": 18080,
+      "ipWhitelist": [],
+      "compressionLevel": 12,
+      "tunnelToken": "rqfElR65SYYHHRo4TJEqra2DqTXlsmxXMDp7-jgG8Xc",
+      "maxRequestBodyBytes": 67108864,
+      "maxConcurrentRequests": 1024,
+      "heartbeatIntervalSeconds": 30,
+      "targetConnectTimeoutMs": 10000,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "targetTlsInsecure": false,
+      "desiredState": "stopped"
+    }
+  ]
+}

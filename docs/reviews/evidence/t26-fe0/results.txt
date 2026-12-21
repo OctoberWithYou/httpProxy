@@ -1,0 +1,4 @@
+﻿NPM 01-npm-ci exit=0 seconds=185.8 argv=[npm ci]
+NPM 02-typecheck exit=0 seconds=3.7 argv=[npm run typecheck]
+NPM 03-lint exit=0 seconds=8.3 argv=[npm run lint]
+NPM 04-build exit=0 seconds=10.8 argv=[npm run build]

@@ -1,0 +1,49 @@
+[os]
+Windows-11-10.0.26200-SP0
+
+[python]
+Python 3.13.15
+
+[node]
+v24.13.0
+
+[java]
+java version "21.0.8" 2025-07-15 LTS
+Java(TM) SE Runtime Environment Oracle GraalVM 21.0.8+12.1 (build 21.0.8+12-LTS-jvmci-23.1-b72)
+Java HotSpot(TM) 64-Bit Server VM Oracle GraalVM 21.0.8+12.1 (build 21.0.8+12-LTS-jvmci-23.1-b72, mixed mode, sharing)
+
+[javac]
+javac 21.0.8
+
+[gradle_used]
+------------------------------------------------------------
+Gradle 9.0.0
+------------------------------------------------------------
+
+Build time:    2025-07-31 16:35:12 UTC
+Revision:      328772c6bae126949610a8beb59cb227ee580241
+
+Kotlin:        2.2.0
+Groovy:        4.0.27
+Ant:           Apache Ant(TM) version 1.10.15 compiled on August 25 2024
+Launcher JVM:  21.0.8 (Oracle Corporation 21.0.8+12-LTS-jvmci-23.1-b72)
+Daemon JVM:    C:\Users\44380\.jdks\graalvm-jdk-21.0.8 (no JDK specified, using current Java home)
+OS:            Windows 11 10.0 amd64
+
+[rustc]
+rustc 1.100.1 (20ddd0171 2026-11-25)
+
+[cargo]
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+
+[origin_head]
+d64ae14ab4fcba4422797012d37c149a50881614
+
+[origin_status_porcelain]
+
+
+[origin_diff_stat]
+
+
+[gradle_project_copy_note]
+Copy has no .git; source commit = origin HEAD d64ae14ab4fcba4422797012d37c149a50881614; copy 64 source files SHA-256 recorded in copy-manifest-sha256.txt

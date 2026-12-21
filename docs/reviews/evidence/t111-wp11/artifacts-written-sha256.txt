@@ -1,0 +1,11 @@
+# t111 TSE written artifacts 2026-12-21T16:09:39+08:00
+0419a1c6a41a8b58a762ecaf98d4ab83666dba6a5a714b91702f3301b6f5b5ee    22996  docs/reviews/wp11-server-assembly-tse-verification.md
+0cf83144b22ff4ad3e8ae46b3867bd1d928708a9d1a478c2ffdea6b9c6aa6daf   591836  docs/reviews/review-log.md (append-only t111)
+792ea608d635b0b77d285e31cce2f9d32086e0b51771d4476ee8db8eef4146f6    15642  docs/reviews/evidence/t111-wp11/snapshot-initial.json
+5f1be35b4648324f35705dd4e6e2bb78659603f404ab3475843aecb2a7776856    15551  docs/reviews/evidence/t111-wp11/snapshot-final.json
+870168f8ed5f9b3c9f77980037c041ddcf7ccb5d00b754ed75f0729f386ad6b9    15649  docs/reviews/evidence/t111-wp11/snapshot-after-docs.json
+8c9fefef6214e5176627e495414d612fb880b9d050e56de816561bb67dcc7f9e     1806  docs/reviews/evidence/t111-wp11/toolchain-results.json
+688e801c587606150769a895b04f1af1823a33d9b7ec7cca50b46f6797a6912d    51783  docs/reviews/evidence/t111-wp11/t111-e2e-results.json
+d686c50ed4034487dccc214e9881b79326f2fbbf96668572a1faf7adf0440fed    26242  docs/reviews/evidence/t111-wp11/t111-e2e-run.log
+98d504ad021c5aeec81ff0058e31fc755b378e6ad278eafdf0518624115f0c38     2084  docs/reviews/evidence/t111-wp11/official-wp11-e2e-nocapture.log
+c3d8cae1e8a3383bfc00180769b98fa54197ac9f102edfa70dce5dcec28f0bea    53759  docs/reviews/evidence/t111-wp11/t111_e2e.py

@@ -1,0 +1,270 @@
+{
+  "tool": "t104-smoke_driver.py",
+  "stage": "WP-TSE-JAVADIFF stage A (Java baseline build + minimal real smoke; NOT R-161 final run/PASS)",
+  "started_at": "2026-12-21T13:58:47+08:00",
+  "baseline_dir": "D:\\proxy\\new\\docs\\reviews\\evidence\\java-diff\\20261221-1350-t104-java-baseline\\baseline",
+  "work_dir": "C:\\Users\\44380\\AppData\\Local\\Temp\\httpx-java-diff-20261221-1350-t104\\run-a3",
+  "result_json": "D:\\proxy\\new\\docs\\reviews\\evidence\\java-diff\\20261221-1350-t104-java-baseline\\smoke-result.json",
+  "baseline": {
+    "http-proxy.jar": {
+      "size": 21157627,
+      "sha256": "9fc33d83a141a72844c8e9bc7b7ff15180679c401a6f5808dc4c5ffb859c085a"
+    },
+    "keystore.jks": {
+      "size": 2248,
+      "sha256": "d9431cefc9ec799510079389560ba35598652c4dc84ba6e7510a1493f321d16c"
+    },
+    "ip-whitelist.txt": {
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "compression-level.txt": {
+      "size": 8,
+      "sha256": "d6ee1c2b7dfad4f349d358418e69b3e226581354f911d8292deb7662673266bd"
+    }
+  },
+  "target": {
+    "host": "127.0.0.1",
+    "port": 3535,
+    "mode": "in-process ThreadingHTTPServer; deterministic JAVA-DIFF-A-TARGET-OK body"
+  },
+  "commands": {
+    "server": [
+      "C:\\Users\\44380\\.jdks\\graalvm-jdk-21.0.8\\bin\\java.exe",
+      "-jar",
+      "C:\\Users\\44380\\AppData\\Local\\Temp\\httpx-java-diff-20261221-1350-t104\\run-a3\\http-proxy.jar",
+      "server",
+      "3533",
+      "3534"
+    ],
+    "client": [
+      "C:\\Users\\44380\\.jdks\\graalvm-jdk-21.0.8\\bin\\java.exe",
+      "-jar",
+      "C:\\Users\\44380\\AppData\\Local\\Temp\\httpx-java-diff-20261221-1350-t104\\run-a3\\http-proxy.jar",
+      "client",
+      "127.0.0.1:3534",
+      "http",
+      "127.0.0.1",
+      "3535"
+    ],
+    "cwd": "C:\\Users\\44380\\AppData\\Local\\Temp\\httpx-java-diff-20261221-1350-t104\\run-a3"
+  },
+  "ports": {
+    "httpsProxy": 3533,
+    "tcpTunnel": 3534,
+    "target": 3535
+  },
+  "request": {
+    "via": "HTTPS proxy 127.0.0.1:3533 (unverified TLS; old self-signed cert)",
+    "absolute_target_url": "http://127.0.0.1:3535/smoke",
+    "method": "GET",
+    "headers_sent": {
+      "Host": "127.0.0.1:3535",
+      "X-JD-Smoke": "t104-java-baseline",
+      "Connection": "close"
+    },
+    "status": 200,
+    "reason": "OK",
+    "response_headers": {
+      "Server": "BaseHTTP/0.6 Python/3.13.15",
+      "Date": "Mon, 21 Dec 2026 05:58:50 GMT",
+      "X-java-diff-target": "t104-a",
+      "Content-type": "text/plain; charset=utf-8",
+      "Content-length": "32"
+    },
+    "body": "JAVA-DIFF-A-TARGET-OK:GET:/smoke",
+    "body_len": 32,
+    "expected_body": "JAVA-DIFF-A-TARGET-OK:GET:/smoke",
+    "elapsed_ms": 201.7
+  },
+  "target_hits": [
+    {
+      "method": "GET",
+      "path": "/smoke",
+      "headers": {
+        "Connection": "Upgrade, HTTP2-Settings",
+        "Content-Length": "0",
+        "Host": "127.0.0.1:3535",
+        "HTTP2-Settings": "AAEAAEAAAAIAAAAAAAMAAAAAAAQBAAAAAAUAAEAAAAYABgAA",
+        "Upgrade": "h2c",
+        "User-Agent": "Java-http-client/21.0.8",
+        "Accept-encoding": "identity",
+        "X-jd-smoke": "t104-java-baseline"
+      },
+      "body_len": 0,
+      "ts": "2026-12-21T13:58:50.414+08:00"
+    }
+  ],
+  "target_x_jd_smoke_header_seen": true,
+  "log_markers": {
+    "server_client_connected": true,
+    "server_https_started": true,
+    "server_received_get": true,
+    "client_ssl_handshake": true,
+    "client_tunnel_handshake": true
+  },
+  "log_excerpts": {
+    "server": [
+      "2026-12-21 13:58:48.477 [main] INFO  com.httpproxy.IpWhitelist - Loading IP whitelist from file: ip-whitelist.txt",
+      "2026-12-21 13:58:48.478 [main] INFO  com.httpproxy.IpWhitelist - IP whitelist disabled",
+      "2026-12-21 13:58:48.478 [main] INFO  com.httpproxy.IpWhitelist - IP whitelist hot reload thread started (interval: 10000ms)",
+      "2026-12-21 13:58:48.720 [Thread-0] INFO  com.httpproxy.Server - SSL Server started on port 3534",
+      "2026-12-21 13:58:50.064 [pool-3-thread-1] INFO  com.httpproxy.Server - Client connected from /127.0.0.1 | Protocol: TLSv1.3 | Cipher: TLS_AES_256_GCM_SHA384",
+      "2026-12-21 13:58:50.179 [main] INFO  com.httpproxy.HttpServerProxy - HTTPS Proxy started on port 3533",
+      "2026-12-21 13:58:50.325 [pool-2-thread-1] INFO  com.httpproxy.ForwardRequestHandler - Received GET request for /smoke from kubernetes.docker.internal/127.0.0.1:2110"
+    ],
+    "client": [
+      "2026-12-21 13:58:49.820 [main] INFO  com.httpproxy.Client - Starting SSL Client (SSLSocket mode)",
+      "2026-12-21 13:58:49.823 [main] INFO  com.httpproxy.Client - Connecting to 127.0.0.1:3534...",
+      "2026-12-21 13:58:50.059 [main] INFO  com.httpproxy.Client - SSL Handshake completed successfully!",
+      "2026-12-21 13:58:50.059 [main] INFO  com.httpproxy.Client - Protocol: TLSv1.3",
+      "2026-12-21 13:58:50.059 [main] INFO  com.httpproxy.Client - Cipher Suite: TLS_AES_256_GCM_SHA384"
+    ]
+  },
+  "workdir_files_after_run": [
+    "client.log",
+    "compression-level.txt",
+    "http-proxy.jar",
+    "ip-whitelist.txt",
+    "keystore.jks",
+    "server.log",
+    "target-hits.jsonl"
+  ],
+  "cleanup": {
+    "killed_processes": [
+      {
+        "pid": 34196,
+        "label": "client",
+        "taskkill_rc": 0,
+        "taskkill_out": "SUCCESS: The process with PID 34196 (child process of PID 22668) has been terminated."
+      },
+      {
+        "pid": 33136,
+        "label": "server",
+        "taskkill_rc": 0,
+        "taskkill_out": "SUCCESS: The process with PID 33136 (child process of PID 22668) has been terminated."
+      }
+    ],
+    "processes_running_after_cleanup": [
+      {
+        "name": "server",
+        "pid": 33136,
+        "poll": 1
+      },
+      {
+        "name": "client",
+        "pid": 34196,
+        "poll": 1
+      }
+    ],
+    "ports_rebindable_after_cleanup": {
+      "httpsProxy": true,
+      "tcpTunnel": true
+    }
+  },
+  "log_hashes": {
+    "server.log": {
+      "size": 3547,
+      "sha256": "e7c2a458c09e41d95c3f6f358bab6c3f5e204ae1be29f3711f92bd83cb62d444"
+    },
+    "client.log": {
+      "size": 1309,
+      "sha256": "dbeeee1fc5673eb5295b8fc26872ab1eec533822dd67a5509291a772d6fa6dc2"
+    },
+    "target-hits.jsonl": {
+      "size": 390,
+      "sha256": "57845ce3cc7fbbc1aa3103d0cded1b6ec5e3bc25bdd9e65e33303e006940596e"
+    }
+  },
+  "checks": [
+    {
+      "name": "baseline_files_present_and_copied_to_temp_workdir",
+      "ok": true,
+      "detail": {
+        "http-proxy.jar": {
+          "size": 21157627,
+          "sha256": "9fc33d83a141a72844c8e9bc7b7ff15180679c401a6f5808dc4c5ffb859c085a"
+        },
+        "keystore.jks": {
+          "size": 2248,
+          "sha256": "d9431cefc9ec799510079389560ba35598652c4dc84ba6e7510a1493f321d16c"
+        },
+        "ip-whitelist.txt": {
+          "size": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "compression-level.txt": {
+          "size": 8,
+          "sha256": "d6ee1c2b7dfad4f349d358418e69b3e226581354f911d8292deb7662673266bd"
+        }
+      }
+    },
+    {
+      "name": "local_http_target_listening",
+      "ok": true,
+      "detail": "127.0.0.1:3535"
+    },
+    {
+      "name": "java_server_started_tunnel_listener",
+      "ok": true,
+      "detail": "pid=33136 wait_s=1.187 log=C:\\Users\\44380\\AppData\\Local\\Temp\\httpx-java-diff-20261221-1350-t104\\run-a3\\server.log"
+    },
+    {
+      "name": "java_client_ssl_handshake_completed",
+      "ok": true,
+      "detail": "pid=34196 wait_s=1.371 log=C:\\Users\\44380\\AppData\\Local\\Temp\\httpx-java-diff-20261221-1350-t104\\run-a3\\client.log"
+    },
+    {
+      "name": "java_server_https_proxy_started_after_first_tunnel_client",
+      "ok": true,
+      "detail": "wait_s=0.134 (waits for first tunnel client by design)"
+    },
+    {
+      "name": "https_proxy_request_status_200",
+      "ok": true,
+      "detail": "status=200 reason=OK elapsed_ms=201.7"
+    },
+    {
+      "name": "https_proxy_response_body_matches_target",
+      "ok": true,
+      "detail": "body='JAVA-DIFF-A-TARGET-OK:GET:/smoke' expected='JAVA-DIFF-A-TARGET-OK:GET:/smoke'"
+    },
+    {
+      "name": "target_received_forwarded_request",
+      "ok": true,
+      "detail": "hits=[('GET', '/smoke')]"
+    },
+    {
+      "name": "server_and_client_logs_show_real_tunnel_and_forward",
+      "ok": true,
+      "detail": {
+        "server_client_connected": true,
+        "server_https_started": true,
+        "server_received_get": true,
+        "client_ssl_handshake": true,
+        "client_tunnel_handshake": true
+      }
+    },
+    {
+      "name": "processes_stopped_after_cleanup",
+      "ok": true,
+      "detail": [
+        {
+          "name": "server",
+          "pid": 33136,
+          "poll": 1
+        },
+        {
+          "name": "client",
+          "pid": 34196,
+          "poll": 1
+        }
+      ]
+    }
+  ],
+  "checks_total": 10,
+  "checks_passed": 10,
+  "checks_failed": 0,
+  "stage_a_result": "BASELINE_SMOKE_OK",
+  "finished_at": "2026-12-21T13:58:52+08:00"
+}

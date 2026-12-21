@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "instances": [
+    {
+      "id": "9ee4f77e-5028-4f48-a6d9-c12a801ddeed",
+      "name": "race-patch",
+      "proxyPort": 7124,
+      "tunnelPort": 7123,
+      "targetScheme": "http",
+      "targetHost": "127.0.0.1",
+      "targetPort": 18080,
+      "ipWhitelist": [],
+      "compressionLevel": 12,
+      "tunnelToken": "EIWkhh1-XZ3rgrAExl6UmZhfhVNIPToQutvcyW0hUo4",
+      "maxRequestBodyBytes": 67108864,
+      "maxConcurrentRequests": 1024,
+      "heartbeatIntervalSeconds": 30,
+      "targetConnectTimeoutMs": 10000,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "targetTlsInsecure": false,
+      "desiredState": "stopped"
+    }
+  ]
+}

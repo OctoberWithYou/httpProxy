@@ -1,0 +1,3 @@
+{"id":1,"ts":"2026-12-21T04:44:12.426Z","actor":"admin","sourceIp":"127.0.0.1","action":"instance.create","target":"instance:bfb0b101-5558-401f-b89c-902a5d370384","result":"success","detail":{"name":"existing","proxyPort":11968,"tunnelPort":11969}}
+{"id":2,"ts":"2026-12-21T04:44:12.762Z","actor":"admin","sourceIp":"127.0.0.1","action":"config.update","target":"config","result":"success","detail":{"changedFields":["logLevel"],"logLevel":"debug"}}
+{"id":3,"ts":"2026-12-21T04:44:12.989Z","actor":"admin","sourceIp":"127.0.0.1","action":"instance.create","target":"instance:ee691426-3515-4008-846c-1a51c1b0a97f","result":"success","detail":{"name":"non-port","proxyPort":11970,"tunnelPort":11971}}

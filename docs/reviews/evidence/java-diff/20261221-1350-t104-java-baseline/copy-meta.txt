@@ -1,0 +1,5 @@
+run_id=20261221-1350-t104-java-baseline
+tmp=C:\Users\44380\AppData\Local\Temp\httpx-java-diff-20261221-1350-t104
+copy=C:\Users\44380\AppData\Local\Temp\httpx-java-diff-20261221-1350-t104\java-origin
+copied_files=64
+copy_commit=4a36cb0478a7e8e47fa01f515ad69acbad47825e5b0d40550fe889e60d2106d8 (source origin HEAD=d64ae14ab4fcba4422797012d37c149a50881614)

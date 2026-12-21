@@ -1,0 +1,11 @@
+﻿WEB 00-node-version exit=0 seconds=0.1 argv=[node --version]
+WEB 00-npm-version exit=0 seconds=0.6 argv=[npm.cmd --version]
+WEB 00b-npm-ci exit=0 seconds=156.8 argv=[npm.cmd ci --no-audit --no-fund]
+WEB 00-npm-ls exit=0 seconds=1.8 argv=[npm.cmd ls --depth=0]
+WEB 01-typecheck exit=0 seconds=3 argv=[npm.cmd run typecheck]
+WEB 02-lint exit=0 seconds=12 argv=[npm.cmd run lint]
+WEB 03-build exit=0 seconds=10.2 argv=[npm.cmd run build]
+NODE run-selfcheck.mjs exit=0 seconds=0.7
+NODE browser-selfcheck.mjs exit=0 seconds=36.9
+NODE bans-e2e.mjs exit=1 seconds=20.2
+NODE bans-e2e.mjs rerun exit=0 seconds=15

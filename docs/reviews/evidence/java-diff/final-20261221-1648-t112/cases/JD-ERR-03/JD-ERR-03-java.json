@@ -1,0 +1,51 @@
+{
+  "id": "JD-ERR-03",
+  "side": "java",
+  "preliminary": false,
+  "observation": {
+    "facts": {
+      "status": 500,
+      "body_len": 0,
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "x_target": null,
+      "location": null,
+      "content_encoding": null,
+      "set_cookie_pairs": [],
+      "x_keep": null,
+      "x_remove_present": false,
+      "connection_present": false,
+      "resp_x_resp_value": null,
+      "resp_content_type_value": null
+    },
+    "raw": {
+      "driver": "target_error",
+      "status": 500,
+      "reason": "Internal Server Error",
+      "headers": [
+        [
+          "Date",
+          "Mon, 21 Dec 2026 08:48:36 GMT"
+        ],
+        [
+          "Transfer-encoding",
+          "chunked"
+        ]
+      ],
+      "body_len": 0,
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "body_preview": "",
+      "elapsed_ms": 153.2,
+      "error": null,
+      "request_body_len": 0
+    },
+    "elapsed_ms": 153.5,
+    "stack": {
+      "side": "java",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\final-20261221-1648-t112\\java-diff\\cases\\JD-ERR-03",
+      "target_port": 3376,
+      "httpsPort": 3377,
+      "tcpPort": 3378
+    },
+    "error": null
+  }
+}

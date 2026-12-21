@@ -1,0 +1,11 @@
+﻿CARGO 01-test exit=0 seconds=20.5 argv=[test -p httpx-tunnel]
+CARGO 02-check-all-targets exit=0 seconds=24 argv=[check -p httpx-tunnel --all-targets]
+CARGO 03-fmt-crate exit=0 seconds=1.1 argv=[fmt -p httpx-tunnel -- --check]
+CARGO 04-clippy exit=0 seconds=2 argv=[clippy -p httpx-tunnel --all-targets -- -D warnings]
+CARGO 05-doc exit=0 seconds=2.8 argv=[doc --no-deps -p httpx-tunnel]
+CARGO 06-tree-normal exit=0 seconds=1.1 argv=[tree -p httpx-tunnel -e normal --prefix none]
+RED isolated copy without drop(tx): cargo test ... inflight_request_returns_client_gone_when_ exit=101 seconds=0.6
+RED isolated copy without drop(tx): cargo test ... inflight_request_returns_client_gone_when_ exit=101 seconds=46.2
+GREEN after red-copy cargo test -p httpx-tunnel exit=101 seconds=8.6
+CLEAN cargo clean -p httpx-tunnel exit=0 (remove red-copy-contaminated shared target artifacts; source untouched)
+GREEN rebuilt after cargo clean -p httpx-tunnel cargo test -p httpx-tunnel exit=0 seconds=47.9

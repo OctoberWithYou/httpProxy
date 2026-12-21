@@ -1,0 +1,29 @@
+[package]
+name = "httpx-metrics"
+description = "Metrics registry, snapshots, periodic aggregation, SQLite storage/history and trends (WP-04)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "httpx_metrics"
+path = "src/lib.rs"
+
+# 依赖方向（architecture §4.1）：httpx-metrics 不依赖任何内部业务 crate（types 为可选依赖；
+# 本实现内联了路径/方法规范化与状态枚举，保持零内部依赖以便独立编译）。
+# 外部依赖一律经根 [workspace.dependencies] 统一版本（WP-00 / t15 F-03）。
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+tracing = { workspace = true }
+rusqlite = { workspace = true }
+sysinfo = { workspace = true }
+thiserror = { workspace = true }
+
+# 继承根 [workspace.lints]（WP-00/t15 脚手架；见根 Cargo.toml）
+[lints]
+workspace = true

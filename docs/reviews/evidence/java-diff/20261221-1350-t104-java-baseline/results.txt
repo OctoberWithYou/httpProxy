@@ -1,0 +1,11 @@
+﻿JAVA_BUILD gradle --no-daemon --console=plain build exit=1 seconds=156.3 GRADLE_USER_HOME=C:\Users\44380\AppData\Local\Temp\httpx-java-diff-20261221-1350-t104\gradle-home cwd=C:\Users\44380\AppData\Local\Temp\httpx-java-diff-20261221-1350-t104\java-origin
+JAVA_BUILD gradle --no-daemon --console=plain jar exit=0 seconds=35.4
+JAR C:\Users\44380\AppData\Local\Temp\httpx-java-diff-20261221-1350-t104\java-origin\build\libs\httpProxy-1.0-SNAPSHOT.jar size=21157627 mtime=2026-12-21 13:54:05 sha256=9fc33d83a141a72844c8e9bc7b7ff15180679c401a6f5808dc4c5ffb859c085a
+KEYTOOL -genkeypair -storetype JKS exit=0
+SMOKE_DRIVER python smoke_driver.py exit=1 seconds=5.1
+SMOKE_DRIVER rerun origin-form exit=0 seconds=5.5
+SMOKE_DRIVER final clean run-a3 exit=0 seconds=5.5
+FINAL smoke run-a3 BASELINE_SMOKE_OK 10/10 PASS (https 3533/tcp 3534/target 3535; 200 body JAVA-DIFF-A-TARGET-OK:GET:/smoke)
+FINAL origin_guard exit=0 CLEAN; temp dir removed; java processes 0
+CLEANUP temp dir httpx-java-diff-20261221-1350-t104 removed (long-path leftovers removed via Python extended path); temp exists=False; java processes=0
+FINAL origin_guard exit=0 CLEAN after smoke + cleanup; HEAD d64ae14ab4fcba4422797012d37c149a50881614; status/diff empty

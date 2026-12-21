@@ -1,0 +1,63 @@
+1: //! 管理入口统一安全响应头中间件（`docs/architecture.md` §6.1、api-contract §1.1/§6）：对全部响应
+2: //! （API/静态/错误/404）追加 `X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、
+3: //! `Referrer-Policy: no-referrer`；不设置任何 CORS 头。
+4: 
+5: use axum::extract::Request;
+6: use axum::http::header::{HeaderName, HeaderValue};
+7: use axum::http::HeaderMap;
+8: use axum::middleware::Next;
+9: use axum::response::Response;
+10: 
+11: const X_CONTENT_TYPE_OPTIONS: &str = "x-content-type-options";
+12: const X_FRAME_OPTIONS: &str = "x-frame-options";
+13: const REFERRER_POLICY: &str = "referrer-policy";
+14: 
+15: /// 向响应头集合写入三个安全头（幂等；覆盖同名旧值）。供中间件与测试复用。
+16: pub fn apply_security_headers(headers: &mut HeaderMap) {
+17:     headers.insert(
+18:         HeaderName::from_static(X_CONTENT_TYPE_OPTIONS),
+19:         HeaderValue::from_static("nosniff"),
+20:     );
+21:     headers.insert(
+22:         HeaderName::from_static(X_FRAME_OPTIONS),
+23:         HeaderValue::from_static("DENY"),
+24:     );
+25:     headers.insert(
+26:         HeaderName::from_static(REFERRER_POLICY),
+27:         HeaderValue::from_static("no-referrer"),
+28:     );
+29: }
+30: 
+31: /// axum 中间件：先执行业务处理，再统一加安全头（最外层使用，覆盖所有路由/回退/错误响应）。
+32: pub async fn security_headers(request: Request, next: Next) -> Response {
+33:     let mut response = next.run(request).await;
+34:     apply_security_headers(response.headers_mut());
+35:     response
+36: }
+37: 
+38: #[cfg(test)]
+39: mod tests {
+40:     use super::*;
+41: 
+42:     #[test]
+43:     fn applies_exact_contract_values_and_overwrites_existing() {
+44:         let mut headers = HeaderMap::new();
+45:         headers.insert(X_FRAME_OPTIONS, HeaderValue::from_static("SAMEORIGIN"));
+46:         apply_security_headers(&mut headers);
+47:         assert_eq!(
+48:             headers
+49:                 .get(X_CONTENT_TYPE_OPTIONS)
+50:                 .and_then(|v| v.to_str().ok()),
+51:             Some("nosniff")
+52:         );
+53:         assert_eq!(
+54:             headers.get(X_FRAME_OPTIONS).and_then(|v| v.to_str().ok()),
+55:             Some("DENY")
+56:         );
+57:         assert_eq!(
+58:             headers.get(REFERRER_POLICY).and_then(|v| v.to_str().ok()),
+59:             Some("no-referrer")
+60:         );
+61:         assert!(headers.get("access-control-allow-origin").is_none());
+62:     }
+63: }

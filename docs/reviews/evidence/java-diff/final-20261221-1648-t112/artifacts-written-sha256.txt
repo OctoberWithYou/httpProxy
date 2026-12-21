@@ -1,0 +1,14 @@
+# t117 revised written/changed artifacts 2026-12-21T17:25:28+08:00
+6ad287c8a2b2fdd692c2b059d42786ed083d1a94895a120029f4c1c8a1e4a8f0    43523  docs/reports/java-diff-e2e-report.md
+26914db811c1ec896e069a1c93a12d1408956926e06554f7adc940f55be307ad    73053  tests/acceptance/java_diff_runner.py
+8ff3f075d90af9296121abe24b3c7d3dd2e540a0927ddb93af73ccf710e16cb9    72024  tests/acceptance/java_diff_e2e.py
+a7426404a2aff64b99588d98f44a697242ac3352182760c8bf42a5e8e6ed18f3    44266  tests/acceptance/README.md
+217690910b2ab7b94687b038ad81c0c93fb12a41b0df2263d3797983d3b3a611   392263  docs/test-plan.md
+cf20975683d85870f405910140698902689838da53aede234d54dc24e92e2317   613915  docs/reviews/review-log.md
+5cab820f426731548418aeb3b3fb430c19f8905f295e62393a81c939375b8195   340338  docs/reviews/evidence/java-diff/final-20261221-1648-t112/java-diff-results.json
+d46a5caa85cd6ca6f9b8be7c60480e7e6cff60af430712143479837ab458c366     5664  docs/reviews/evidence/java-diff/final-20261221-1648-t112/provenance.txt
+35372830b6cd904b6de48d2d2b74a876829e1f93b9dd8e34456d6a90eedbf051      765  docs/reviews/evidence/java-diff/final-20261221-1648-t112/rc-freeze-verification.json
+6ad287c8a2b2fdd692c2b059d42786ed083d1a94895a120029f4c1c8a1e4a8f0    43523  docs/reviews/evidence/java-diff/final-20261221-1648-t112/formal-report-snapshot.md
+49f67ac3fcd5a655dea66bf4645e24de965aefea2067fb076444d93a20736964    38215  docs/reviews/evidence/java-diff/final-20261221-1648-t112/formal-report-snapshot-pre-t117.md
+7f8045d7c40bc7c99054fcee7a5140c6f025d2feaa6b577908204aea744e3142     6447  docs/reviews/evidence/java-diff/final-20261221-1634-t112-harness-attempt/README.md
+3f2b997824cf1000372eb6ea5fad0ac3ab0718e134f005a9187f8daf40e64544    33286  docs/reviews/evidence/java-diff/final-20261221-1648-t112/report-data.json

@@ -1,0 +1,83 @@
+{
+  "id": "JD-SSE-02",
+  "side": "rust",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "status": 200,
+      "events": [
+        "00",
+        "01",
+        "02"
+      ],
+      "event_count": 3,
+      "event_timestamps_ms": [
+        0.055,
+        60.148,
+        120.431
+      ],
+      "clean_end": true,
+      "incremental_delivery": true,
+      "interrupted": false,
+      "client_aborted": false,
+      "events_prefix_len": 3,
+      "streaming_observed": true,
+      "at_least_3_events_before_abort": false
+    },
+    "raw": {
+      "driver": "sse",
+      "status": 200,
+      "headers": [
+        [
+          "content-type",
+          "Text/Event-Stream"
+        ],
+        [
+          "cache-control",
+          "no-cache"
+        ],
+        [
+          "transfer-encoding",
+          "chunked"
+        ],
+        [
+          "date",
+          "Mon, 21 Dec 2026 06:22:28 GMT"
+        ]
+      ],
+      "events": [
+        "00",
+        "01",
+        "02"
+      ],
+      "event_timestamps_ms": [
+        0.055,
+        60.148,
+        120.431
+      ],
+      "clean_end": true,
+      "interrupted": false,
+      "client_aborted": false,
+      "elapsed_ms": 135.3,
+      "error": null,
+      "rust_status": {
+        "connectedClients": 1,
+        "lastError": null,
+        "since": "2026-12-21T06:22:27.853Z",
+        "state": "running"
+      }
+    },
+    "elapsed_ms": 135.5,
+    "stack": {
+      "side": "rust",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1418-t105-java-diff-preliminary\\java-diff\\cases\\JD-SSE-02",
+      "target_port": 11098,
+      "adminPort": 4766,
+      "proxyPort": 4767,
+      "tunnelPort": 4768,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "connectedClients": 1
+    },
+    "error": null
+  }
+}

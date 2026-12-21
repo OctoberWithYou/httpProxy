@@ -1,0 +1,147 @@
+===== crates/httpx-server/src/logging/subscriber.rs 45-190 (total 470) =====
+45: #[derive(Debug, thiserror::Error)]
+46: pub enum LoggingError {
+47:     /// 本进程已安装过全局 tracing subscriber。
+48:     #[error("全局 tracing subscriber 安装失败: {0}")]
+49:     Install(String),
+50: }
+51: 
+52: fn redact_line(bytes: &[u8]) -> Vec<u8> {
+53:     let text = String::from_utf8_lossy(bytes);
+54:     redact_sensitive(&text).into_bytes()
+55: }
+56: 
+57: /// 按完整行缓冲并脱敏的 writer：`write` 只累积字节，遇到 `\n` 才把整行（含换行）交给
+58: /// [`redact_sensitive`] 并写入底层；`flush` 只刷新完整行（不提前输出未完成片段）；Drop 时对残余
+59: /// 不完整行做脱敏兜底后写出。
+60: struct RedactingLineWriter<W: Write> {
+61:     inner: W,
+62:     pending: Vec<u8>,
+63: }
+64: 
+65: impl<W: Write> RedactingLineWriter<W> {
+66:     fn new(inner: W) -> Self {
+67:         Self {
+68:             inner,
+69:             pending: Vec::new(),
+70:         }
+71:     }
+72: 
+73:     fn flush_complete_lines(&mut self) -> io::Result<()> {
+74:         while let Some(position) = self.pending.iter().position(|byte| *byte == b'\n') {
+75:             let line: Vec<u8> = self.pending.drain(..=position).collect();
+76:             let redacted = redact_line(&line);
+77:             self.inner.write_all(&redacted)?;
+78:         }
+79:         Ok(())
+80:     }
+81: }
+82: 
+83: impl<W: Write> Write for RedactingLineWriter<W> {
+84:     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+85:         self.pending.extend_from_slice(buf);
+86:         self.flush_complete_lines()?;
+87:         Ok(buf.len())
+88:     }
+89: 
+90:     fn flush(&mut self) -> io::Result<()> {
+91:         self.flush_complete_lines()?;
+92:         self.inner.flush()
+93:     }
+94: }
+95: 
+96: impl<W: Write> Drop for RedactingLineWriter<W> {
+97:     fn drop(&mut self) {
+98:         let _ = self.flush_complete_lines();
+99:         if !self.pending.is_empty() {
+100:             let redacted = redact_line(&self.pending);
+101:             self.pending.clear();
+102:             let _ = self.inner.write_all(&redacted);
+103:         }
+104:         let _ = self.inner.flush();
+105:     }
+106: }
+107: 
+108: /// 包装任意 [`MakeWriter`]，使每个事件 writer 变为按完整行脱敏的 [`RedactingLineWriter`]。
+109: struct RedactingMakeWriter<W> {
+110:     inner: W,
+111: }
+112: 
+113: impl<W> RedactingMakeWriter<W> {
+114:     fn new(inner: W) -> Self {
+115:         Self { inner }
+116:     }
+117: }
+118: 
+119: impl<'a, W> MakeWriter<'a> for RedactingMakeWriter<W>
+120: where
+121:     W: MakeWriter<'a>,
+122: {
+123:     type Writer = RedactingLineWriter<W::Writer>;
+124: 
+125:     fn make_writer(&'a self) -> Self::Writer {
+126:         RedactingLineWriter::new(self.inner.make_writer())
+127:     }
+128: 
+129:     fn make_writer_for(&'a self, meta: &Metadata<'_>) -> Self::Writer {
+130:         RedactingLineWriter::new(self.inner.make_writer_for(meta))
+131:     }
+132: }
+133: 
+134: /// 构造可重载级别的 subscriber 与句柄。`stdout` 为任意 [`MakeWriter`]（生产传 `std::io::stdout`，
+135: /// 测试可传 `std::io::sink` 或内存捕获 writer）；stdout 输出总是经过整行脱敏包装。
+136: pub fn build_subscriber<W>(
+137:     level: LogLevel,
+138:     store: LogStore,
+139:     stdout: W,
+140: ) -> (
+141:     impl tracing::Subscriber + Send + Sync + 'static,
+142:     LogLevelHandle,
+143: )
+144: where
+145:     W: for<'writer> MakeWriter<'writer> + Send + Sync + 'static,
+146: {
+147:     let (filter_layer, reload_handle): (reload::Layer<LevelFilter, Registry>, LevelReloadHandle) =
+148:         reload::Layer::new(level.as_level_filter());
+149:     let fmt_layer = tracing_subscriber::fmt::layer()
+150:         .with_writer(RedactingMakeWriter::new(stdout))
+151:         .with_ansi(false);
+152:     let subscriber = tracing_subscriber::registry()
+153:         .with(filter_layer)
+154:         .with(fmt_layer)
+155:         .with(JsonlFileLayer::new(store));
+156:     (
+157:         subscriber,
+158:         LogLevelHandle {
+159:             handle: reload_handle,
+160:         },
+161:     )
+162: }
+163: 
+164: /// 安装进程级全局 subscriber 到指定 stdout writer（stdout fmt 整行脱敏 + JSONL 文件 + 可热更新级别）；
+165: /// 返回级别句柄。生产入口 [`init_logging`] 传 `std::io::stdout`；测试传可捕获 MakeWriter 验证真实
+166: /// 安装路径的 stdout 脱敏。
+167: pub fn init_logging_with_writer<W>(
+168:     level: LogLevel,
+169:     store: LogStore,
+170:     stdout: W,
+171: ) -> Result<LogLevelHandle, LoggingError>
+172: where
+173:     W: for<'writer> MakeWriter<'writer> + Send + Sync + 'static,
+174: {
+175:     let (subscriber, handle) = build_subscriber(level, store, stdout);
+176:     tracing::subscriber::set_global_default(subscriber)
+177:         .map_err(|error| LoggingError::Install(error.to_string()))?;
+178:     Ok(handle)
+179: }
+180: 
+181: /// 安装进程级全局 subscriber（脱敏 stdout fmt + JSONL 文件 + 可热更新级别）；返回级别句柄。
+182: pub fn init_logging(level: LogLevel, store: LogStore) -> Result<LogLevelHandle, LoggingError> {
+183:     init_logging_with_writer(level, store, std::io::stdout)
+184: }
+185: 
+186: #[cfg(test)]
+187: mod tests {
+188:     use super::*;
+189:     use crate::logging::store::{LogQuery, LogStore as QueryStore};
+190:     use serde_json::Value;

@@ -1,0 +1,55 @@
+{
+  "id": "JD-ERR-04",
+  "side": "java",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "status": 200,
+      "body_len": 15,
+      "body_sha256": "7ffafe7f0ca48111cae32085322dc8ff668cf4b748f6e36303a8ef87ef0ad6d7",
+      "x_target": null,
+      "location": null,
+      "content_encoding": null,
+      "set_cookie_pairs": [],
+      "x_keep": null,
+      "x_remove_present": false,
+      "connection_present": false,
+      "resp_x_resp_value": null,
+      "resp_content_type_value": "text/plain"
+    },
+    "raw": {
+      "driver": "target_error",
+      "status": 200,
+      "reason": "OK",
+      "headers": [
+        [
+          "Date",
+          "Mon, 21 Dec 2026 06:45:22 GMT"
+        ],
+        [
+          "Content-type",
+          "text/plain"
+        ],
+        [
+          "Content-length",
+          "15"
+        ]
+      ],
+      "body_len": 15,
+      "body_sha256": "7ffafe7f0ca48111cae32085322dc8ff668cf4b748f6e36303a8ef87ef0ad6d7",
+      "body_preview": "slow:jd-timeout",
+      "elapsed_ms": 8239.4,
+      "error": null,
+      "request_body_len": 0
+    },
+    "elapsed_ms": 8239.8,
+    "stack": {
+      "side": "java",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1440-t107-java-diff-preliminary\\java-diff\\cases\\JD-ERR-04",
+      "target_port": 14353,
+      "httpsPort": 14492,
+      "tcpPort": 14493
+    },
+    "error": null
+  }
+}

@@ -1,0 +1,9 @@
+﻿CARGO 01-test exit=0 seconds=7.1 argv=[test -p httpx-tunnel]
+CARGO 02-check-all-targets exit=0 seconds=1 argv=[check -p httpx-tunnel --all-targets]
+CARGO 03-fmt-crate exit=0 seconds=0.8 argv=[fmt -p httpx-tunnel -- --check]
+CARGO 04-clippy exit=0 seconds=0.9 argv=[clippy -p httpx-tunnel --all-targets -- -D warnings]
+CARGO 05-doc exit=0 seconds=0.9 argv=[doc --no-deps -p httpx-tunnel]
+CARGO 06-tree-normal exit=0 seconds=0.7 argv=[tree -p httpx-tunnel -e normal --prefix none]
+PROBE cargo run --offline manifest=docs/reviews/evidence/t73-wp05/probe/Cargo.toml exit=101 seconds=109.4
+PROBE cargo run --offline manifest=docs/reviews/evidence/t73-wp05/probe/Cargo.toml rerun exit=0 seconds=6.1
+PROBE cargo run --offline manifest=docs/reviews/evidence/t73-wp05/probe/Cargo.toml (with RLE alternating + burst/slow) exit=0 seconds=14.7

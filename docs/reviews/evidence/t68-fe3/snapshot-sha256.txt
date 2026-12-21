@@ -1,0 +1,29 @@
+# WP-FE-3 TSE snapshot captured 2026-12-21T09:11:58+08:00 (attempt 1)
+# t61 record mtime 2026-12-21T09:07:10; 14/14 must match t61 record; 6 changed vs t58/t33
+1e08e06556283066336c17efce48fd239aab5ad1a36a49b85b54bd316f7243d2     5376  2026-12-21T08:50:59  newer_than_t61=False  match_t61=True  web/src/components/logs/logsModel.ts
+003aed31c2a9ad61d350e8be263ee6fa223e5bac5ab03243d36664823a676a5e    11960  2026-12-21T08:51:10  newer_than_t61=False  match_t61=True  web/src/components/logs/LogsFeed.tsx
+4f35f265d165db13cb19b67a69f55ae85f636206b606655cdccc37651e0e8b92     6790  2026-12-21T08:51:36  newer_than_t61=False  match_t61=True  web/src/components/logs/LogsExplorer.tsx
+3cde55c851475bad6f07d6063007530f9721a40b313eb210cbed7a8564973f33     5504  2026-12-21T08:50:59  newer_than_t61=False  match_t61=True  web/src/components/audit/auditModel.ts
+3e1320220c4238d63b88205dd727b1737b8b70e6c1c0b7ee00f89d90ab72bde6    14308  2026-12-21T08:51:28  newer_than_t61=False  match_t61=True  web/src/components/audit/AuditFeed.tsx
+c4965bcf7a18d51f3cf5b86eb5dfb77c37bcefbe79d460e267502ee5b28229c8     5814  2026-12-21T08:51:36  newer_than_t61=False  match_t61=True  web/src/components/audit/AuditExplorer.tsx
+c36d01f932b3fc307a15803c12310d478a3532627fdb44a6ba68ef6957e68478      991  2026-12-21T08:20:37  newer_than_t61=False  match_t61=True  web/src/app/(app)/logs/page.tsx
+b4c7746743f8ac2924b52d154d54fc35c62c0e3460791b7749c7566ac97bdd4e     1013  2026-12-21T08:21:28  newer_than_t61=False  match_t61=True  web/src/app/(app)/audit/page.tsx
+b8aa91156474cef39f0246fc40c4ff178974d3d15b9122b626a14b37a188286b     1131  2026-12-21T08:22:11  newer_than_t61=False  match_t61=True  web/src/app/(app)/bans/page.tsx
+2d725f31873bb160878389c310a70b82a5e999ceceb50ef589a4796ad09eadce     3605  2026-12-21T08:20:12  newer_than_t61=False  match_t61=True  web/src/components/logs/logs.module.css
+9b7166984f7ad7716877c897a1fd134d139e8ddb6adccd29c257cc33b9e24037     4462  2026-12-21T08:21:01  newer_than_t61=False  match_t61=True  web/src/components/audit/audit.module.css
+b6072a1d1d8088f0ef051371919cc24db2b4ab0a4694f95bed57f078775a9ebe     8387  2026-12-21T08:29:14  newer_than_t61=False  match_t61=True  web/src/components/bans/BansPanel.tsx
+abe5320d5e68316605abedbafd65320af21c8eaea8ac62d0ef43f2b3dc9f41a3     3276  2026-12-21T08:21:59  newer_than_t61=False  match_t61=True  web/src/components/bans/bansModel.ts
+6cbe6266078302070f49a801987c3c1b178aa9349716d68cd1ea3ac9b93e5ecc     1981  2026-12-21T08:21:59  newer_than_t61=False  match_t61=True  web/src/components/bans/bans.module.css
+# --- package/config/lib/globals + parallel non-FE-3 instancePresentation.ts ---
+02b8f1561ab9225cad841f11d79158ee13909e1e819c13133e416b4c0f741b2a      673  2026-12-20T22:38:48  web/package.json
+1f29a880caa47c92b3f041e8eefc05b7172300ff50e43f00ac2566240c51911d   219808  2026-12-20T22:36:45  web/package-lock.json
+bd6e55bd0e9b92c402f84bb888904a787d637adedf0b083eb955ef7d455e84a1      388  2026-12-20T22:18:57  web/next.config.ts
+b7e5696e8048bd0b5a05efa0dfea8fdbb83f2f8ac824e62273c08d781628eab0      957  2026-12-20T22:38:49  web/tsconfig.json
+10f4af02df10a1aa0dae3a5718e5e758f090cab3d57e1e98dab6d2dc98c494e0      747  2026-12-20T22:38:46  web/eslint.config.mjs
+594a95b7e7c2cb10564ec0630470a386be9d2ada61da550a2e9c3af33b5ca350    22570  2026-12-20T23:09:00  web/src/lib/types.ts
+b743cd22bf03687a715453d1814c20ab6a36bfb73f8c0e06fd21e0adb738276b    16333  2026-12-20T22:20:09  web/src/lib/api.ts
+cd99b98ba84d9b75e1ab63e1c26fd5f993aa7101c733bd820ee7554d9a0a1f29     7911  2026-12-20T22:47:29  web/src/lib/polling.ts
+71b2b69953dfa9ce18f43410fcdfb1da03a42fab1e72e67bd9c7ac20a4a9e88b    12919  2026-12-20T22:20:49  web/src/lib/format.ts
+9dc2872b3db429e7b241268c81ae5806174d96708ce3a34792b4f011b0a9f0ba    33258  2026-12-20T22:47:29  web/src/app/globals.css
+264d3b3622109ad4d09bc8fa9a9fbf87e4e744d222f194051f11af3af10592d1     2212  2026-12-21T09:00:25  web/src/components/instance/instancePresentation.ts
+# context out-before-own-build: files=65 bytes=1087962 latest_mtime=2026-12-21T09:09:59

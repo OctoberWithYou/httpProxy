@@ -1,0 +1,17 @@
+   Compiling httpx-server v0.1.0 (D:\proxy\new\docs\reviews\evidence\t99-wp10\harness-copy\crates\httpx-server)
+warning: use of deprecated associated function `tokio_rustls::rustls::ClientConfig::builder`: use `builder_with_provider()` instead
+   --> crates\httpx-server\examples\t99_f01_evidence.rs:112:40
+    |
+112 |     let config = rustls::ClientConfig::builder()
+    |                                        ^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `tokio_rustls::rustls::ClientConfig::builder`: use `builder_with_provider()` instead
+   --> crates\httpx-server\examples\t99_f01_evidence.rs:145:40
+    |
+145 |     let config = rustls::ClientConfig::builder().with_root_certificates(roots).with_no_client_auth();
+    |                                        ^^^^^^^
+
+warning: `httpx-server` (example "t99_f01_evidence") generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.98s

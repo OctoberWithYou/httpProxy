@@ -1,0 +1,10 @@
+﻿CARGO 01-test exit=0 seconds=9.6 argv=[test -p httpx-types]
+CARGO 02-check-all-targets exit=0 seconds=0.9 argv=[check -p httpx-types --all-targets]
+CARGO 03-fmt-all exit=1 seconds=1.7 argv=[fmt --all -- --check]
+CARGO 04-clippy exit=0 seconds=1.1 argv=[clippy -p httpx-types --all-targets -- -D warnings]
+CARGO 05-doc exit=0 seconds=1 argv=[doc --no-deps -p httpx-types]
+CARGO 06-tree-normal exit=0 seconds=0.9 argv=[tree -p httpx-types -e normal --prefix none]
+CARGO 06b-tree-default exit=0 seconds=0.8 argv=[tree -p httpx-types --prefix none]
+CARGO 03b-fmt-crate exit=0 argv=[fmt -p httpx-types -- --check]
+CARGO 03c-fmt-all-retry exit=1 argv=[fmt --all -- --check]
+CARGO 03d-fmt-all-retry2 exit= argv=[fmt --all -- --check] (after httpx-tunnel WIP formatted 01:25:30)

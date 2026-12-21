@@ -1,0 +1,55 @@
+{
+  "id": "JD-B-03",
+  "side": "java",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "status": 404,
+      "body_len": 9,
+      "body_sha256": "f507a5088d932fb0b07a4eb755ae3d30fbb8b8081ec45750c03ddedbb3e04f45",
+      "x_target": null,
+      "location": null,
+      "content_encoding": null,
+      "set_cookie_pairs": [],
+      "x_keep": null,
+      "x_remove_present": false,
+      "connection_present": false,
+      "resp_x_resp_value": null,
+      "resp_content_type_value": "text/plain"
+    },
+    "raw": {
+      "driver": "http",
+      "status": 404,
+      "reason": "Not Found",
+      "headers": [
+        [
+          "Date",
+          "Mon, 21 Dec 2026 06:21:22 GMT"
+        ],
+        [
+          "Content-type",
+          "text/plain"
+        ],
+        [
+          "Content-length",
+          "9"
+        ]
+      ],
+      "body_len": 9,
+      "body_sha256": "f507a5088d932fb0b07a4eb755ae3d30fbb8b8081ec45750c03ddedbb3e04f45",
+      "body_preview": "not-found",
+      "elapsed_ms": 236.3,
+      "error": null,
+      "request_body_len": 0
+    },
+    "elapsed_ms": 236.6,
+    "stack": {
+      "side": "java",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1418-t105-java-diff-preliminary\\java-diff\\cases\\JD-B-03",
+      "target_port": 11098,
+      "httpsPort": 13141,
+      "tcpPort": 13142
+    },
+    "error": null
+  }
+}

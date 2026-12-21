@@ -1,0 +1,87 @@
+# httpProxy Rust 重写 + Next.js 管理台 —— Cargo workspace 根（WP-00 初始化）。
+# 仅 WP-00 / SE / PM 批准的变更可修改本文件（members、公共 profile 与 [workspace.dependencies]）；
+# 各 owner 在成员 crate 的 Cargo.toml 中通过 `foo.workspace = true` 继承统一版本，
+# 不另写外部版本号；依赖解析结果由 cargo 自动写入 Cargo.lock（禁止手改锁文件）。
+# 模块边界与依赖方向见 docs/architecture.md §4 / §4.1。
+
+[workspace]
+resolver = "2"
+members = [
+    "crates/httpx-types",
+    "crates/httpx-tls",
+    "crates/httpx-proto",
+    "crates/httpx-tunnel",
+    "crates/httpx-proxy",
+    "crates/httpx-client",
+    "crates/httpx-metrics",
+    "crates/httpx-server",
+    "crates/httpx-testkit",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.100"
+
+# ── 统一依赖版本（t15 / t6 F-03；主版本依据 architecture §3.2）─────────────────
+# 1) 各成员 crate 必须经 `foo.workspace = true`（或 `foo = { workspace = true, features = [...] }`
+#    仅追加所需特性）继承；不得在成员 crate 中另写外部版本号（避免 http 0.2/1.x、
+#    tokio-rustls 0.25/0.26 之类的跨 crate 类型不兼容或重复运行时）。
+# 2) 跨 crate 接口依赖（tokio、http、bytes、uuid、arc-swap、tokio-rustls、rustls、tokio-util、
+#    futures-util、serde、serde_json、chrono、ipnet、thiserror、tracing 等）的版本/特性变更，
+#    须经 SE 与 backend-control 评审后，由 backend-control 只在此处更新并同步 README 依赖表；
+#    更新后运行 `scripts\cargo.ps1 check --workspace` 由 cargo 刷新 Cargo.lock。
+# 3) 全项目禁用 aws-lc-rs：rustls / tokio-rustls 显式 default-features = false + ring + tls12；
+#    rcgen 仅启用 ring 后端（crypto/pem/ring）；不引入 reqwest。无 cmake/nasm 亦可构建。
+# 4) 个别版本若需在 WP-02/03/05 首次编译后微调，仍按第 2 条流程修改并记录于 README。
+
+[workspace.dependencies]
+
+# ── 跨 crate 接口与公共基础（必选清单，architecture §3.2 / §5.4）──
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync", "signal", "fs"] }
+http = "1"
+bytes = "1"
+uuid = { version = "1", features = ["v4", "serde"] }
+arc-swap = "1"
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "tls12", "logging", "std"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+ipnet = { version = "2", features = ["serde"] }
+thiserror = "2"
+tracing = "0.1"
+
+# ── HTTP 服务/客户端：axum 0.8 + hyper 1.x + tower（成员可追加所需特性）──
+axum = "0.8"
+hyper = { version = "1", features = ["http1", "server", "client"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+tower = "0.5"
+
+# ── TLS 材料与自签（统一 ring provider）──
+rustls-pemfile = "2"
+rustls-native-certs = "0.8"
+rcgen = { version = "0.14", default-features = false, features = ["crypto", "pem", "ring"] }
+
+# ── 隧道压缩：两种候选均登记；WP-05 验证“每帧 flush 立即可读”后二选一并记录于 README/Cargo.lock ──
+async-compression = { version = "0.4", features = ["tokio", "zstd"] }
+
+# ── 存储、认证/随机、CLI/日志与杂项 ──
+rusqlite = { version = "0.44", features = ["bundled"] }
+argon2 = "0.5"
+rand = "0.9"
+base64 = "0.22"
+clap = { version = "4", features = ["derive"] }
+# 注：`tracing_subscriber::reload` 模块由 `registry` 特性提供，crates.io 上并无名为 "reload" 的 feature。
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "registry"] }
+mime_guess = "2"
+sha2 = "0.10"
+hex = "0.4"
+sysinfo = "0.40"
+
+# Member crates inherit `[lints] workspace = true`; keep the workspace lint table defined.
+# The temporary cargo::unused_workspace_dependencies allow was removed in WP-11.
+[workspace.lints.rust]

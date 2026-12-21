@@ -1,0 +1,15 @@
+﻿
+step                   exit seconds log                                                                              
+----                   ---- ------- ---                                                                              
+test-workspace            0   60.75 D:\proxy\new\docs\reviews\evidence\t111-wp11\toolchain-test-workspace.log        
+build-release-locked      0    1.55 D:\proxy\new\docs\reviews\evidence\t111-wp11\toolchain-build-release-locked.log  
+verify-ps1                0  117.55 D:\proxy\new\docs\reviews\evidence\t111-wp11\toolchain-verify-ps1.log            
+smoke-ps1                 0    3.04 D:\proxy\new\docs\reviews\evidence\t111-wp11\toolchain-smoke-ps1.log             
+fmt-check                 0    1.11 D:\proxy\new\docs\reviews\evidence\t111-wp11\toolchain-fmt-check.log             
+check-workspace-locked    0    0.47 D:\proxy\new\docs\reviews\evidence\t111-wp11\toolchain-check-workspace-locked.log
+clippy-workspace          1    0.37 D:\proxy\new\docs\reviews\evidence\t111-wp11\toolchain-clippy-workspace.log      
+doc-workspace             0    0.46 D:\proxy\new\docs\reviews\evidence\t111-wp11\toolchain-doc-workspace.log         
+tree-locked               0    0.31 D:\proxy\new\docs\reviews\evidence\t111-wp11\toolchain-tree-locked.log           
+
+
+

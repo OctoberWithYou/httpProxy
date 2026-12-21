@@ -1,0 +1,5 @@
+# cleanup manifest 2026-12-21T14:00:29+08:00
+temp_dir=C:\Users\44380\AppData\Local\Temp\httpx-java-diff-20261221-1350-t104 exists=False (all run dirs, java-origin copy, gradle-home and project cache removed after evidence archive; PowerShell Remove-Item hit Windows long-path leftovers on 3 Gradle cache files, removed via Python extended-length path)
+java processes after cleanup: checked via Get-Process java -> count 0
+smoke server/client PIDs killed by driver taskkill /T /F; ports 3533/3534 rebindable per smoke-result.json cleanup
+origin untouched: origin_guard final CLEAN; HEAD=d64ae14ab4fcba4422797012d37c149a50881614; status/diff empty

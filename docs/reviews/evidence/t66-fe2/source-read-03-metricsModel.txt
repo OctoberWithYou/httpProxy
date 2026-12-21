@@ -1,0 +1,176 @@
+===== web/src/components/metrics/metricsModel.ts 1-175 (total 357) =====
+1: /**
+2:  * 指标页的纯展示模型：趋势指标元数据、分桶/延迟/错误分类定义与格式化辅助。
+3:  * 所有数值来自 `GET /api/metrics/snapshot` 或 `GET /api/metrics/history`，不包含任何演示数据。
+4:  */
+5: 
+6: import { formatBytes, formatInt, formatNumber, formatPercent } from "@/lib/format";
+7: import { ApiClientError, getErrorMessage } from "@/lib/api";
+8: import type {
+9:   MetricsBuckets,
+10:   MetricsHistoryResponse,
+11:   MetricsRange,
+12:   MetricsSnapshot,
+13:   MetricsTrendMetric,
+14:   MetricsTrendWindow,
+15: } from "@/lib/types";
+16: import { METRICS_TREND_METRICS, METRICS_TREND_WINDOWS } from "@/lib/types";
+17: 
+18: export type TrendValueKind = "count" | "bytes";
+19: 
+20: /**
+21:  * 指标接口错误的消息格式化：`ApiClientError` 附带错误码（如 `INTERNAL_ERROR` / `NOT_FOUND`），
+22:  * 其他异常回退为 `getErrorMessage`；用于指标页错误条，保证可读中文 + 错误码一致呈现。
+23:  */
+24: export function describeMetricsError(error: unknown, fallback: string): string {
+25:   if (error instanceof ApiClientError) {
+26:     const message = error.message || fallback;
+27:     return `${message}（错误码：${error.code}）`;
+28:   }
+29:   return getErrorMessage(error, fallback);
+30: }
+31: 
+32: // ---------------------------------------------------------------------------
+33: // 请求键与缓存匹配（t55 F-03）
+34: // 快照/历史缓存附带发起请求时的筛选键（实例 + 指标 + 范围）；渲染前必须与当前选择一致，
+35: // 避免切换实例/指标/范围后，新请求挂起或失败时把旧筛选的数据当作当前筛选展示。
+36: // ---------------------------------------------------------------------------
+37: 
+38: /** 快照请求缓存：附带请求键（instanceId 归一化；"" 表示全部实例）与成功接收时间。 */
+39: export interface KeyedSnapshotRequest {
+40:   key: string;
+41:   instanceId: string;
+42:   snapshot: MetricsSnapshot;
+43:   receivedAt: number;
+44: }
+45: 
+46: /** 历史请求缓存：附带请求键（instanceId + metric + range）与成功接收时间。 */
+47: export interface KeyedHistoryRequest {
+48:   key: string;
+49:   instanceId: string;
+50:   metric: MetricsTrendMetric;
+51:   range: MetricsRange;
+52:   response: MetricsHistoryResponse;
+53:   receivedAt: number;
+54: }
+55: 
+56: /** 带请求键的失败：usePolling 保留 error 直到下一次成功，键用于判断错误是否属于当前筛选。 */
+57: export interface KeyedMetricsError {
+58:   readonly __keyedMetricsError: true;
+59:   key: string;
+60:   error: unknown;
+61: }
+62: 
+63: /** 快照请求键：仅由实例筛选决定（"" = 全部实例）。 */
+64: export function snapshotRequestKey(instanceId: string): string {
+65:   return `snapshot|instance=${instanceId}`;
+66: }
+67: 
+68: /** 历史请求键：由实例筛选 + 趋势指标 + 趋势范围共同决定。 */
+69: export function historyRequestKey(instanceId: string, metric: MetricsTrendMetric, range: MetricsRange): string {
+70:   return `history|instance=${instanceId}|metric=${metric}|range=${range}`;
+71: }
+72: 
+73: /** 为一次请求的失败附上请求键，供渲染前判断该错误是否属于当前筛选。 */
+74: export function wrapMetricsRequestError(key: string, error: unknown): KeyedMetricsError {
+75:   return { __keyedMetricsError: true, key, error };
+76: }
+77: 
+78: export function isKeyedMetricsError(error: unknown): error is KeyedMetricsError {
+79:   if (typeof error !== "object" || error === null) return false;
+80:   if (!("__keyedMetricsError" in error) || error.__keyedMetricsError !== true) return false;
+81:   return "key" in error && typeof error.key === "string";
+82: }
+83: 
+84: /**
+85:  * 提取属于当前请求键的错误：
+86:  * - 带键错误：仅键完全相等才返回内部错误，旧筛选的错误丢弃（返回 null）；
+87:  * - 无键错误：保守视为当前错误（避免静默吞掉未预期的异常）。
+88:  */
+89: export function extractCurrentMetricsError(error: unknown, currentKey: string): unknown | null {
+90:   if (error === null || error === undefined) return null;
+91:   if (isKeyedMetricsError(error)) return error.key === currentKey ? error.error : null;
+92:   return error;
+93: }
+94: 
+95: export interface SnapshotView {
+96:   status: "ready" | "loading" | "error";
+97:   /** 仅当缓存键与当前快照键一致（且可展示）时为快照；否则为 null（不展示旧筛选数据）。 */
+98:   snapshot: MetricsSnapshot | null;
+99:   /** 仅属于当前请求键的错误；同键刷新失败时可为旧（同筛选）数据附带的错误条。 */
+100:   error: unknown | null;
+101:   /** 曾收到过其他请求键的缓存数据（已被隐藏，不参与当前渲染）。 */
+102:   hasStaleData: boolean;
+103: }
+104: 
+105: /**
+106:  * 依据当前快照请求键选择可渲染状态：
+107:  * - 键一致 → ready（同键刷新失败时仍返回同筛选旧数据 + 当前错误，允许旧数据配错误提示）；
+108:  * - 键不一致/尚无数据且存在当前键错误 → error（不暴露旧缓存）；
+109:  * - 键不一致/尚无数据且无当前键错误 → loading（新请求挂起或尚未发起；旧筛选错误被忽略）。
+110:  */
+111: export function selectSnapshotView(
+112:   currentKey: string,
+113:   data: KeyedSnapshotRequest | null,
+114:   pollError: unknown | null,
+115: ): SnapshotView {
+116:   const matched = data !== null && data.key === currentKey ? data : null;
+117:   const currentError = extractCurrentMetricsError(pollError, currentKey);
+118:   if (matched !== null) {
+119:     return { status: "ready", snapshot: matched.snapshot, error: currentError, hasStaleData: false };
+120:   }
+121:   if (currentError !== null) {
+122:     return { status: "error", snapshot: null, error: currentError, hasStaleData: data !== null };
+123:   }
+124:   return { status: "loading", snapshot: null, error: null, hasStaleData: data !== null };
+125: }
+126: 
+127: export interface HistoryView {
+128:   status: "ready" | "loading" | "error";
+129:   /** 仅当缓存键与当前（实例+指标+范围）一致且回包 metric/range 复核通过时为历史响应；否则 null。 */
+130:   history: MetricsHistoryResponse | null;
+131:   /** 仅属于当前历史请求键的错误。 */
+132:   error: unknown | null;
+133:   hasStaleData: boolean;
+134: }
+135: 
+136: /**
+137:  * 依据当前历史请求键（实例 + 指标 + 范围）选择可渲染状态：
+138:  * - 键一致且响应自带的 metric/range 与请求一致 → ready；
+139:  * - 键一致但回包 metric/range 不一致 → 不展示（loading，等待下一轮一致的响应）；
+140:  * - 键不一致/尚无数据且存在当前键错误 → error（不展示旧筛选的历史数据）；
+141:  * - 否则 loading（包括旧筛选错误尚未被新请求结果覆盖的情况，旧错误不会冒泡到当前筛选）。
+142:  */
+143: export function selectHistoryView(
+144:   currentKey: string,
+145:   data: KeyedHistoryRequest | null,
+146:   pollError: unknown | null,
+147: ): HistoryView {
+148:   const currentError = extractCurrentMetricsError(pollError, currentKey);
+149:   const matched = data !== null && data.key === currentKey ? data : null;
+150:   if (matched !== null) {
+151:     if (matched.response.metric === matched.metric && matched.response.range === matched.range) {
+152:       return { status: "ready", history: matched.response, error: currentError, hasStaleData: false };
+153:     }
+154:     return { status: "loading", history: null, error: null, hasStaleData: true };
+155:   }
+156:   if (currentError !== null) {
+157:     return { status: "error", history: null, error: currentError, hasStaleData: data !== null };
+158:   }
+159:   return { status: "loading", history: null, error: null, hasStaleData: data !== null };
+160: }
+161: 
+162: export interface TrendMetricMeta {
+163:   key: MetricsTrendMetric;
+164:   label: string;
+165:   kind: TrendValueKind;
+166:   description: string;
+167: }
+168: 
+169: /** 5 个趋势指标（快照 trends 数值表与历史走势图共用）。 */
+170: export const TREND_METRIC_META: Record<MetricsTrendMetric, TrendMetricMeta> = {
+171:   "http.requests": { key: "http.requests", label: "请求总数", kind: "count", description: "入口 HTTP 请求累计次数" },
+172:   "http.requestBytes": { key: "http.requestBytes", label: "请求字节", kind: "bytes", description: "入口请求体累计字节数" },
+173:   "http.responseBytes": { key: "http.responseBytes", label: "响应字节", kind: "bytes", description: "下游响应体累计字节数" },
+174:   "sse.events": { key: "sse.events", label: "SSE 事件数", kind: "count", description: "SSE 数据块/事件计数" },
+175:   errors: { key: "errors", label: "错误数", kind: "count", description: "服务端错误累计数" },

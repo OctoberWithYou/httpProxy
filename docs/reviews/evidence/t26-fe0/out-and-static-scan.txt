@@ -1,0 +1,34 @@
+out files: 28 total bytes: 711082
+out/index.html exists=True
+out/login.html exists=True
+out/404.html exists=True
+out/server.js exists=False
+_next/static files: 15 bytes: 646984
+standalone dir exists: False .next/standalone exists: False
+out top-level entries: ['404.html', '__next.!KGFwcCk', '__next._tree.txt', '_next', '_not-found', '_not-found.html', '_not-found.txt', 'index.html', 'index.txt', 'login', 'login.html', 'login.txt']
+Liang12123 hits in out: []
+Liang12123 hits in web/src+configs+README: []
+--- external URLs in HTML ---
+404.html urls: [] ext_attr_count: 0
+_not-found.html urls: [] ext_attr_count: 0
+index.html urls: [] ext_attr_count: 0
+login.html urls: [] ext_attr_count: 0
+--- external URLs in CSS ---
+_next/static/chunks/0rwphyeij5sgm.css urls: ['http://www.w3.org'] url_imports_ext: 0
+--- external URL hosts in JS ---
+   a -> 1 files
+   github.com -> 1 files
+   n -> 1 files
+   nextjs.org -> 2 files
+   react.dev -> 2 files
+   www.w3.org -> 1 files
+   x -> 1 files
+js_fetch_http_literal: []
+js_external_script_src: []
+--- sensitive persistence terms in web/src ---
+web/src/lib/api.ts:10: [localStorage] * - 不把任何令牌 / 口令写入 localStorage、sessionStorage、IndexedDB、Cookie 或 URL。
+web/src/lib/api.ts:10: [sessionStorage] * - 不把任何令牌 / 口令写入 localStorage、sessionStorage、IndexedDB、Cookie 或 URL。
+web/src/lib/auth.tsx:7: [localStorage] *   localStorage / sessionStorage / IndexedDB / Cookie / URL。
+web/src/lib/auth.tsx:7: [sessionStorage] *   localStorage / sessionStorage / IndexedDB / Cookie / URL。
+--- post-build snapshot compare ---
+checked 25 changed [] missing [] time 2026-12-20T23:58:29+08:00

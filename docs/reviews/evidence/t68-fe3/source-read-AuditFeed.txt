@@ -1,0 +1,82 @@
+===== web/src/components/audit/AuditFeed.tsx 52-132 (total 327) =====
+52:  *   空/加载/错误态可见、可重试；全程无编辑/删除控件。
+53:  */
+54: export function AuditFeed({ action, result, keyword, filterActive }: AuditFeedProps): ReactNode {
+55:   const [autoRefresh, setAutoRefresh] = useState(true);
+56:   const pollMs = autoRefresh ? 5000 : 0;
+57: 
+58:   const query: AuditQuery = {
+59:     limit: AUDIT_PAGE_SIZE,
+60:     ...(action === "" ? {} : { action }),
+61:     ...(result === "" ? {} : { result }),
+62:     ...(keyword === "" ? {} : { q: keyword }),
+63:   };
+64:   /** 第一页成功响应计数：手动刷新前后比较，用于判断 reload 是否真正成功（决定是否清空 tail）。 */
+65:   const firstPageSuccessCountRef = useRef(0);
+66: 
+67:   const {
+68:     data,
+69:     error,
+70:     refreshing,
+71:     lastUpdatedAt,
+72:     reload,
+73:   } = usePolling<AuditResponse>(
+74:     () =>
+75:       auditApi.list(query).then((response) => {
+76:         firstPageSuccessCountRef.current += 1;
+77:         return response;
+78:       }),
+79:     [action, result, keyword],
+80:     pollMs,
+81:   );
+82: 
+83:   const [tail, setTail] = useState<AuditTail | null>(null);
+84:   const [loadingMore, setLoadingMore] = useState(false);
+85:   const [loadMoreError, setLoadMoreError] = useState<unknown | null>(null);
+86:   const [expandedIds, setExpandedIds] = useState<ReadonlySet<number>>(() => new Set<number>());
+87:   const loadingMoreRef = useRef(false);
+88: 
+89:   const first = data ?? null;
+90:   const firstItems: readonly AuditItem[] = first?.items ?? EMPTY_ITEMS;
+91:   const items = useMemo(() => buildAuditViewItems(firstItems, tail), [firstItems, tail]);
+92:   const nextCursor = resolveAuditNextCursor(tail, first?.nextCursor ?? null);
+93:   const hasMore = nextCursor !== null;
+94:   // 首次 effect 执行前 refreshing=false；无数据且无错误时统一按加载中展示，避免闪现误导的暂不可用文案。
+95:   const initialLoading = first === null && error === null;
+96: 
+97:   const handleRefresh = async () => {
+98:     const successBefore = firstPageSuccessCountRef.current;
+99:     setLoadMoreError(null);
+100:     await reload();
+101:     // 手动刷新成功（第一页成功响应计数增加）后才清空 tail；失败保留旧 tail 与当前第一页，已加载历史不丢。
+102:     const succeeded = firstPageSuccessCountRef.current > successBefore;
+103:     setTail((previous) => resolveAuditTailAfterManualRefresh(previous, succeeded));
+104:   };
+105: 
+106:   const handleLoadMore = async () => {
+107:     const cursorToUse = resolveAuditNextCursor(tail, first?.nextCursor ?? null);
+108:     if (cursorToUse === null || loadingMoreRef.current) return;
+109:     // 首次 loadMore：捕获「发起请求时的第一页快照」，与 cursor 页一起存入 tail；已有 tail 时只追加 cursor 页。
+110:     const firstPageSnapshot: readonly AuditItem[] = tail === null ? firstItems : EMPTY_ITEMS;
+111:     loadingMoreRef.current = true;
+112:     setLoadingMore(true);
+113:     setLoadMoreError(null);
+114:     try {
+115:       // 不透明 cursor 原样回传：tail 存在时用 tail 自己的 nextCursor（C2），不使用自动刷新后的 first.nextCursor（C1'）。
+116:       const page = await auditApi.list({ ...query, cursor: cursorToUse });
+117:       setTail((previous) => appendLoadedAuditTail(previous, firstPageSnapshot, page));
+118:     } catch (caught) {
+119:       setLoadMoreError(caught);
+120:     } finally {
+121:       loadingMoreRef.current = false;
+122:       setLoadingMore(false);
+123:     }
+124:   };
+125: 
+126:   const toggleExpanded = (id: number) => {
+127:     setExpandedIds((previous) => {
+128:       const next = new Set<number>(previous);
+129:       if (next.has(id)) next.delete(id);
+130:       else next.add(id);
+131:       return next;
+132:     });

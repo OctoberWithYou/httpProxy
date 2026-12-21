@@ -1,0 +1,171 @@
+===== crates/httpx-server/src/logging/redact.rs 1-170 (total 220) =====
+1: //! 日志脱敏兜底（architecture §10.4/§11.5）：即使在构造日志时遗漏，落盘与查询返回前也会尽力
+2: //! 将常见秘密形态（`password=...`、`tunnelToken=...`、`"token":"..."`、`Authorization: Bearer ...`、
+3: //! `Cookie: ...`、`csrfToken`、`session` 等）替换为 `***`。业务代码仍必须遵循“不把秘密传入日志字段”
+4: //! 的第一原则；本函数不是加密或结构化 DLP，只处理文本形态。
+5: 
+6: /// 敏感键（长键优先，避免 `token` 抢先匹配 `tunnelToken`/`csrfToken`）。
+7: const SENSITIVE_KEYS: [&str; 20] = [
+8:     "set-cookie",
+9:     "set_cookie",
+10:     "authorization",
+11:     "proxy-authorization",
+12:     "x-csrf-token",
+13:     "csrf-token",
+14:     "tunneltoken",
+15:     "tunnel_token",
+16:     "session_id",
+17:     "sessionid",
+18:     "csrf_token",
+19:     "csrftoken",
+20:     "password",
+21:     "passwd",
+22:     "cookie",
+23:     "secret",
+24:     "token",
+25:     "session",
+26:     "api_key",
+27:     "apikey",
+28: ];
+29: 
+30: fn is_value_delimiter(byte: u8) -> bool {
+31:     matches!(
+32:         byte,
+33:         b' ' | b'\t' | b'\r' | b'\n' | b',' | b';' | b'}' | b']' | b')' | b'&'
+34:     )
+35: }
+36: 
+37: /// 对日志文本做脱敏兜底：识别敏感键后的 `:`/`=` 值（支持带引号 JSON/属性、`Bearer`/`Basic` 认证值）
+38: /// 并替换为 `***`；不是敏感赋值的普通文本原样保留。始终返回合法 UTF-8。
+39: pub fn redact_sensitive(input: &str) -> String {
+40:     let lower = input.to_ascii_lowercase();
+41:     let bytes = input.as_bytes();
+42:     let mut output = String::with_capacity(input.len());
+43:     let mut cursor = 0usize;
+44: 
+45:     while cursor < input.len() {
+46:         let mut found: Option<(usize, &str)> = None;
+47:         for key in SENSITIVE_KEYS {
+48:             if let Some(relative) = lower[cursor..].find(key) {
+49:                 let position = cursor + relative;
+50:                 // 仅匹配词首（前一字节不是 ASCII 字母数字），避免把 "mytoken" 中段误当键；
+51:                 // 允许下划线前缀，使 access_token / refresh_token 中的 token 也能被兜底。
+52:                 let word_start = position == 0 || !bytes[position - 1].is_ascii_alphanumeric();
+53:                 if word_start && found.is_none_or(|(best, _)| position < best) {
+54:                     found = Some((position, key));
+55:                 }
+56:             }
+57:         }
+58:         let Some((key_start, key)) = found else {
+59:             output.push_str(&input[cursor..]);
+60:             break;
+61:         };
+62:         let key_end = key_start + key.len();
+63:         output.push_str(&input[cursor..key_start]);
+64: 
+65:         // 键后允许右引号/空格再跟 `:` 或 `=`；不满足则不是敏感赋值，仅原样输出键并继续。
+66:         let mut index = key_end;
+67:         if index < bytes.len() && (bytes[index] == b'"' || bytes[index] == b'\'') {
+68:             index += 1;
+69:         }
+70:         while index < bytes.len() && matches!(bytes[index], b' ' | b'\t') {
+71:             index += 1;
+72:         }
+73:         let Some(delimiter) = bytes
+74:             .get(index)
+75:             .copied()
+76:             .filter(|byte| matches!(byte, b':' | b'='))
+77:         else {
+78:             output.push_str(&input[key_start..key_end]);
+79:             cursor = key_end;
+80:             continue;
+81:         };
+82:         let _ = delimiter;
+83:         index += 1;
+84:         while index < bytes.len() && matches!(bytes[index], b' ' | b'\t') {
+85:             index += 1;
+86:         }
+87:         let value_start = index;
+88:         let mut value_end = value_start;
+89:         let quote = bytes
+90:             .get(value_start)
+91:             .copied()
+92:             .filter(|byte| matches!(byte, b'"' | b'\''));
+93:         if let Some(quote) = quote {
+94:             value_end += 1;
+95:             while value_end < bytes.len() && bytes[value_end] != quote {
+96:                 value_end += 1;
+97:             }
+98:             if value_end < bytes.len() {
+99:                 value_end += 1;
+100:             }
+101:         } else {
+102:             let remaining_lower = lower.get(value_start..).unwrap_or("");
+103:             if remaining_lower.starts_with("bearer ") {
+104:                 value_end += "bearer ".len();
+105:                 while value_end < bytes.len() && bytes[value_end] == b' ' {
+106:                     value_end += 1;
+107:                 }
+108:             } else if remaining_lower.starts_with("basic ") {
+109:                 value_end += "basic ".len();
+110:                 while value_end < bytes.len() && bytes[value_end] == b' ' {
+111:                     value_end += 1;
+112:                 }
+113:             }
+114:             while value_end < bytes.len() && !is_value_delimiter(bytes[value_end]) {
+115:                 value_end += 1;
+116:             }
+117:         }
+118:         // Cookie/Set-Cookie 允许 `; ` 分隔多个键值对或属性（如 `sid=...; theme=...; Path=/; HttpOnly`）。
+119:         // 首值之后继续吞掉同一行内以 `;` 分隔的所有 cookie 对/属性，避免只遮住第一个值而泄露后续值。
+120:         if matches!(key, "cookie" | "set-cookie") {
+121:             loop {
+122:                 let mut probe = value_end;
+123:                 while probe < bytes.len() && matches!(bytes[probe], b' ' | b'\t') {
+124:                     probe += 1;
+125:                 }
+126:                 if bytes.get(probe) != Some(&b';') {
+127:                     break;
+128:                 }
+129:                 probe += 1;
+130:                 while probe < bytes.len() && matches!(bytes[probe], b' ' | b'\t') {
+131:                     probe += 1;
+132:                 }
+133:                 let attribute_start = probe;
+134:                 while probe < bytes.len()
+135:                     && bytes[probe] != b';'
+136:                     && bytes[probe] != b'\r'
+137:                     && bytes[probe] != b'\n'
+138:                     && !matches!(bytes[probe], b'}' | b']' | b')' | b'&')
+139:                 {
+140:                     probe += 1;
+141:                 }
+142:                 if probe == attribute_start {
+143:                     break;
+144:                 }
+145:                 value_end = probe;
+146:             }
+147:         }
+148:         output.push_str(&input[key_start..value_start]);
+149:         if let Some(quote) = quote {
+150:             output.push(quote as char);
+151:         }
+152:         output.push_str("***");
+153:         if let Some(quote) = quote {
+154:             output.push(quote as char);
+155:         }
+156:         cursor = value_end;
+157:     }
+158:     output
+159: }
+160: 
+161: #[cfg(test)]
+162: mod tests {
+163:     use super::*;
+164: 
+165:     #[test]
+166:     fn redacts_common_secret_assignments_and_preserves_other_text() {
+167:         let cases = [
+168:             ("password=hunter2 user=alice", "password=*** user=alice"),
+169:             (
+170:                 "{\"tunnelToken\":\"SECRET-TOKEN\",\"port\":8080}",

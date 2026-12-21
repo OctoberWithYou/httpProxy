@@ -1,0 +1,147 @@
+===== crates/httpx-tunnel/src/server.rs 865-1010 (total 2152) =====
+865: /// 每流 SSE 待消费载荷 + 帧长度 RLE 元数据（模块文档“每流接收分两类”）。
+866: ///
+867: /// 载荷按到达顺序写入连续 `BytesMut`；消费时用 `split_to(len).freeze()` 零拷贝切出原始帧，
+868: /// 因此交付给 `TunnelChunkStream` 的仍是**一个 `SSE_CHUNK` 帧 = 一个 chunk = 一个 sse event**。
+869: /// 元数据以 RLE 段（`len,count`）压缩：连续相同长度的帧（如 1 字节×1 MiB）合并为单段 O(1) 内存；
+870: /// 段数硬上限 `MAX_PENDING_SSE_RUNS` 给出与载荷字节数并列的第二条内存上界。
+871: #[derive(Debug)]
+872: struct SseQueue {
+873:     inner: Mutex<SseQueueState>,
+874: }
+875: 
+876: #[derive(Debug)]
+877: struct SseQueueState {
+878:     bytes: BytesMut,
+879:     runs: VecDeque<SseRun>,
+880:     waker: Option<Waker>,
+881: }
+882: 
+883: #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+884: struct SseRun {
+885:     len: u32,
+886:     count: u32,
+887: }
+888: 
+889: impl SseQueue {
+890:     fn new() -> Self {
+891:         Self {
+892:             inner: Mutex::new(SseQueueState {
+893:                 bytes: BytesMut::new(),
+894:                 runs: VecDeque::new(),
+895:                 waker: None,
+896:             }),
+897:         }
+898:     }
+899: 
+900:     /// 追加一个已通过窗口校验的 `SSE_CHUNK` 载荷；段数超过硬上限返回 `Err(())`（协议错误）。
+901:     fn push(&self, payload: &[u8]) -> Result<(), ()> {
+902:         let len = u32::try_from(payload.len()).map_err(|_| ())?;
+903:         if len == 0 {
+904:             return Err(());
+905:         }
+906:         let waker = {
+907:             let mut state = lock_mutex(&self.inner);
+908:             let merge_with_last = state
+909:                 .runs
+910:                 .back()
+911:                 .is_some_and(|last| last.len == len && last.count < u32::MAX);
+912:             if merge_with_last {
+913:                 if let Some(last) = state.runs.back_mut() {
+914:                     last.count += 1;
+915:                 }
+916:             } else {
+917:                 if state.runs.len() >= MAX_PENDING_SSE_RUNS {
+918:                     return Err(());
+919:                 }
+920:                 state.runs.push_back(SseRun { len, count: 1 });
+921:             }
+922:             state.bytes.extend_from_slice(payload);
+923:             state.waker.take()
+924:         };
+925:         if let Some(waker) = waker {
+926:             waker.wake();
+927:         }
+928:         Ok(())
+929:     }
+930: 
+931:     /// 取出最前面的原始 `SSE_CHUNK` 帧（如果有），不注册唤醒器。
+932:     fn pop(&self) -> Option<Bytes> {
+933:         let mut state = lock_mutex(&self.inner);
+934:         pop_sse_frame(&mut state)
+935:     }
+936: 
+937:     /// 若队列非空则取出队首帧；否则在队列锁内登记 `waker` 后返回 `None`，避免与 `push` 丢唤醒。
+938:     fn pop_or_register(&self, waker: &Waker) -> Option<Bytes> {
+939:         let mut state = lock_mutex(&self.inner);
+940:         if let Some(chunk) = pop_sse_frame(&mut state) {
+941:             return Some(chunk);
+942:         }
+943:         state.waker = Some(waker.clone());
+944:         None
+945:     }
+946: }
+947: 
+948: fn pop_sse_frame(state: &mut SseQueueState) -> Option<Bytes> {
+949:     let run = state.runs.front_mut()?;
+950:     let len = run.len as usize;
+951:     if run.count <= 1 {
+952:         state.runs.pop_front();
+953:     } else {
+954:         run.count -= 1;
+955:     }
+956:     Some(state.bytes.split_to(len).freeze())
+957: }
+958: 
+959: /// 每流事件（由 reader 投递、`request_inner` 或 `TunnelChunkStream` 消费）。
+960: #[derive(Debug)]
+961: enum StreamEvent {
+962:     ResponseFirst { first: ResponseFirst, end: bool },
+963:     ResponseChunk { data: Bytes, end: bool },
+964:     SseHead { head: SseHead, queue: Arc<SseQueue> },
+965:     SseEnd,
+966:     Abort { code: AbortCode },
+967: }
+968: 
+969: #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+970: enum StreamStage {
+971:     AwaitingFirst,
+972:     BufferingNormal,
+973:     Streaming,
+974:     Done,
+975: }
+976: 
+977: struct StreamEntry {
+978:     tx: mpsc::UnboundedSender<StreamEvent>,
+979:     /// 仅当 `request_with_ctx` 传入 tracked ctx 时为 `Some`；`request()`/untracked 为 `None`。
+980:     ctx: Option<RequestCtx>,
+981:     body_len: u64,
+982:     stage: StreamStage,
+983:     pending_terminal: Option<StreamEvent>,
+984:     wire_terminal: bool,
+985:     /// `REQUEST` 已成功进入 writer 队列（`writer_tx.send(Ok)`）；区分“仅等待入队”的取消泄漏。
+986:     queued: bool,
+987:     dispatched: bool,
+988:     pending_target_result: Option<TargetResultMsg>,
+989:     target_done: bool,
+990:     outstanding_bytes: usize,
+991:     /// `SSE_CHUNK` 的连续载荷 + RLE 帧长度元数据（受 1 MiB 窗口 + 段数硬上限双约束）。
+992:     sse_queue: Arc<SseQueue>,
+993: }
+994: 
+995: /// `request_inner` 的 Drop 守卫：future 在收到首帧前被取消（下游断开）时发送
+996: /// `ABORT(DOWNSTREAM_CLOSED)` 并清理该流；正常返回前调用 `disarm()`。
+997: struct RequestGuard {
+998:     inner: Arc<SessionInner>,
+999:     stream_id: u32,
+1000:     armed: bool,
+1001: }
+1002: 
+1003: impl RequestGuard {
+1004:     fn disarm(&mut self) {
+1005:         self.armed = false;
+1006:     }
+1007: }
+1008: 
+1009: impl Drop for RequestGuard {
+1010:     fn drop(&mut self) {

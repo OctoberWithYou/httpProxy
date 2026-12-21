@@ -1,0 +1,35 @@
+[package]
+name = "httpx-tls"
+description = "Server TLS material (PEM/self-signed) and client/target TLS helpers (WP-02)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "httpx_tls"
+path = "src/lib.rs"
+
+# 依赖方向（architecture §4.1）：httpx-tls 只允许依赖 httpx-types；不得依赖 tunnel/proxy/server。
+# WP-02 目前不需要 httpx-types 中的类型（签名全部使用 std/rustls 类型），因此不添加内部路径依赖。
+# 外部依赖一律继承根 [workspace.dependencies]（主版本/特性见根 Cargo.toml 与 README）：
+# rustls / tokio-rustls 仅启用 ring + tls12（禁用 aws-lc-rs）；rcgen 仅启用 ring 后端。
+[dependencies]
+rcgen.workspace = true
+rustls.workspace = true
+rustls-native-certs.workspace = true
+rustls-pemfile.workspace = true
+thiserror.workspace = true
+# 自签证书有效期计算（notBefore/notAfter）：rcgen 0.14 不 re-export time；SE t27/t29 预批准作为
+# crate 专用依赖直接声明（仅用于证书有效期；WP-11 收口时按需迁入根 [workspace.dependencies]）。
+time = "0.3"
+tokio-rustls.workspace = true
+
+[dev-dependencies]
+# 单测用 tokio::io::duplex 在内存中完成真实 TLS 握手（不绑定端口），并解析自签证书的 SAN。
+tokio.workspace = true
+x509-parser = "0.18"
+
+# 继承根 [workspace.lints]（WP-00/t15 脚手架；见根 Cargo.toml）
+[lints]
+workspace = true

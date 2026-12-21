@@ -1,0 +1,159 @@
+{
+  "id": "JD-CONC-01",
+  "side": "rust",
+  "preliminary": false,
+  "observation": {
+    "facts": {
+      "all_status_200": true,
+      "all_bodies_correct": true,
+      "distinct_body_count": 1,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errors": []
+    },
+    "raw": {
+      "driver": "http_parallel",
+      "count": 12,
+      "results": [
+        {
+          "index": 0,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 21.2,
+          "error": null
+        },
+        {
+          "index": 1,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 31.9,
+          "error": null
+        },
+        {
+          "index": 2,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 25.8,
+          "error": null
+        },
+        {
+          "index": 3,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 21.2,
+          "error": null
+        },
+        {
+          "index": 4,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 31.6,
+          "error": null
+        },
+        {
+          "index": 5,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 26.0,
+          "error": null
+        },
+        {
+          "index": 6,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 27.8,
+          "error": null
+        },
+        {
+          "index": 7,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 27.9,
+          "error": null
+        },
+        {
+          "index": 8,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 28.0,
+          "error": null
+        },
+        {
+          "index": 9,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 29.2,
+          "error": null
+        },
+        {
+          "index": 10,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 29.6,
+          "error": null
+        },
+        {
+          "index": 11,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 22.3,
+          "error": null
+        }
+      ],
+      "rust_status": {
+        "connectedClients": 1,
+        "lastError": null,
+        "since": "2026-12-21T08:48:12.562Z",
+        "state": "running"
+      }
+    },
+    "elapsed_ms": 38.2,
+    "stack": {
+      "side": "rust",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\final-20261221-1648-t112\\java-diff\\cases\\JD-CONC-01",
+      "target_port": 2066,
+      "adminPort": 9943,
+      "proxyPort": 9944,
+      "tunnelPort": 9945,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "connectedClients": 1
+    },
+    "error": null
+  }
+}

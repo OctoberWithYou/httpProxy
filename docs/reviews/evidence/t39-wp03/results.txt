@@ -1,0 +1,6 @@
+﻿CARGO 01-test exit=0 seconds=2.4 argv=[test -p httpx-proto]
+CARGO 02-fmt exit=0 seconds=0.9 argv=[fmt -p httpx-proto -- --check]
+CARGO 03-clippy exit=0 seconds=0.8 argv=[clippy -p httpx-proto --all-targets -- -D warnings]
+CARGO 04-doc exit=0 seconds=0.8 argv=[doc --no-deps -p httpx-proto]
+CARGO 05-tree-normal exit=0 seconds=0.6 argv=[tree -p httpx-proto -e normal --prefix none]
+CARGO 05b-tree-default exit=0 seconds=0.6 argv=[tree -p httpx-proto --prefix none]

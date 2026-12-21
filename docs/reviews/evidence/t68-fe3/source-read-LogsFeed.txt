@@ -1,0 +1,76 @@
+===== web/src/components/logs/LogsFeed.tsx 48-122 (total 280) =====
+48: 
+49:   const query: LogsQuery = {
+50:     limit: LOG_PAGE_SIZE,
+51:     ...(level === "" ? {} : { level }),
+52:     ...(keyword === "" ? {} : { q: keyword }),
+53:     ...(instanceId === "" ? {} : { instanceId }),
+54:   };
+55:   /** 第一页成功响应计数：手动刷新前后比较，用于判断 reload 是否真正成功（决定是否清空 tail）。 */
+56:   const firstPageSuccessCountRef = useRef(0);
+57: 
+58:   const {
+59:     data,
+60:     error,
+61:     refreshing,
+62:     lastUpdatedAt,
+63:     reload,
+64:   } = usePolling<LogsResponse>(
+65:     () =>
+66:       logsApi.list(query).then((response) => {
+67:         firstPageSuccessCountRef.current += 1;
+68:         return response;
+69:       }),
+70:     [level, keyword, instanceId],
+71:     pollMs,
+72:   );
+73: 
+74:   const [tail, setTail] = useState<LogTail | null>(null);
+75:   const [loadingMore, setLoadingMore] = useState(false);
+76:   const [loadMoreError, setLoadMoreError] = useState<unknown | null>(null);
+77:   const loadingMoreRef = useRef(false);
+78: 
+79:   const first = data ?? null;
+80:   const firstItems: readonly LogItem[] = first?.items ?? EMPTY_ITEMS;
+81:   const items = useMemo(() => buildLogViewItems(firstItems, tail), [firstItems, tail]);
+82:   const nextCursor = resolveLogNextCursor(tail, first?.nextCursor ?? null);
+83:   const hasMore = nextCursor !== null;
+84:   // usePolling 在首次 effect 执行前 refreshing=false；因此在「无数据且无错误」时直接视为加载中，
+85:   // 避免首帧或筛选切换瞬间闪现「暂不可用」误导文案。
+86:   const initialLoading = first === null && error === null;
+87: 
+88:   const handleRefresh = async () => {
+89:     const successBefore = firstPageSuccessCountRef.current;
+90:     setLoadMoreError(null);
+91:     await reload();
+92:     // 手动刷新成功（第一页成功响应计数增加）后才清空 tail；失败时保留旧 tail 与当前第一页，已加载历史不丢。
+93:     const succeeded = firstPageSuccessCountRef.current > successBefore;
+94:     setTail((previous) => resolveLogTailAfterManualRefresh(previous, succeeded));
+95:   };
+96: 
+97:   const handleLoadMore = async () => {
+98:     const cursorToUse = resolveLogNextCursor(tail, first?.nextCursor ?? null);
+99:     if (cursorToUse === null || loadingMoreRef.current) return;
+100:     // 首次 loadMore：捕获「发起请求时的第一页快照」，与 cursor 页一起存入 tail（即使响应期间自动刷新移动了第一页）。
+101:     // 已有 tail：只追加 cursor 页，绝不重新捕获第一页快照。
+102:     const firstPageSnapshot: readonly LogItem[] = tail === null ? firstItems : EMPTY_ITEMS;
+103:     loadingMoreRef.current = true;
+104:     setLoadingMore(true);
+105:     setLoadMoreError(null);
+106:     try {
+107:       // 不透明 cursor 原样回传：tail 存在时用 tail 自己的 nextCursor（C2），不使用自动刷新后的 first.nextCursor（C1'）。
+108:       const page = await logsApi.list({ ...query, cursor: cursorToUse });
+109:       setTail((previous) => appendLoadedLogTail(previous, firstPageSnapshot, page));
+110:     } catch (caught) {
+111:       setLoadMoreError(caught);
+112:     } finally {
+113:       loadingMoreRef.current = false;
+114:       setLoadingMore(false);
+115:     }
+116:   };
+117: 
+118:   return (
+119:     <section className="card" aria-labelledby="logs-list-title">
+120:       <div className="card-header">
+121:         <div>
+122:           <h2 className="card-title" id="logs-list-title">

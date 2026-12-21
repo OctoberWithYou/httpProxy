@@ -1,0 +1,2 @@
+{"id":1,"ts":"2026-12-21T04:44:10.361Z","actor":"admin","sourceIp":"127.0.0.1","action":"instance.create","target":"instance:fadabb5c-ae7a-46d0-aa08-91d301827aaa","result":"success","detail":{"name":"race-patch","proxyPort":11965,"tunnelPort":11966}}
+{"id":2,"ts":"2026-12-21T04:44:10.509Z","actor":"admin","sourceIp":"127.0.0.1","action":"instance.update","target":"instance:fadabb5c-ae7a-46d0-aa08-91d301827aaa","result":"success","detail":{"changedFields":["proxyPort"]}}

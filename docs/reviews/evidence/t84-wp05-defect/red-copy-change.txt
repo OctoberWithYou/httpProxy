@@ -1,0 +1,5 @@
+isolated copy at D:\proxy\new\docs\reviews\evidence\t84-wp05-defect\red-copy
+original server.rs sha256=5cef7b1cb4fba4b10919e1ccb29562ec09f81fda371edbcc906a26e560e2e9d4 lines=2158
+red-copy server.rs sha256=03739c41d8535d2470429787d168572ee6f703961a754bfa186f6be73be2f7d1 lines=2157
+removed production line(s): ['drop(tx);']
+members in copy: ['httpx-tunnel', 'httpx-proto', 'httpx-metrics', 'httpx-tls', 'httpx-types']

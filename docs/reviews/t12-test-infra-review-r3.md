@@ -1,0 +1,75 @@
+# Review Record — t25 · t12 测试基础设施与 Docker 隔离网段资产 · round 3（t24 修复轮）
+
+| 项 | 内容 |
+|---|---|
+| 被评审任务 | `t24` repair-round-3（修复 t19 round 2 findings；owner：TSE，status=completed，attempt 2 重提，验证快照同 attempt 1） |
+| 评审任务 | `t25` review-round-3（kind=review，round 3；reviewer：SE，attempt `b9b08a79-fffb-4f3a-a53b-4ff896f33c1e`） |
+| 评审日期 | 2026-12-20 |
+| 适用门禁 | [`quality-gate.md`](../quality-gate.md) v1.0（三签：owner 自检 → SE review → TSE 验证 → PM 最终签署；TQ/DQ/秘密与证据边界） |
+| 被评快照 | `tests/acceptance/docker_e2e.py`（788 行，44,835B，23:43:44）、`tests/acceptance/selftest.py`（45,086B，23:45:20；25 tests，新增/强化 F-01/F-04/F-06 断言）、`docs/test-plan.md`（v1.4，351,418B，SHA-256 `095388a58808f6ef75ba7d0366046caf57c88fd5a0897e95e830cd8d60435df4`）、`tests/fixtures/docker/README.md`（17,553B）、`tests/fixtures/README.md`（8,010B）、`tests/acceptance/README.md`（10,315B）；`tests/artifacts/t24-evidence/` 为自检证据（gitignored）；`new/.dockerignore` 未改（SHA-256 `396673FA27EC1E25DBED10FB012083375C22EED297C9AD48511E1370BA851C0B`，t19 已 closed）；`run_profile.py`、`harness.py`、`mock_target.py`、`docker_env.py` 本轮未改 |
+| `origin` 状态 | 评审前后 `git -C D:\proxy\origin status --porcelain` 空、`diff --stat` 空、`HEAD=d64ae14ab4fcba4422797012d37c149a50881614` 未变；评审仅写入 `new/docs/reviews/`，未修改测试资产、实现代码或 `origin/` |
+
+## 1. 结论
+
+- **SE round 3 评审：`verdict = pass`。** t19 round 2 的全部残留 findings（**F-01-R high、F-04-R low、F-03-R low、F-06 low**）均已关闭；t17 的 F-02/F-05 保持 closed；无新增 blocker/high/medium/low finding；无回归。
+- **Docker 首次实跑（OPEN-19）：SE 评审门禁通过 → GO（可放行），但须完成三签剩余两签并按前置条件执行**：TSE 验证 `passed`（签 2）→ PM 最终签署 `approved`（签 3）→ 由 PM 另派 OPEN-19 首次真实 Docker 构建/实跑。本评审只完成 SE 签（签 1），不代签 TSE/PM，也不代表 Docker 场景已经实跑或任何需求通过。
+- 首次实跑放行仍以 t17 记录 §5 的前置条件为准（真实产品二进制+`--locked` 构建成功、Linux containers、`rust:1-slim-bookworm` 内 rustc/cargo ≥1.100、172.30.x 子网无占用、串行/唯一 run-id、先 `cross` 再 `all`/`profile docker`、仅 `status=PASS` 且 `checks[]` 全 `passed=true` 且 `cleanup.clean=true` 才记 PASS、`SKIP`/exit 3 不计 PASS、证据 `secret_scan` 0 hits、`down -v --remove-orphans` 后无残留；Docker 仅 DOCKER-01…04 补充证据，不替代 Windows 本机 137 TC 与三签）。**当前 Docker 场景尚未构建镜像/未 up/未实跑，Docker PASS 记录为空。**
+
+## 2. 本轮 SE 独立重新验证（命令与结果）
+
+| 检查 | 命令/方式 | 结果 |
+|---|---|---|
+| 离线自检（t24 快照） | `HTTPX_ARTIFACTS_DIR=<系统临时目录>; python tests\acceptance\selftest.py` | **exit 0；Ran 25 tests in 10.160s；failures=0 errors=0 skipped=0；`SELFTEST: OK`**；输出 `SELFTEST_F01: SESSION_COOKIE_LEAKED=False CSRF_LEAKED=False TOKEN_MASKED=True PASSWORD_LEAKED=False`；`SELFTEST_F01_TRANSCRIPT: TRANSCRIPT_LEAK_CSRF_ESCAPED=False TRANSCRIPT_LEAK_CSRF_PLAIN=False TRANSCRIPT_LEAK_COOKIE=False TRANSCRIPT_LEAK_PASSWORD=False TRANSCRIPT_LEAK_TOKEN=False`；`SELFTEST_F01_ARTIFACTS: hits=0 markers=6 dir=selftest-docker-redact transcript=transcript.log` |
+| **F-01-R 独立复现**（真实 `DockerE2E.login()` 路径 + mocked `subprocess.run`，与 `probe_tool.py` 同形登录 stdout 含转义 `\"csrfToken\"` 的 `text` 字段；无真实 Docker 调用；临时 artifacts 目录） | 临时脚本：`fake_run` 返回 `{"status":200,"headers":[["Set-Cookie","httpx_admin_session=<COOKIE>;..."],...],"json":{"csrfToken":"<CSRF>"},"text":"{\"user\":...,\"csrfToken\":\"<CSRF>\"...}","setCookie":[...],"elapsedMs":5.0}` + `\n`；调用 `runner.login("admin-a","admin",DEFAULT_ADMIN_PASSWORD)`；检查 transcript | `LOGIN_STATUS 200 COOKIE_REMEMBERED True CSRF_REMEMBERED True`；**`TRANSCRIPT_LEAK_CSRF_ESCAPED False`、`TRANSCRIPT_LEAK_CSRF_PLAIN False`、`TRANSCRIPT_LEAK_COOKIE False`、`TRANSCRIPT_LEAK_PASSWORD False`、`TRANSCRIPT_LEAK_TOKEN False`**；`HAS_SUPPRESSED_NOTE True`（transcript 含 `compose rc=0` 占位 "exec probe output suppressed; see sanitized probe summary"）且 `HAS_SANITIZED_PROBE True`（仅 `probe admin-a` 脱敏摘要）。selftest 同时断言原始紧凑 stdout 的关键字段（`"elapsedMs":12.34`、`"setCookie":[`、`"text":"`）不在 transcript，并覆盖非登录探针 `admin-b`（其他 cookie/csrf 0 命中） |
+| F-04-R 复现 | 临时脚本调用 `docker_e2e.compose_project_name`；`docker compose -p <project> -f tests\fixtures\docker\docker-compose.yml --env-file <tmp>\.env config -q`（t24 证据 `tests/artifacts/t24-evidence/fix-repro.txt`，SE 查看并复算映射） | SE 复算：`2026.12.20-01 → httpx-e2e-2026-12-20-01`、`abc.def → httpx-e2e-abc-def`、`A.B_C-9 → httpx-e2e-a-b-c-9`、`valid-1 → httpx-e2e-valid-1`（均满足 `^[a-z0-9][a-z0-9-]*$`、≤63）；t24 fix-repro 实测修复后项目 `docker compose config -q` rc=0，旧带点项目 `httpx-e2e-2026.12.20-01` rc=1（invalid project name 反例）；selftest 含 dotted run-id 正则/长度断言与实际 `docker compose config -q`（Docker READY 时）并通过 |
+| F-06 复现 | 临时脚本 `resolve_results_path` 三例；`docker_e2e.main(["--plan","--run-id","valid-1","--results-json",<TEMP 外路径>])`；`docker_e2e.main(["--plan","--run-id","2026.12.20-01"])` | `RESULTS_PATH outside-temp REJECTED`（ValueError：must stay inside artifacts root or run dir）；`inside-root OK custom.json`；`inside-run OK r.json`；`MAIN_OUTSIDE_RESULTS_EXIT 2 FILE_CREATED False`（未写出根外文件）；`PLAN_DOTTED_EXIT 0 PLAN_RUNID 2026.12.20-01`（点号 run-id 仅用于 artifacts/runId，project 归一为合法值）；selftest 含 `--plan`/`--scenario` 越界 `--results-json` 均 exit 2 断言并通过 |
+| 验收矩阵 / origin / Docker 探测 | `python tests\acceptance\check_matrix.py`；`python tests\acceptance\origin_guard.py`；`python tests\common\docker_env.py --json`；`python tests\acceptance\docker_e2e.py --plan --run-id valid-1` | matrix `COVERAGE: OK`（160/144 行、AC 144/144、484 AC、137 TC 定义/136 引用）exit 0；origin `ORIGIN_GUARD: CLEAN`（head=d64ae14…、manifest 64）exit 0；docker `available=true, level=READY, docker_version=29.10.2, compose_version=Docker Compose version v5.8.1`；`--plan valid-1` exit 0（140 行） |
+| 文档同步核对 | grep `尚未创建`/`待 t20`/`t20 处理` 等旧状态；核对 test-plan 版本/阶段/§4.10/OPEN-19/§12、docker/README、fixtures/README、acceptance/README | `docs/test-plan.md` v1.4，SHA-256 `095388a5…60435df4`、351,418B（与 t24 自检一致）；L6/L10/L389/L1304/L1353/L1370 均更新为 F-02 closed（t20 证据）、F-01-R/F-04-R/F-03-R/F-06 修复、待 t25 round 3 复审；旧「尚未创建」仅作为历史措辞出现在已标注的 v1.3 行/迁移说明，不再是当前状态；docker/README L15/L93、fixtures/README、acceptance/README 已统一为 F-02 closed + t19 round 2 needs_revision 已被 t24 修复 + 待 t25 复审（现按本记录 t25 pass 更新）；无矛盾状态 |
+| 代码质量/秘密/边界复核 | 阅读 `docker_e2e.py` L120-504、L505-788；selftest F-01/run-id/results-json 相关段；文档状态段 | 见 §4；无 TODO/FIXME/占位/调试残留；`origin` status/diff 空、HEAD 未变 |
+
+## 3. Findings 逐项关闭核对（t17 → t19 → t25）
+
+| id | 原级别 | 本轮核对 | 状态 |
+|---|---|---|---|
+| F-01-R（F-01 残留） | high | `compose()` 新增 `log_output: bool = True`（L317-340）：`log_output=False` 时只记录脱敏命令行、`compose rc=…` 与占位说明，**不写 exec 原始 stdout/stderr**；`exec_probe()`（L347-362）以 `log_output=False` 调用 `compose`，仅 `_log_probe(_sanitize(result))`；`login()`（L365-373）仍先 `_remember_login_secrets` 再 `_log_probe`；`_REDACT_PATTERNS` 新增转义 JSON 形式掩码（`\"csrfToken\"`/`\"password\"`/`\"tunnelToken\"`/`\"token\"`/`\"x-csrf-token\"`，L252-258），保留 plain 模式与已知秘密集；`selftest.py:543-...` 的 `raw_login` 现含真实 `probe_tool.py` 的 `text`（转义 JSON 响应体含 csrfToken）与 headers/setCookie，并用 `mock.patch.object(docker_e2e.subprocess, "run", ...)` 驱动 `exec_probe()`+`login()` 全路径及非登录探针 `admin-b`，断言 transcript 与整个 artifacts 目录（6 markers）0 命中、raw compact stdout 不存在。SE 独立复现（§2）与 selftest 均确认：CSRF escaped/plain、cookie、password、token 全 False；selftest 输出 `SELFTEST_F01_TRANSCRIPT: …全 False`、`SELFTEST_F01_ARTIFACTS: hits=0 markers=6`。 | **closed** |
+| F-04-R | low | `compose_project_name(run_id)`（L143-153）用 `re.sub(r"[^a-z0-9-]+", "-", ("httpx-e2e-"+safe_run_id).lower()).strip("-")`，截断 ≤63 并首尾去 `-`；`DockerE2E.__init__` L202-205 使用该函数；`validate_run_id(run_id)` 仍允许 `.` 仅用于 run-id/artifacts 目录。SE 复算四例合法；t24 证据与 selftest（含真实 `docker compose -p <project> … config -q`，Docker READY 时）通过；修复后 `2026.12.20-01 → httpx-e2e-2026-12-20-01` compose 接受、旧带点项目被拒反例记录在 `tests/artifacts/t24-evidence/fix-repro.txt`。`run_profile._safe_run_id` 仍接受点号并用于 artifacts 目录（不用于 compose project；docker profile 经 docker_e2e 的 `compose_project_name` 归一），一致。 | **closed** |
+| F-03-R | low | `docs/test-plan.md` 升 v1.4（351,418B，SHA-256 `095388a58808f6ef75ba7d0366046caf57c88fd5a0897e95e830cd8d60435df4`）：版本/阶段、§4.10 L389、OPEN-19、§12 增补 t18/t24 修复记录与 F-02 已由 t20 关闭（2,538B、27 patterns、SHA-256 396673FA…、raw 505.29MiB→2.89MiB、SE t19 独立 buildx 180 文件/3.20MB）；`tests/fixtures/docker/README.md` L15/L93 统一为 F-02 已落地 closed + t19 round 2 needs_revision 已被 t24 修复 + 待 t25 复审；`fixtures/README.md:3`、`acceptance/README.md` 同步；`tests/common/README.md` 未改无需同步。旧「尚未创建」仅作为历史行（v1.3）保留，当前状态无自相矛盾。文件哈希与 t24 自检一致。 | **closed** |
+| F-06 | low | `resolve_results_path(artifacts_root, run_dir, results_json)`（L165-181）：无显式路径返回 `run_dir/docker-results.json`；显式路径 `Path(...).resolve()` 后必须位于 `run_dir` 或 `artifacts_root` 之下（`candidate == root or root in candidate.parents`），否则 ValueError；`main()` L730-736 将该校验并入同一 try，非法时 stderr + 返回 2；`--probe` 不写结果、`--plan` 也走校验。SE 独立复现：外面路径 ValueError/主程序 exit 2 且不创建文件，root 内与 run_dir 内路径通过，dotted run-id `--plan` exit 0；selftest `test_run_id_validation_and_confinement` 覆盖三种越界/合法情况并通过。 | **closed** |
+| 附带：`down()` 清理异常兜底 | 观察项（t19 §5 建议） | `down()`（L432-470）：`_cleanup_leftovers()` 的两处调用均包在 try/except 中；若遗留查询自身失败（如 CLI 超时）置 `lookup_failed=True`、`_log` 记录、不向 finally 外抛异常；`clean = removed and not containers and not networks and not lookup_failed`；note 区分 `CLEANUP UNVERIFIED` / `CLEANUP INCOMPLETE` / `auto-cleaned`；`cleanup_env_file()` 仍执行；`run()` 据 `clean or keep` 决定 exit 1。 | **已修复（加分项，无回归）** |
+| F-02 / F-05（t17 已关闭项） | medium / low | `.dockerignore` 未改（SHA-256 仍 `396673FA…`，27 patterns/0 negation/ASCII；t19 独立 buildx 上下文 180 文件/3.20MB，必需输入全在、排除目录均不在）；`harness.py:859-863`/`mock_target.py:721-724` 注释仍在（本轮未改文件）。 | 保持 **closed** |
+
+**本轮新增 findings：无（0 条）。**
+
+## 4. 质量门禁复核（quality-gate v1.0：测试代码 TQ/DQ、秘密脱敏、证据清理、后台 CLI、.dockerignore）
+
+- **可读性/命名/注释**：`docker_e2e.py` 新增 `compose_project_name`、`resolve_results_path` 的 docstring 明确输入/约束/原因（Compose 命名规则、F-04-R/F-06）；`compose()` 的 `log_output` 参数有 docstring 解释「probe stdout 含原始 HTTP 响应体（`json` 与转义 `text` 内的 cookie/CSRF/token），绝不能写入 transcript，仅写脱敏命令行与 rc，探针摘要经 `_log_probe`」；`exec_probe()` 内注释指向 F-01-R；`_REDACT_PATTERNS` 注释说明转义 JSON 纵深防御（F-01-R）；`down()` 注释说明遗留查询失败不外抛；命名清晰、结构分区合理；无 TODO/FIXME/占位/调试残留/注释掉的代码。selftest new assertions 自解释、含真实 `probe_tool` 形状说明。
+- **秘密脱敏与证据清理**：原始 exec stdout 不再入 transcript（`log_output=False` + 占位说明）；探针结果只经 `_sanitize`（键级 + 字符串 `_redact`）；登录路径先登记 cookie/CSRF 后记录；plain+escaped JSON 模式 + 已知秘密集（token、默认测试口令、cookie 值、CSRF）多层；compose 命令行（含 `--json password`、Cookie/X-CSRF-Token 头）经 `_redact` 掩码；compose 非 exec 输出、`collect_evidence` 容器日志、`docker-results.json` 的失败 message、异常进入 scenarios 的 message 均经 `_redact`；`.env` 正常路径自动删除（`--keep` 仅调试保留并提示）；`cleanup_report` 入 `docker-results.json`；清理不完整/未验证 `clean:false` → exit 1；selftest 对 transcript + 整个 artifacts 目录做 6 markers secret_scan 0 命中。SE 独立复现 F-01-R 全 False、selftest 25/25 OK。
+- **Docker 后台/非交互 CLI 约定**：`background_subprocess_kwargs()`（`stdin=DEVNULL` + Windows `CREATE_NO_WINDOW`）用于 `compose()` 与 `_cleanup_leftovers()`；`up()` 仅 `up -d --build`；`down()` 仅 `down -v --remove-orphans`；`collect_evidence` 仅 `ps -a`/`logs --no-color --timestamps`；`exec_probe` 仅 `exec -T`（`log_output=False`）；不启动/不触碰 Docker Desktop GUI、不改 PATH、无前台窗口/交互登录；`--plan` notes 同步说明；`docker_env.find_docker` 仅只读探测。符合用户 22:55 约定。
+- **`.dockerignore`**：本轮未改；t19 已按 27 patterns/0 negation/ASCII 与独立 buildx 上下文验证 closed（180 文件/3,195,993B vs raw 505MiB；必需输入 8/8 存在；node_modules/target/tests/artifacts/web/out/.git 均排除）。t24 文档更新与该证据一致。
+- **无回归**：t19 中通过的 selftest 25/25、`check_matrix`（160/144/484 AC/COVERAGE OK）、`origin_guard` CLEAN、`docker_env` READY、`--plan valid-1` exit 0 均保持；scenario 定义/DOCKER-01…04/降级 SKIP（exit 3、不升 PASS）/`run_profile` 接口未变（run_profile.py 本轮未改）；仅 `compose()` 增加默认 `log_output=True` 参数（对非 exec 调用行为不变）、新增 helper、`down()` 更稳健。
+- **文档**：test-plan v1.4（SHA-256 匹配 t24 报告、351,418B）、docker/README、fixtures/README、acceptance/README 已同步 F-02 closed + t24 修复 + 待 t25 复审。**交接注意（非 finding）**：文档当前写「待 SE t25 round 3 复审 / Docker 首次实跑仍 NO-GO（待 t25）」是评审前状态；本记录给出 t25 `pass` 后，请 TSE 在验证/收口时把相关状态行更新为「t25 SE pass（round 3，GO）；Docker 首次实跑待 TSE 验证 passed + PM 最终签署后由 PM 派发」，并在 `tests/acceptance/open-log.md`/TSE 验证记录归档；不要写成已实跑。
+
+## 5. Docker 首次实跑 GO/NO-GO 与放行条件
+
+- **SE 评审结论：`pass` → Docker 首次实跑 GO（SE 门禁已通过，t17/t19 的 NO-GO 解除）。** 但按用户三签硬性要求与 PM 流程，正式派发仍须：**TSE 验证 `passed`（签 2）→ PM 最终签署 `approved`（签 3）→ PM 另派 OPEN-19 实跑任务**；本评审不代签、不自行启动 Docker 实跑。当前事实：Docker 探测 READY（29.10.2 / Compose v5.8.1）、`.dockerignore` 生效、`compose config -q` 静态通过（7 服务/5 internal/无宿主端口/无 privileged/socket）、**未构建项目镜像、未 compose up、未执行场景，Docker PASS 记录为空**。
+- TSE 验证建议（签 2 复核项）：`selftest.py`（25/25、F-01 全 False、artifacts 0 hits）、`check_matrix`、`origin_guard`、`docker_env --json`、`docker_e2e --plan valid-1 / 带点 run-id`、非法 run-id/越界 `--results-json` exit 2、F-01 独立复现（真实 `login()` + mocked subprocess 或等价）、`.dockerignore` 哈希/上下文、docs 状态更新、origin 未改；验证记录写入 `t25` 或里程碑/OPEN-19 记录。
+- 首次实跑前置（t17 记录 §5，须全部满足；状态更新）：
+  1. 三签齐全（SE t25 pass + TSE 验证 passed + PM 签署）；OPEN-19 实跑任务由 PM 正式派发。
+  2. 产品真实实现与二进制就绪：`httpx-server`/`httpx-client` 完成 Docker 场景所需管理登录/实例/隧道/客户端/代理/封禁功能（非 WP-00 桩）；`scripts\cargo.ps1 build --release --locked` 在最终实现快照成功；`Cargo.lock` 与成员 manifest 一致；`web/out` 不参与 Docker 场景（镜像不含前端，UI 走 Windows 本机验收）。
+  3. Docker 环境：`docker_env.py --json` READY（当前 29.10.2 / Compose v5.8.1），Linux containers，磁盘/拉取网络（Docker Hub/crates.io/apt）可用；`rust:1-slim-bookworm` 镜像内 rustc/cargo ≥1.100（否则固定 tag/digest 并记录）；`.dockerignore` 生效（本轮哈希未变）。
+  4. 网络/宿主：172.30.1/2/3/11/12.0/24 未被占用（`docker network ls`/`inspect`、路由检查）；冲突则调整前先与 SE/TSE 对齐并同步文档。
+  5. 串行与隔离：一次只跑一个工程（本地镜像 tag `httpx-e2e-rust:local`/`httpx-e2e-tools:local` 共享），使用唯一 run-id（建议纯字母数字/连字符；带点 run-id 现已合法但首次建议用 `docker-smoke-20261220` 之类）；开始前记录容器/网络/卷基线。
+  6. 执行顺序与判分：`docker_env.py --json` → `docker_e2e.py --plan` → `--scenario cross` → `--scenario all` → `run_profile.py --profile docker`；仅 `docker-results.json` 中 `status=PASS` 且 `checks[]` 全部 `passed=true` 且 `cleanup.clean=true` 才记 PASS；`SKIP`/exit 3 为环境降级不计 PASS；`FAIL`/exit 1 按缺陷单处理，不隐藏为 SKIP。
+  7. 证据与清理：归档 `docker/transcript.log`、`logs/<service>.log`、`compose-ps.txt`、`docker-results.json`、`orchestration*`；`secret_scan` 扫描证据目录 token/cookie/csrf/默认测试口令应 0 hits（修复后预期）；确认 `.env` 已删除、`down -v --remove-orphans` 后无 `httpx-e2e-*` 容器/网络残留，并补查 volume 无残留（清理报告 clean=true）；`--keep` 仅调试且须手工清理；Docker 结果仅 DOCKER-01…04 补充证据，不替代 Windows 本机 137 TC 矩阵与三签结论，不覆盖 UI/目标 TLS/大 Body/SSE 深度/重启恢复等。
+
+## 6. Gate 记录（t12 / t25）
+
+| 环节 | 状态 | 说明 |
+|---|---|---|
+| owner 自检（t24，TSE） | 已提供 | t24 完成报告（F-01-R/F-04-R/F-03-R/F-06 逐项修复）+ `tests/artifacts/t24-evidence/`（fix-repro、verify1-4 日志）；SE 独立复跑见 §2/§3 |
+| SE 代码/架构/质量 review（t25，签 1） | **pass** | t19 的 F-01-R/F-04-R/F-03-R/F-06 全部 closed；t17 F-02/F-05 保持 closed；附带 down() 清理异常兜底；无新 findings；Docker 首次实跑 SE 门禁 GO |
+| TSE 验证（签 2） | **待进行** | 建议复核项见 §5；TSE 验证通过的记录写入 t25 验证/OPEN-19 记录，并同步 docs 状态（待 t25 → t25 pass/GO 待 TSE+PM） |
+| PM 最终签署（签 3） | **pending** | 待 TSE 验证 passed 后由 PM 签署；之后 PM 另派 OPEN-19 首次真实 Docker 构建/实跑 |
+| Gate 结论 | **SE review PASS；Docker 首次实跑 GO（SE 门禁）；三签未齐全，待 TSE passed + PM approved** | 历史记录不覆盖；本记录为 round 3 结论；不代签 TSE/PM |
+
+*Review Record t25 · SE · 2026-12-20（round 3，verdict=pass；SE 门禁 GO，待 TSE 验证 + PM 签署）；本评审仅写入 `new/docs/reviews/`，未修改 `new/tests/**`、`new/.dockerignore`、实现代码或 `origin/`。*

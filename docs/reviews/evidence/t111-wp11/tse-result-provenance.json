@@ -1,0 +1,19 @@
+{
+  "capturedAt": "2026-12-21T16:08:52+08:00",
+  "tse_written": [
+    "docs/reviews/wp11-server-assembly-tse-verification.md",
+    "docs/reviews/review-log.md (append only: t111 task row + change record)",
+    "docs/reviews/evidence/t111-wp11/**"
+  ],
+  "reportSha256": "0419a1c6a41a8b58a762ecaf98d4ab83666dba6a5a714b91702f3301b6f5b5ee",
+  "reviewLogSha256": "0cf83144b22ff4ad3e8ae46b3867bd1d928708a9d1a478c2ffdea6b9c6aa6daf",
+  "reviewLogSize": 591836,
+  "origin": "d64ae14ab4fcba4422797012d37c149a50881614",
+  "originStatus": "''",
+  "verdict": "passed (TSE sign 2); PM sign 3 pending; no new findings/regressions",
+  "reportSize": 22996,
+  "finalCapturedAt": "2026-12-21T16:09:39+08:00",
+  "originGuardFinal": "CLEAN (exit 0; HEAD d64ae14ab4fcba4422797012d37c149a50881614)",
+  "processes": "java=0 httpx-server=0 httpx-client=0",
+  "frozenCheck": "39/39 changed=[] missing=[]; web 65/1,087,962B manifest/aggregate unchanged; snapshot-after-docs.json/txt"
+}

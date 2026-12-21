@@ -1,0 +1,97 @@
+===== crates/httpx-tunnel/src/server.rs 1-96 (total 2152) =====
+1: //! 隧道服务端：预认证握手、`TunnelSession`、帧读写任务、每流队列与流控、心跳与指标埋点。
+2: //!
+3: //! # 结构（architecture §9.4）
+4: //! - `accept_tunnel`（在 `httpx-proxy` 的 TLS 监听层完成握手后调用）：10s 内读取明文
+5: //!   `CLIENT_HELLO`（精确按帧读取、不预读 zstd 字节）→ 校验 magic/version/authMethod/字段 →
+6: //!   常量时间比较令牌 → 发送明文 `SERVER_AUTH_OK` 并 flush → 之后双向切换为 zstd（level 来自
+7: //!   `SERVER_AUTH_OK`）。
+8: //! - 认证后每个连接有四个角色：`reader`（增量解压 → 校验帧 → 分发）、`writer`（有界队列 →
+9: //!   逐帧写 zstd → flush → TLS）、`heartbeat`（周期发送 `HEARTBEAT` 并检测 `2×interval` 无入站帧）、
+10: //!   以及 `TunnelSession` 句柄（`request` / `request_with_ctx`）。
+11: //! - 每流接收分两类，均有明确硬上界（t63/F-01/F-02 修复）：
+12: //!   * 普通控制/响应事件（`RESPONSE` 帧、`SSE_HEAD`、终态）经每流 unbounded `mpsc` 内存通道，
+13: //!     reader 仅做同步入队，永不等待下游或 writer；
+14: //!   * `SSE_CHUNK` 载荷不逐帧分配事件对象，而是写入每流 `SseQueue`：连续 `BytesMut` 载荷缓冲
+15: //!     的字节数等于 `outstanding_bytes`，严格 ≤ `initialWindow`（1 MiB，超窗即协议错误关闭连接）；
+16: //!     原始帧长度按 RLE 段（`SseRun{len,count}`，8 字节/段）记录在 `VecDeque` 中，段数硬上限
+17: //!     `MAX_PENDING_SSE_RUNS`（65,536 → 元数据 ≤512 KiB）。因此每流 SSE 待消费内存上界约
+18: //!     1 MiB 载荷 + 512 KiB 元数据（与事件个数无关）：1 字节×1 MiB 的极端合法输入只占 1 个
+19: //!     RLE 段（`len=1, count=1,048,576`），不会产生百万个 `StreamEvent`/`Bytes` 对象；下游消费时
+20: //!     仍按原 `SSE_CHUNK` 帧边界逐帧产出并逐帧归还信用，`sse.events` 计数与原始帧数精确一致。
+21: //!     段数超限（大量交替不同长度的未合并小帧）按协议错误关闭连接；客户端 `send_sse_response`
+22: //!     会把已就绪的目标数据帧合并为 ≤`maxChunkBytes` 的 `SSE_CHUNK`，正常客户端不会触发该上限。
+23: //!   * 普通 `RESPONSE` 事件仍经 mpsc 交给 `request_inner` 整包收集（Buffered 语义：响应体本身
+24: //!     无 1 MiB 窗口上界承诺，内存与响应体同阶）；`SSE_CHUNK` 是唯一“协议承诺 1 MiB 有界但按帧
+25: //!     可能百万对象”的路径，已由 `SseQueue` 的载荷字节 + RLE 段数双硬上界彻底消除。
+26: //! - **reader 从不等待 writer 队列**：`RESPONSE` 帧归还的信用在 `handle_response` 中只做
+27: //!   `queue_window_credit`（按流累计到 `pending_credits` + `credit_notify.notify_one()`，纯内存操作）；
+28: //!   writer 任务在可写时（每次写帧前后及被 `credit_notify` 唤醒时）直接取出 pending credits 合并为
+29: //!   `WINDOW_UPDATE` 写出，不占用有限的写出队列，因此 TLS 写阻塞或写出队列满都不会阻塞 reader。
+30: //!   writer 失败/取消由 `mark_closed` 统一处理；reader 观察到取消令牌后静默退出，不把 writer 关闭
+31: //!   误记为 `tunnel.receive` 协议错误（写失败只由 writer 记一次 `tunnel.send`）。
+32: //!
+33: //! # Metrics 归属（t41/t42 约定）
+34: //! - 每条连接认证成功调用一次 `tunnel_opened`，关闭时恰好一次 `tunnel_closed`；每帧
+35: //!   `tunnel_frame_in/out`；底层 TLS 字节由私有 `CountingReader`/`CountingWriter` 统计 wire bytes。
+36: //! - `TunnelSession::request_with_ctx(req, ctx)` 使用代理 `request_admitted` 返回的同一 `RequestCtx`：
+37: //!   `REQUEST` 帧**成功写入并 flush** 后（writer task 回调）若 `ctx.is_tracked()` 调
+38: //!   `metrics.target_dispatched(instance, body_len)` 一次；收到客户端 `TARGET_RESULT` 时调用
+39: //!   `metrics.target_outcome_ctx(&ctx, …)` 一次。对已 `target_dispatched` 但没有 `TARGET_RESULT`
+40: //!   的异常路径（下游断开/Drop 请求 future/连接关闭），本模块补一次
+41: //!   `TargetOutcome::cancelled(0, elapsed)` 以归还 `target.inFlight` 且不重复计目标错误。
+42: //! - tracked ctx 的终态事件（响应末帧/`SSE_END`/`ABORT`）在 `TARGET_RESULT` 处理并调用
+43: //!   `target_outcome_ctx` **之后**才交付给 `request_with_ctx`/`TunnelChunkStream`，保证代理随后调用的
+44: //!   `request_completed_ctx`/`request_failed_ctx`/`sse_*_ctx` 一定晚于 `target_outcome_ctx`，
+45: //!   `TargetErrorCredit` 能被正确消费。`request(req)` 没有 `RequestCtx`：不产生任何 target 指标
+46: //!   （不调用 `target_dispatched`/`target_outcome`），仅适合 metrics disabled、直接单测或兼容调用；
+47: //!   **`httpx-proxy` 采集路径必须使用 `request_with_ctx`**。
+48: 
+49: use std::collections::hash_map::Entry;
+50: use std::collections::{HashMap, VecDeque};
+51: use std::fmt;
+52: use std::io;
+53: use std::net::{IpAddr, SocketAddr};
+54: use std::pin::Pin;
+55: use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+56: use std::sync::{Arc, Mutex};
+57: use std::task::{Context, Poll, Waker};
+58: use std::time::{Duration, Instant};
+59: 
+60: use arc_swap::ArcSwap;
+61: use bytes::{Bytes, BytesMut};
+62: use futures_util::Stream;
+63: use http::{HeaderMap, HeaderName, HeaderValue, StatusCode};
+64: use httpx_metrics::{FrameKind, Metrics, RequestCtx, TargetOutcome as MetricsTargetOutcome};
+65: use httpx_proto::{
+66:     AbortCode, AbortMsg, ClientHello, Flags, Frame, FrameCodec, FrameType, HeaderField, Heartbeat,
+67:     ProtoError, RejectCode, RequestMsg, ResponseFirst, ServerAuthOk, ServerReject, SseHead,
+68:     TargetOutcome as ProtoTargetOutcome, TargetResultMsg, WindowUpdate, INITIAL_WINDOW, MAX_CHUNK,
+69:     MAX_STREAM_ID,
+70: };
+71: use httpx_types::{TargetScheme as TypesTargetScheme, TunnelRuntimeConfig};
+72: use tokio::io::{AsyncRead, AsyncWrite, ReadHalf, WriteHalf};
+73: use tokio::sync::{mpsc, oneshot, watch, Notify};
+74: use tokio_util::sync::CancellationToken;
+75: use tracing::debug;
+76: use uuid::Uuid;
+77: 
+78: use crate::error::{TunnelReject, TunnelRequestError, TunnelStreamError};
+79: use crate::handshake::{read_plain_frame, write_plain_frame, PlainReadError, PlainWriteError};
+80: use crate::types::{OutboundRequest, TunnelResponse};
+81: use crate::zstd_stream::{ZstdReader, ZstdWriter};
+82: 
+83: /// TLS 完成后等待首帧 `CLIENT_HELLO` 的超时（protocol.md §4.1/§5.1）。
+84: pub const PREAUTH_TIMEOUT: Duration = Duration::from_secs(10);
+85: 
+86: /// 写出通道容量（帧）。承载 REQUEST / Heartbeat / ABORT；WINDOW_UPDATE 信用由 writer 直接补发，
+87: /// 不占用本队列，因此队列满（慢 TLS 写）不会阻塞 reader。有界避免慢写无限堆积。
+88: const WRITER_QUEUE_CAPACITY: usize = 256;
+89: /// 每流 SSE 事件长度 RLE 段数硬上限（每段 8B → 元数据 ≤512 KiB）。载荷字节仍由 `initialWindow`
+90: /// （1 MiB）严格限制；段数/载荷双上界保证每流 SSE 待消费内存有界（≈1.5 MiB + 常数）。
+91: const MAX_PENDING_SSE_RUNS: usize = 65_536;
+92: /// 心跳存活容差：`now - last_rx > 2×interval` 判死，允许少量调度抖动。
+93: const HEARTBEAT_GRACE: Duration = Duration::from_millis(100);
+94: 
+95: /// 分配 `SERVER_AUTH_OK.connId` 的进程级单调计数器（仅诊断用途，非安全边界）。
+96: static NEXT_CONN_ID: AtomicU64 = AtomicU64::new(1);

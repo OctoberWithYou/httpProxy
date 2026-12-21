@@ -1,0 +1,65 @@
+{
+  "id": "JD-M-05",
+  "side": "java",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "status": 200,
+      "body_len": 463,
+      "body_sha256": "86ebfe900da27c95ae4261cc0120b3e88bbe16bccf442f8de227b8391ad94ea7",
+      "x_target": null,
+      "location": null,
+      "content_encoding": null,
+      "set_cookie_pairs": [],
+      "x_keep": null,
+      "x_remove_present": false,
+      "connection_present": false,
+      "resp_x_resp_value": null,
+      "resp_content_type_value": "application/json",
+      "target_raw_target": "/echo?case=jd-m-05",
+      "echo_method": "DELETE",
+      "echo_body_len": 0,
+      "echo_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "req_x_jd_test": null,
+      "req_user_agent": "Java-http-client/21.0.8",
+      "req_x_dup_values": [],
+      "req_x_mixed_case_value": null,
+      "echo_host": "127.0.0.1:14353",
+      "echo_host_matches_target": true
+    },
+    "raw": {
+      "driver": "http",
+      "status": 200,
+      "reason": "OK",
+      "headers": [
+        [
+          "Date",
+          "Mon, 21 Dec 2026 06:40:42 GMT"
+        ],
+        [
+          "Content-type",
+          "application/json"
+        ],
+        [
+          "Content-length",
+          "463"
+        ]
+      ],
+      "body_len": 463,
+      "body_sha256": "86ebfe900da27c95ae4261cc0120b3e88bbe16bccf442f8de227b8391ad94ea7",
+      "body_preview": "{\"method\":\"DELETE\",\"rawTarget\":\"/echo?case=jd-m-05\",\"path\":\"/echo\",\"headers\":[[\"Connection\",\"Upgrade, HTTP2-Settings\"],[\"Content-Length\",\"0\"],[\"Host\",\"127.0.0.1:14353\"],[\"HTTP2-Settings\",\"AAEAAEAAAAIAAAAAAAMAAAAAAAQBAAAAAAUAAEAAAAYABgAA\"],[",
+      "elapsed_ms": 203.7,
+      "error": null,
+      "request_body_len": 0
+    },
+    "elapsed_ms": 204.0,
+    "stack": {
+      "side": "java",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1440-t107-java-diff-preliminary\\java-diff\\cases\\JD-M-05",
+      "target_port": 14353,
+      "httpsPort": 7227,
+      "tcpPort": 7228
+    },
+    "error": null
+  }
+}

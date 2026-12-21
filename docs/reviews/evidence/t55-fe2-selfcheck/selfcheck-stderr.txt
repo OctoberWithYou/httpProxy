@@ -1,0 +1,39 @@
+PASS F01-01 初始 {cert:'a',key:'b'} 只改 cert → patch 精确等于 {tlsCertFile:'a2', tlsKeyFile:'b'}（成对携带未变的 key）
+PASS F01-02 初始 {cert:'a',key:'b'} 只改 key → patch 精确等于 {tlsCertFile:'a', tlsKeyFile:'b2'}（成对携带未变的 cert）
+PASS F01-03a 初始 {cert:'a',key:'b'} 两者同时改 → patch {tlsCertFile:'a2',tlsKeyFile:'b2'}，changedCount=2
+PASS F01-03b 初始 {cert:'a',key:'b'} 两者同时清空 → patch 显式含 tlsCertFile:null 与 tlsKeyFile:null
+PASS F01-03c 初始 {null,null} 两者同时填写 → patch 含两个字符串（都变化）
+PASS F01-03d 初始 {cert:'a',key:'b'} 只清空 cert（key 仍非空）→ 成对错误落在缺失侧 tlsCertFile，patch 不含任何 TLS 字段
+PASS F01-04a 初始 {null,null} 只填 cert → 前端成对错误落在缺失侧 tlsKeyFile，patch 不含任何 TLS 字段（不请求）
+PASS F01-04b 初始 {null,null} 只填 key → 前端成对错误落在缺失侧 tlsCertFile，patch 不含任何 TLS 字段（不请求）
+PASS F01-04c 初始 {cert:'a',key:'b'} 只改 cert 且清空 key → 成对错误 tlsKeyFile，patch 无任何 TLS 字段（不得只发 cert）
+PASS F01-05a 非 TLS 最小 PATCH：只改 logLevel → patch 精确 {logLevel:'debug'}（不含 TLS 字段）
+PASS F01-05b 非 TLS 最小 PATCH：改 metricsIntervalSeconds 与 metricsEnabled → 仅这两个字段（类型 number/boolean）
+PASS F01-05c 表单未修改 → patch 为 {}、changedCount=0、无错误
+PASS F01-05d 初始 {cert:'a',key:'b'} 未改 TLS 只改 logLevel → patch 精确 {logLevel:'debug'}（未变的 TLS 不写入）
+PASS F01-05e 初始 {cert:'a',key:'b'}，TLS 路径仅首尾空白差异（trim 后等于初值）→ 不写 TLS 字段
+PASS F01-06a 初始 {cert:'a',key:'b'} 只改 cert 为 1025 字符 → 长度错误 tlsCertFile，patch 不含 TLS 字段
+PASS F01-06b 初始 {cert:'a',key:'b'} key 超长且 cert 换新 → 错误阻断，patch 不含 TLS 字段
+PASS F01-07 同时改非 TLS 与 TLS（只改 cert）→ patch 同时含非 TLS 字段与成对 TLS 字段
+PASS F01-08 初始 {null,null} 只改非 TLS 字段 → patch 不含 TLS 字段（空值 null 保持不写）
+PASS F03-KEYS 请求键：快照按 instanceId 区分（全部 vs 各实例）；历史同时含 instanceId + metric + range
+PASS F03-S01 快照初始（无缓存、无错误）→ loading，snapshot=null，无陈旧数据
+PASS F03-S02 快照就绪（键一致）→ ready，返回当前快照
+PASS F03-S03 切换实例（全部→inst-A）且新请求挂起：缓存仍是全部实例 → loading、snapshot=null、hasStaleData=true（不展示旧实例数据）
+PASS F03-S04 切换实例后新请求失败：错误带 inst-A 键 + 缓存仍是全部实例 → error、snapshot=null、error=当前错误、不暴露旧快照
+PASS F03-S05 旧筛选错误（全部实例键）在新筛选 inst-A 挂起期间仍留在 poll error 中 → 被忽略：loading、error=null、snapshot=null
+PASS F03-S06 新筛选 inst-A 失败后重试成功 → ready（inst-A 快照），旧错误不再相关
+PASS F03-S07 同筛选刷新失败：缓存与错误均为当前键 → ready（保留同筛选旧数据）+ 当前错误（错误条），不冒充其他筛选
+PASS F03-S08 当前键缓存就绪但 poll error 属于旧键 → ready、error=null（旧错误不影响当前筛选）
+PASS F03-S09 无键异常保守视为当前错误 → 无当前数据时 error（不隐藏未预期异常）
+PASS F03-S10 全部实例→inst-B 切换并失败（旧全部缓存 + inst-B 错误）→ error，不返回旧全部快照/旧错误
+PASS F03-H01 历史初始（无缓存、无错误）→ loading、history=null
+PASS F03-H02 历史就绪（键一致，回包 metric/range 一致）→ ready 返回 history
+PASS F03-H03 切换实例 inst-A→inst-B（同指标/范围）请求挂起：旧 inst-A 历史被隐藏 → loading、history=null、hasStaleData=true
+PASS F03-H04 切换指标 http.requests→errors（同实例/范围）挂起 → loading、不展示旧指标数据
+PASS F03-H05 切换范围 1h→24h（同实例/指标）挂起 → loading、不展示旧范围数据
+PASS F03-H06 切换实例后新历史请求失败（错误带 inst-B 键）→ error、history=null、error=inst-B 错误（非旧 inst-A 错误）
+PASS F03-H07 旧筛选历史错误仍在 poll error 中 + 新筛选挂起 → 旧错误被忽略：loading、history=null、error=null
+PASS F03-H08 新筛选历史成功 → ready；同键刷新失败 → ready + 同筛选旧 history + 当前错误（错误条）
+PASS F03-H09 键一致但回包 metric 或 range 与请求不一致 → 不展示（loading、history=null、hasStaleData=true）
+PASS F03-H10 无键历史异常保守视为当前错误 → error；空键错误不混入其他键

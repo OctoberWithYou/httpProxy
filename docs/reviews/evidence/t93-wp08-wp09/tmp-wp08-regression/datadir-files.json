@@ -1,0 +1,39 @@
+{
+  "before": [
+    "audit/audit.jsonl",
+    "bans.json",
+    "logs/server.log",
+    "metrics/metrics.db",
+    "metrics/metrics.db-shm",
+    "metrics/metrics.db-wal",
+    "server.json",
+    "tls/self-signed.crt",
+    "tls/self-signed.key"
+  ],
+  "after": [
+    "audit/audit.jsonl",
+    "bans.json",
+    "logs/server.log",
+    "metrics/metrics.db",
+    "server.json",
+    "tls/self-signed.crt",
+    "tls/self-signed.key"
+  ],
+  "server_json": {
+    "adminBind": "0.0.0.0",
+    "adminPort": 9443,
+    "tlsCertFile": null,
+    "tlsKeyFile": null,
+    "sessionTtlSeconds": 43200,
+    "logLevel": "info",
+    "logRetentionDays": 7,
+    "auditRetentionDays": 90,
+    "metricsEnabled": true,
+    "metricsIntervalSeconds": 10,
+    "metricsRetentionDays": 7,
+    "metricsMaxIps": 10000,
+    "metricsMaxPaths": 1000,
+    "metricsStoreTopIps": 100,
+    "metricsStoreTopPaths": 100
+  }
+}

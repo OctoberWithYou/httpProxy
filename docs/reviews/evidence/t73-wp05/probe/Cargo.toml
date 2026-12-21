@@ -1,0 +1,26 @@
+[package]
+name = "t73-tunnel-probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# Standalone evidence-only probe (inside docs/reviews/evidence); independent workspace so it
+# does NOT modify the product workspace Cargo.toml/Cargo.lock or any crate/test source.
+[workspace]
+
+[dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+arc-swap = "1"
+bytes = "1"
+http = "1"
+futures-util = "0.3"
+uuid = { version = "1", features = ["v4"] }
+httpx-metrics = { path = "../../../../../crates/httpx-metrics" }
+httpx-proto = { path = "../../../../../crates/httpx-proto" }
+httpx-tunnel = { path = "../../../../../crates/httpx-tunnel" }
+httpx-types = { path = "../../../../../crates/httpx-types" }
+
+[profile.dev]
+debug = 0
+incremental = false

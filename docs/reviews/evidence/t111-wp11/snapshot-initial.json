@@ -1,0 +1,274 @@
+{
+  "capturedAt": "2026-12-21T15:43:25+08:00",
+  "files": {
+    "crates/httpx-server/Cargo.toml": {
+      "size": 1792,
+      "sha256": "bc2d0a4ffaac013168d3559a20efc415f07cccf5d8458cf8cb75e6ac9391b76a",
+      "mtime": "2026-12-21T11:42:08+08:00"
+    },
+    "crates/httpx-server/src/admin/handlers/api.rs": {
+      "size": 17150,
+      "sha256": "722afd6280f27ce3650e1496f34d3ea8a9816b047979aa65cd6dbf4e4969791c",
+      "mtime": "2026-12-21T13:45:04+08:00"
+    },
+    "crates/httpx-server/src/admin/handlers/auth.rs": {
+      "size": 53365,
+      "sha256": "4460a7ba9e99bbc4000c4e10fecf511a8dbb8a5e948fabf10bae563fd001f90a",
+      "mtime": "2026-12-21T12:57:21+08:00"
+    },
+    "crates/httpx-server/src/admin/handlers/mod.rs": {
+      "size": 212,
+      "sha256": "1415abc3de5a6a1d1250b8f681edb74a7b7fd177d5bfd8538568cb8c8286c6dc",
+      "mtime": "2026-12-21T12:55:47+08:00"
+    },
+    "crates/httpx-server/src/admin/middleware.rs": {
+      "size": 11583,
+      "sha256": "3e82e23d6f8a4db0f0a8763d2ea3d42a5c36cf253b895948cab17f0355081453",
+      "mtime": "2026-12-21T12:56:06+08:00"
+    },
+    "crates/httpx-server/src/admin/mod.rs": {
+      "size": 384,
+      "sha256": "9e9ae74cc52c5b4663cd62050cb103dc361af46d655349298f523c5a5479779f",
+      "mtime": "2026-12-21T10:35:44+08:00"
+    },
+    "crates/httpx-server/src/admin/router.rs": {
+      "size": 29389,
+      "sha256": "7bd56c6c351664d81660e8d119fb34a80a9d2e37e41049a015c93be5287321b9",
+      "mtime": "2026-12-21T15:01:45+08:00"
+    },
+    "crates/httpx-server/src/admin/security_headers.rs": {
+      "size": 2290,
+      "sha256": "d29e8fe9a88d19a5c7ae808795bd0a7ae641680d2d71a1b7acc6d8642c0e2ba4",
+      "mtime": "2026-12-21T09:46:09+08:00"
+    },
+    "crates/httpx-server/src/admin/static_files.rs": {
+      "size": 26157,
+      "sha256": "5399f0b37eeecafe1622128b73e5337282f62649fd023946396b24b19370ba33",
+      "mtime": "2026-12-21T09:46:09+08:00"
+    },
+    "crates/httpx-server/src/audit.rs": {
+      "size": 47589,
+      "sha256": "9995321a4941c2865704afbb197215bcf21e65bc1a5281f23c760d44b1975bff",
+      "mtime": "2026-12-21T11:02:11+08:00"
+    },
+    "crates/httpx-server/src/auth/bans_file.rs": {
+      "size": 14959,
+      "sha256": "e4ae77fea128adf726a8f2808158f29e49572dfbc24444523605245063603e4f",
+      "mtime": "2026-12-21T10:43:38+08:00"
+    },
+    "crates/httpx-server/src/auth/login_guard.rs": {
+      "size": 43346,
+      "sha256": "26fefb1226105ecd878c1224bf8c1f4c51161d3cae40d0982bd704cae7f14dc6",
+      "mtime": "2026-12-21T11:01:00+08:00"
+    },
+    "crates/httpx-server/src/auth/mod.rs": {
+      "size": 290,
+      "sha256": "440f1291b5682975dadf828906b0e1ba494dd000003ddae54165f662a39a53d0",
+      "mtime": "2026-12-21T10:40:44+08:00"
+    },
+    "crates/httpx-server/src/auth/password.rs": {
+      "size": 3315,
+      "sha256": "f02fd7969fb19265cc1d7837d5f87937b45d40a3d1aa708ac2f8e9544cc138d2",
+      "mtime": "2026-12-21T10:40:44+08:00"
+    },
+    "crates/httpx-server/src/auth/session.rs": {
+      "size": 9872,
+      "sha256": "d562aa0817eec9cdb4d7dad5a30089ecd877db1e366a2563f8c14a52a4e59cf8",
+      "mtime": "2026-12-21T10:40:44+08:00"
+    },
+    "crates/httpx-server/src/bootstrap.rs": {
+      "size": 40624,
+      "sha256": "8af4314c18e546bb9909c3486ddb7ee52359e00e52dfac2bfa2a6ba29e37afe5",
+      "mtime": "2026-12-21T13:44:58+08:00"
+    },
+    "crates/httpx-server/src/cli.rs": {
+      "size": 6941,
+      "sha256": "29176656f4044d136bda9b2f4bd313634ba13e2c5a66c4b6c5c8cf686b7ce844",
+      "mtime": "2026-12-21T09:46:09+08:00"
+    },
+    "crates/httpx-server/src/config_store.rs": {
+      "size": 52021,
+      "sha256": "8c0d128c6b33aabb7d2d15afced62aaa085686249b3c1a32512bbd98ee257ae2",
+      "mtime": "2026-12-21T12:08:37+08:00"
+    },
+    "crates/httpx-server/src/instances/mod.rs": {
+      "size": 88186,
+      "sha256": "7ecae142808cf80508cde548e47e717d93e8aa2e63f817b2aeb0b51c1ef530b0",
+      "mtime": "2026-12-21T13:44:45+08:00"
+    },
+    "crates/httpx-server/src/lib.rs": {
+      "size": 540,
+      "sha256": "e9b5494727ce1fad5db9f74581f3998fac4c8eb86efc01c406cf524d4b134720",
+      "mtime": "2026-12-21T11:42:08+08:00"
+    },
+    "crates/httpx-server/src/logging/file.rs": {
+      "size": 10479,
+      "sha256": "736492d09793832cf5dc56f308ab33dd230daa0dc898a7587d76c4d45c97a3c2",
+      "mtime": "2026-12-21T09:46:44+08:00"
+    },
+    "crates/httpx-server/src/logging/layer.rs": {
+      "size": 3120,
+      "sha256": "5d91ad088012b060b8f06af8df9112a3544c4c438616ef3f18e67988923679de",
+      "mtime": "2026-12-21T09:46:09+08:00"
+    },
+    "crates/httpx-server/src/logging/level.rs": {
+      "size": 3050,
+      "sha256": "931d7a8ad48fa81bfeb24dd5ffbade736945213880a02c8d45c797ade8ad3716",
+      "mtime": "2026-12-21T09:46:09+08:00"
+    },
+    "crates/httpx-server/src/logging/mod.rs": {
+      "size": 927,
+      "sha256": "005368b2358e83a562ee44ad6663f8eabd8d7c575346432996dcf6da4804bc76",
+      "mtime": "2026-12-21T10:08:43+08:00"
+    },
+    "crates/httpx-server/src/logging/redact.rs": {
+      "size": 8423,
+      "sha256": "1b9fa26394c66f8a288371ad59a010586f3c16abe13c43fd9b18c524ad729a1c",
+      "mtime": "2026-12-21T10:12:10+08:00"
+    },
+    "crates/httpx-server/src/logging/store.rs": {
+      "size": 32011,
+      "sha256": "b2979771085f973258920df438a774bea043e1e1ff7f8e1e6b54042162788fd7",
+      "mtime": "2026-12-21T10:09:39+08:00"
+    },
+    "crates/httpx-server/src/logging/subscriber.rs": {
+      "size": 17322,
+      "sha256": "74a210d05cc36645ef64f8797dc7c6029a28a13eb4386d03b569f4998de8247c",
+      "mtime": "2026-12-21T10:12:40+08:00"
+    },
+    "crates/httpx-server/src/main.rs": {
+      "size": 782,
+      "sha256": "0e1ff62927fb5ffdbd9ac2bb95e195ecbc7da3e6a8008c47df35d8c7b50be9ab",
+      "mtime": "2026-12-21T09:46:09+08:00"
+    },
+    "crates/httpx-server/src/state.rs": {
+      "size": 2850,
+      "sha256": "87c9747833a4dbe1b5e39c838c4aa131868a43437b3c1fdad9c1ca758f7e4b31",
+      "mtime": "2026-12-21T12:55:47+08:00"
+    },
+    "crates/httpx-server/src/tls_glue.rs": {
+      "size": 17852,
+      "sha256": "51265deaf013231792ddc4a5900157093d062dbf2a28fd312fbf4e96e035f062",
+      "mtime": "2026-12-21T10:36:06+08:00"
+    },
+    "crates/httpx-server/src/util/atomic_file.rs": {
+      "size": 7163,
+      "sha256": "0b30ea287fe3f23b5bba11546e71ab8b4bca5ebfa46f143a4614e80c5050d85d",
+      "mtime": "2026-12-21T09:46:09+08:00"
+    },
+    "crates/httpx-server/src/util/mod.rs": {
+      "size": 169,
+      "sha256": "f444603af07c481ad635adfa220b920153bea654eed64b83440c40091c2bd990",
+      "mtime": "2026-12-21T09:46:09+08:00"
+    },
+    "crates/httpx-server/tests/cli_contract.rs": {
+      "size": 3161,
+      "sha256": "2ab776ad85634bb88a0771db74fc7a8031aebabb54401c1b8f62869bdb6b5d08",
+      "mtime": "2026-12-21T09:49:12+08:00"
+    },
+    "crates/httpx-server/tests/wp11_e2e.rs": {
+      "size": 32693,
+      "sha256": "0f73d6e097b311d9b6648333eab2bf7b8460a90821ad1c76489fb9931a33defd",
+      "mtime": "2026-12-21T15:11:22+08:00"
+    },
+    "Cargo.toml": {
+      "size": 4214,
+      "sha256": "e9e5cf776733c48e9185246a0629d73974eb11fe99b38fa52f7bbe57ef0305a1",
+      "mtime": "2026-12-21T13:03:35+08:00"
+    },
+    "Cargo.lock": {
+      "size": 56651,
+      "sha256": "533503b79db490697f12211d914b6068dc70e810a00a911782817bda65595322",
+      "mtime": "2026-12-21T11:44:34+08:00"
+    },
+    "scripts/smoke.ps1": {
+      "size": 9207,
+      "sha256": "ac9ffefa66d63d090113deda22d8fd87c836a030be55ffa1569142a330d00c26",
+      "mtime": "2026-12-21T13:02:49+08:00"
+    },
+    "scripts/verify.ps1": {
+      "size": 7387,
+      "sha256": "2088a43f7e8e84795d32ea82d230265506455514f5e6a5de1224c19c0ec7fa35",
+      "mtime": "2026-12-21T13:02:59+08:00"
+    },
+    "README.md": {
+      "size": 38328,
+      "sha256": "5971dd3c1fecbdd660a178d00cdbe82afcfc2669cb6eb74df5b1e681933beae1",
+      "mtime": "2026-12-21T14:51:48+08:00"
+    }
+  },
+  "serverFileCount": 34,
+  "webOut": {
+    "files": 65,
+    "bytes": 1087962,
+    "aggregateSha256": "d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f",
+    "manifest": [
+      "dadc1e6ec33ce68c12bb68158c639458781a38e8ebcd47ee60565891a2d38ab7  8607  404.html",
+      "ea3483f57f18469905a7979bb5300efeac305112a7c16e0644c6b5b6cece542f  5154  __next.!KGFwcCk/__PAGE__.txt",
+      "0af34a6b965ac86c2360e1e7dad2ff188618f530219611a01b85dcc4d05303f5  266  __next._tree.txt",
+      "abfb22d2d311e699836cb36d5d31b04cf219f5f013c9f88ec9a306562f72eb5f  15559  _next/static/chunks/0-ko_b-ea-jpo.js",
+      "42db5b47a5e11278c9ad5f6f2789a76cc0e6c8222db667dd111a33a15e5221ad  15733  _next/static/chunks/02d7fqhra-fmk.css",
+      "aad546bbb44584fdfa02775e1e34288f508fb401f9d021797c3a89feddb02705  2923  _next/static/chunks/04k22py6ijevx.css",
+      "956cbb58f9896ab67e2b526811ac3fe2df0004d9ebf5f1d1c9dde0feba380330  22534  _next/static/chunks/0_z3sm38jtzp1.js",
+      "0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683  112594  _next/static/chunks/0cz1d0mv5g_q7.js",
+      "4df53dfb11ceb205578e0c15b526971f66334c72963e4bd10a013aba59804d88  24185  _next/static/chunks/0rwphyeij5sgm.css",
+      "41a40ee09c99466f733462beb049088d8f6a19ffbf8d2b288637436d7711de40  14464  _next/static/chunks/0v44nwzckid8k.js",
+      "94683818262d28049241febb20e91adc31a7dafeb2137a3046e2b3c8a02a8d43  13756  _next/static/chunks/12zzghlqdi8c5.js",
+      "961c94ec4ac740b9d96e62fc11d4292ea4ad65c296cf762089f62ead7c7e17d3  23118  _next/static/chunks/1c8hw2m1ja0os.js",
+      "825d9d1bb35b07e0ce143dd567c10e5392a74b4bfaf16244a1df0279720a1c5d  15547  _next/static/chunks/1g-sjpedw327y.js",
+      "ef80434a4a3afcc609916ab5fe2d5626388b19ba6885d63bb6d8da3592136268  29668  _next/static/chunks/1jz4cot4hzwwx.js",
+      "6c869448d75e0151b3622e13127a6f6ca842b0a815d720e320e144035fc0e395  1538  _next/static/chunks/1s39g87zrfvzh.css",
+      "81feec19b16f280ed5cdc3a37d083375a0cc5ca63b54bb71f3d3ad96a75216e5  23931  _next/static/chunks/1v5v7ggh0nobs.js",
+      "989c48e83987ab77b87d999b5b3408923f680dd405927dcd1cded9c398e515a3  229533  _next/static/chunks/1w998bag4a2ul.js",
+      "ce2b0832e1aefb95ab6b9cd9752e20251a4a2a3e3a02c51e1f467013c3e7c5cc  29966  _next/static/chunks/1xucwbih0mtfa.js",
+      "d3f99710fbb4f1f6ba14777842389e0863a8cdb992f9deba20d041105fd739c7  40051  _next/static/chunks/3-jj3dohtvdfy.js",
+      "ad69fd940b35755ecccaf238c7822f34815279720712858be297cdf1303d83fb  37541  _next/static/chunks/316trj-vgq4eu.js",
+      "d16afc4b1fa371bdab43d0ef4f6357031fe46ca38bd0c98606e6d2d973f0adfb  162258  _next/static/chunks/31qs8fsl20bnh.js",
+      "1b8c4e8cacedd94cbc2b565055a967379221b986cc014e2501b2232fd9e31585  13247  _next/static/chunks/34uj27_zmv66t.js",
+      "ad9a995b44333271f674fe63a456804a635d6a78db070b60df1e9122694d0d5e  19145  _next/static/chunks/378ykaafb__lz.js",
+      "57c82f1f53bf51c161a1c144974750c98809bada19629942bcedda863abbafa5  9390  _next/static/chunks/3am91we5cw7uu.js",
+      "43e29cd2652cef34ecff7f61deca7b19be72035914ca85fc07d38557b0fd82a9  16384  _next/static/chunks/3dk4wfipodt9c.js",
+      "48f2c3228623ca964350c715de62de85a193e29fac51e3d724f10bec5b1ee23b  2916  _next/static/chunks/3mp4v-fh8xsu8.css",
+      "5b02eb3e48c667fc399832ffcfeafd64db893853a331dc48142094ae4fcfb6b9  3719  _next/static/chunks/41lpeyx38x4kg.css",
+      "8425ce667e25694132262149b9a5bee7399eba67843103caf91300c383bf20d1  10548  _next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "9476e0afd3f9da68a64e6ec58631191fd3eaca62c9f5a377e7517fe9a89e59ea  219  _next/static/RR9HNXyM1h4eQ9GVQhy9j/_buildManifest.js",
+      "5483e3295dc35dfe29ea932efc85341c916f10ff78ff5b0e965e003710893a4a  96  _next/static/RR9HNXyM1h4eQ9GVQhy9j/_clientMiddlewareManifest.js",
+      "678f6ce2cb80b1fe72fc67e7412be6e2ab6ada083111b64f7c40d35e3cba5e00  80  _next/static/RR9HNXyM1h4eQ9GVQhy9j/_ssgManifest.js",
+      "b959976f5c3dc6a24d8477be41e2248e08feab4df5c81d6e0813f9a47d42c0ac  4454  _not-found/__next._not-found/__PAGE__.txt",
+      "bc777e9cb2260e0e011a65bb9ec4671cc0493f3354d6da7a1e746cacca65aa35  218  _not-found/__next._tree.txt",
+      "dadc1e6ec33ce68c12bb68158c639458781a38e8ebcd47ee60565891a2d38ab7  8607  _not-found.html",
+      "22447c5389e09c67af9842bc2c6e557a365b18d4266876808fea6bc829ce1d07  5168  _not-found.txt",
+      "6741ba96382c797203b8d75801ee62a3c1972832bb24442cdfc1966da87285cb  5386  audit/__next.!KGFwcCk/audit/__PAGE__.txt",
+      "1638b12522d857fc2efb3df3c28179ed38f23ff76464e7118d5e26365baffca6  314  audit/__next._tree.txt",
+      "339f04d4f15355d33b5fed583ac10a493a07a4f173d81fd3a199b3add7e3e81e  9846  audit.html",
+      "d90f36cc16afc64ee122558558ae6ff85e662dd7ceb26b29b7f31f6fc1bc8e6e  6349  audit.txt",
+      "99b4ddcbdf580bfa88997f7591ea4c64014dcb40880290a2cece0f5ffa98d1c8  5385  bans/__next.!KGFwcCk/bans/__PAGE__.txt",
+      "8cf98c802d2541a14f950e7dab42eebf4be66304ce29b35b6346fe5735b3dd3f  313  bans/__next._tree.txt",
+      "50d4482f46eb5c64381e3c902483260c503f3a4e150f7164c10e0ec73d1853ea  9844  bans.html",
+      "ae7ec90bf9da218800bc9e6f130c5d03e935ae382956172936c7ca3e3e22ee35  6347  bans.txt",
+      "61d01e4614051e45992a8fde4df7b808983202642116898ec21ee73b072b4bf5  5387  config/__next.!KGFwcCk/config/__PAGE__.txt",
+      "cbe35ca3b1594f71c174c06ffbe53da93832ff4c1f69c8ab0698be7709c8aafa  315  config/__next._tree.txt",
+      "1b451caa507aef2e24eb3aa70f5583672ebcf9a09b21e753ba3ff553a249f44c  9848  config.html",
+      "b4f5579ca3fd738d9b01331083cd31d513981d3cb8f47c2c1d2c318a66261b6b  6351  config.txt",
+      "006c1509e9d664a45b58a922916a7fd59f4313b91dae9f5f3621bbe9291a12ef  9342  index.html",
+      "3740437f3e554ec7182a8afdf44e5630eab8dfa8288c319f4e4134e53dd06b36  5924  index.txt",
+      "1f2ba0763cb7d97bad0710d7f44bba19cc819e99806534de240144497daadc3f  5526  instances/__next.!KGFwcCk/instances/__PAGE__.txt",
+      "7ec752196f12537a85be8ee85d4da86c6a65131255ea89e4ce9b021f1276e555  318  instances/__next._tree.txt",
+      "5e83ee37031c538490bdddb399639bbf26cef6b792eca20c0057dea839ff957d  10102  instances.html",
+      "4955b2c79946af5d29512a2badf6f9f716f4d52d8d61da5a70b83a5db14aaebf  6514  instances.txt",
+      "67ec450df1d84e02556cd5f0849ca9b46d4b368525601ef0ef8f6c1715283b0a  212  login/__next._tree.txt",
+      "3d8a33c7cbf1e9b18a183d7fbda5f6dd9838d4c25e0ada482dee22c1a9d727a0  3517  login/__next.login/__PAGE__.txt",
+      "f2ebc13765d2b01ac3b8d610a5b80266bf18284e410fb29356d0de250e333130  9122  login.html",
+      "485376c2fedf421d7f001246984ccf1e942768bc69e4bd04761274577b1d86c6  4246  login.txt",
+      "183eaf1bcd9ee0fd0b2edc3457dcef79f1c5e9705d968312c0de295844f7d981  5385  logs/__next.!KGFwcCk/logs/__PAGE__.txt",
+      "ef4ef917b275d0b54c9822ed4ad3a2f3a2daefb29cb143a3160b9b11c93691a7  313  logs/__next._tree.txt",
+      "71e8bd8385aa0deb03c16d4948ca13855b6a1e3205b40099c436c21e26cd1e65  9844  logs.html",
+      "e53d1e0de43b7a964cf5a51fad3e4df1ee24da55949f9d5d5afc04b945b5839e  6347  logs.txt",
+      "31ee1b29b5b2c1bb8ae9e00e6fb079b8169db68b6b5db1c0204334b5b4f03257  5524  metrics/__next.!KGFwcCk/metrics/__PAGE__.txt",
+      "caec418e170ae0de1b2bfd79f23b5716282f0275743bbea782c8db6be41d6bcf  316  metrics/__next._tree.txt",
+      "a6cbb5eebc3684745f962088570d19ef41cb40ab0f6c03f961eb4cd016658912  10098  metrics.html",
+      "da8fad3266294f2081f178097ecf67583426cd5015d6c43b9c95f9bb9f2932d7  6510  metrics.txt"
+    ],
+    "aggregateMethod": "sha256 of sorted lines 'sha256<2 spaces>size<2 spaces>relpath' joined by newline + trailing newline (no size padding)"
+  }
+}

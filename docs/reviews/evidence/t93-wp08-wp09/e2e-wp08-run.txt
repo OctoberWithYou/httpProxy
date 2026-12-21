@@ -1,0 +1,55 @@
+START ['D:\\proxy\\new\\target\\debug\\httpx-server.exe', '--data-dir', 'D:\\proxy\\new\\docs\\reviews\\evidence\\t93-wp08-wp09\\tmp-wp08-regression\\data', '--admin-bind', '0.0.0.0', '--admin-port', '6273', '--static-dir', 'D:\\proxy\\new\\web\\out'] port 6273
+PASS startup_health_200 :: {'startup_s': 1.06, 'body': '{"status":"ok","version":"0.1.0"}', 'pid': 5264, 'port': 6273}
+PASS health_status_200_json :: {"status":"ok","version":"0.1.0"}
+PASS health_security_headers_no_cors :: {'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer', 'content-type': 'application/json'}
+PASS health_no_cors_with_origin
+PASS options_no_cors_not_200 :: {'status': 405, 'headers': {}}
+PASS dual_stack_or_degradation :: {'ipv6_health': 200, 'ipv6_error': None, 'bind_lines': ['2026-12-21T03:21:08.057281Z  INFO httpx_server::bootstrap: 管理入口 HTTPS 监听已绑定 local_addr=0.0.0.0:6273', '2026-12-21T03:21:08.057498Z  INFO httpx_server::bootstrap: 管理入口 HTTPS 监听已绑定 local_addr=[::]:6273'], 'ipv6_warnings': []}
+PASS static_root_index :: {'path': '/', 'status': 200, 'bytes': 9342, 'expected_bytes': 9342, 'content_type': 'text/html; charset=utf-8', 'cache_control': 'no-cache', 'sec_headers_ok': True}
+PASS static_nocache_root_index :: {'cache_control': 'no-cache'}
+PASS static_path_html_instances :: {'path': '/instances', 'status': 200, 'bytes': 10102, 'expected_bytes': 10102, 'content_type': 'text/html; charset=utf-8', 'cache_control': 'no-cache', 'sec_headers_ok': True}
+PASS static_nocache_path_html_instances :: {'cache_control': 'no-cache'}
+PASS static_path_html_logs :: {'path': '/logs', 'status': 200, 'bytes': 9844, 'expected_bytes': 9844, 'content_type': 'text/html; charset=utf-8', 'cache_control': 'no-cache', 'sec_headers_ok': True}
+PASS static_path_html_config :: {'path': '/config', 'status': 200, 'bytes': 9848, 'expected_bytes': 9848, 'content_type': 'text/html; charset=utf-8', 'cache_control': 'no-cache', 'sec_headers_ok': True}
+PASS static_path_html_metrics :: {'path': '/metrics', 'status': 200, 'bytes': 10098, 'expected_bytes': 10098, 'content_type': 'text/html; charset=utf-8', 'cache_control': 'no-cache', 'sec_headers_ok': True}
+PASS static_direct_html_instances :: {'path': '/instances.html', 'status': 200, 'bytes': 10102, 'expected_bytes': 10102, 'content_type': 'text/html; charset=utf-8', 'cache_control': None, 'sec_headers_ok': True}
+PASS static_spa_index_fallback :: {'path': '/definitely-not-a-route', 'status': 200, 'bytes': 9342, 'expected_bytes': 9342, 'content_type': 'text/html; charset=utf-8', 'cache_control': 'no-cache', 'sec_headers_ok': True}
+PASS static_nocache_spa_index_fallback :: {'cache_control': 'no-cache'}
+PASS static_rsc_nested_instances :: {'path': '/instances/__next.!KGFwcCk.instances.__PAGE__.txt', 'status': 200, 'bytes': 5526, 'expected_bytes': 5526, 'content_type': 'text/plain; charset=utf-8', 'cache_control': None, 'target': 'instances\\__next.!KGFwcCk\\instances\\__PAGE__.txt'}
+PASS static_rsc_root_index :: {'path': '/__next.!KGFwcCk.__PAGE__.txt', 'status': 200, 'bytes': 5154, 'expected_bytes': 5154, 'content_type': 'text/plain; charset=utf-8', 'cache_control': None, 'target': '__next.!KGFwcCk\\__PAGE__.txt'}
+PASS static_rsc_direct_tree :: {'path': '/instances/__next._tree.txt', 'status': 200, 'bytes': 318, 'expected_bytes': 318, 'content_type': 'text/plain; charset=utf-8', 'cache_control': None, 'target': 'instances\\__next._tree.txt'}
+PASS missing_rsc_404_0 :: {'path': '/instances/__next.!KGFwcCk.missing.__PAGE__.txt', 'status': 404, 'content_type': 'text/plain; charset=utf-8', 'bytes': 22, 'equals_index': False, 'body': '静态资源不存在\n'}
+PASS missing_rsc_404_1 :: {'path': '/missing/__next.!KGFwcCk.__PAGE__.txt', 'status': 404, 'content_type': 'text/plain; charset=utf-8', 'bytes': 22, 'equals_index': False, 'body': '静态资源不存在\n'}
+PASS missing_rsc_404_2 :: {'path': '/__next.!KGFwcCk.NOPE.__PAGE__.txt', 'status': 404, 'content_type': 'text/plain; charset=utf-8', 'bytes': 22, 'equals_index': False, 'body': '静态资源不存在\n'}
+PASS static_immutable_asset :: {'path': '/_next/static/chunks/1w998bag4a2ul.js', 'status': 200, 'bytes': 229533, 'cache_control': 'public, max-age=31536000, immutable', 'content_type': 'text/javascript; charset=utf-8'}
+PASS unknown_api_404_json :: {'status': 404, 'content_type': 'application/json; charset=utf-8', 'body': '{"error":{"code":"NOT_FOUND","message":"API 路由不存在"}}'}
+PASS post_api_health_405_no_cors :: {'status': 405, 'allow': 'GET,HEAD'}
+PASS head_root_200_empty_body_content_length :: {'status': 200, 'body_len': 0, 'content_length': '9342', 'expected': 9342}
+PASS post_static_405_allow :: {'status': 405, 'allow': 'GET, HEAD'}
+PASS traversal_400_no_leak_0 :: {'path': '/../Cargo.toml', 'status': 400, 'body': 'é\x9d\x9eæ³\x95é\x9d\x99æ\x80\x81èµ\x84æº\x90è·¯å¾\x84\n', 'headers_sec': {'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer'}, 'err': None}
+PASS traversal_400_no_leak_1 :: {'path': '/%2e%2e/Cargo.toml', 'status': 400, 'body': 'é\x9d\x9eæ³\x95é\x9d\x99æ\x80\x81èµ\x84æº\x90è·¯å¾\x84\n', 'headers_sec': {'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer'}, 'err': None}
+PASS traversal_400_no_leak_2 :: {'path': '/..%2fCargo.toml', 'status': 400, 'body': 'é\x9d\x9eæ³\x95é\x9d\x99æ\x80\x81èµ\x84æº\x90è·¯å¾\x84\n', 'headers_sec': {'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer'}, 'err': None}
+PASS traversal_400_no_leak_3 :: {'path': '/..%5cCargo.toml', 'status': 400, 'body': 'é\x9d\x9eæ³\x95é\x9d\x99æ\x80\x81èµ\x84æº\x90è·¯å¾\x84\n', 'headers_sec': {'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer'}, 'err': None}
+PASS traversal_400_no_leak_4 :: {'path': '/%2e%2e%5cCargo.toml', 'status': 400, 'body': 'é\x9d\x9eæ³\x95é\x9d\x99æ\x80\x81èµ\x84æº\x90è·¯å¾\x84\n', 'headers_sec': {'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer'}, 'err': None}
+PASS traversal_400_no_leak_5 :: {'path': '/C:%5cWindows/win.ini', 'status': 400, 'body': 'é\x9d\x9eæ³\x95é\x9d\x99æ\x80\x81èµ\x84æº\x90è·¯å¾\x84\n', 'headers_sec': {'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer'}, 'err': None}
+PASS traversal_400_no_leak_6 :: {'path': '/%00', 'status': 400, 'body': 'é\x9d\x9eæ³\x95é\x9d\x99æ\x80\x81èµ\x84æº\x90è·¯å¾\x84\n', 'headers_sec': {'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer'}, 'err': None}
+PASS plaintext_http_rejected :: {'bytes': 7, 'hex': '15030300020232', 'err': None}
+PASS datadir_server_json_valid :: {'adminBind': '0.0.0.0', 'adminPort': 9443, 'logLevel': 'info', 'logRetentionDays': 7, 'metricsEnabled': True, 'sessionTtlSeconds': 43200}
+PASS datadir_tls_self_signed_pem :: {'crt': 560, 'key': 246}
+PASS datadir_logs_metrics_audit :: {'files': ['audit/audit.jsonl', 'bans.json', 'logs/server.log', 'metrics/metrics.db', 'metrics/metrics.db-shm', 'metrics/metrics.db-wal', 'server.json', 'tls/self-signed.crt', 'tls/self-signed.key'], 'log_bytes': 610, 'metrics_db_bytes': 4096, 'audit_is_dir': True}
+PASS startup_logs_in_file :: {'log_lines': 5, 'log_bytes': 610}
+PASS health_200_while_slow_connections_pending :: [{'status': 200, 'elapsed_ms': 10.2}, {'status': 200, 'elapsed_ms': 11.6}]
+PASS slow_tls_partial_clienthello_times_out_10s :: {'elapsed_s': 9.996, 'bytes': 0, 'err': None}
+PASS slow_incomplete_header_times_out_10s :: {'elapsed_s': 10.004, 'bytes': 0, 'err': None}
+PASS health_200_after_slow_connections_closed :: {'status': 200}
+PASS max_connections_256_rejects_257th :: {'idle_opened': 256, 'opened_remaining': 255, 'open_exc': None, 'over_status': None, 'over_error': "ConnectionResetError(10054, '远程主机强迫关闭了一个现有的连接。', None, 10054, None)"}
+PASS connection_slot_released_after_close :: {'status': 200, 'error': None}
+PASS health_200_after_idle_connections_closed :: {'status': 200}
+PASS inflight_large_response_completes_after_ctrl_c :: {'path': '/_next/static/chunks/1w998bag4a2ul.js', 'status': 200, 'bytes': 229533, 'expected_bytes': 229533, 'exact': True, 'err': None}
+PASS real_ctrl_c_graceful_exit_0 :: {'signal': {'helper_rc': 0, 'stdout': 'GENERATE_CTRL_C ok=True err=0 target_pid=5264', 'stderr': ''}, 'exit_code': 0, 'exit_elapsed_s': 0.883, 'log_lines': 8, 'stderr_bytes': 0}
+PASS shutdown_log_order :: {'tail': ['2026-12-21T03:21:20.490170Z  WARN httpx_server::tls_glue: 管理入口连接数达到上限，立即关闭新连接 peer=127.0.0.1:6340 max_connections=256', '2026-12-21T03:21:21.855720Z  INFO httpx_server::bootstrap: 收到退出信号，开始优雅关闭', '2026-12-21T03:21:22.499529Z  INFO httpx_server::bootstrap: httpx-server 已关闭']}
+PASS final_metrics_snapshot_persisted :: {'before': {'size': 4096, 'sha256': '1826b4fb392425da2a0063f7e423e0507a477e3b7c1219d8992dbad0781a5e1b'}, 'after': {'size': 49152, 'sha256': '7da0ef77947c32ee3e7eb59c53d2c4f762af924a33f3d046e94e2d484352fff4'}}
+PASS logs_flushed_shutdown_marker :: {'before': {'size': 763, 'sha256': '92ea01891ab6cb1be53e9d356bdd47baebfad367333be2b8d9fe435845cbf4ea'}, 'after': {'size': 1018, 'sha256': 'd034cccbbbec6b81c27e30f3699f8fec2c20441a02600e90026981098dec4baf'}, 'last_lines': ['{"ts":"2026-12-21T03:21:20.490Z","level":"warn","module":"httpx_server::tls_glue","message":"管理入口连接数达到上限，立即关闭新连接"}', '{"ts":"2026-12-21T03:21:21.855Z","level":"info","module":"httpx_server::bootstrap","message":"收到退出信号，开始优雅关闭"}', '{"ts":"2026-12-21T03:21:22.499Z","level":"info","module":"httpx_server::bootstrap","message":"httpx-server 已关闭"}']}
+PASS port_released_after_exit :: {'port': 6273, 'bind_error': None}
+PASS no_residual_process :: {'pid': 5264, 'poll': 0, 'tasklist': 'INFO: No tasks are running which match the specified criteria.'}
+SUMMARY {"total": 53, "passed": 53, "failed": 0}

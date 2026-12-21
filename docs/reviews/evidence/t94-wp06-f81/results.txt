@@ -1,0 +1,8 @@
+﻿CARGO 01-test exit=0 seconds=12.4 argv=[test -p httpx-proxy]
+CARGO 02-check-all-targets exit=0 seconds=1.1 argv=[check -p httpx-proxy --all-targets]
+CARGO 03-fmt-crate exit=0 seconds=1 argv=[fmt -p httpx-proxy -- --check]
+CARGO 04-clippy exit=0 seconds=1.2 argv=[clippy -p httpx-proxy --all-targets -- -D warnings]
+CARGO 05-doc exit=0 seconds=1 argv=[doc --no-deps -p httpx-proxy]
+CARGO 06-tree-normal exit=0 seconds=0.7 argv=[tree -p httpx-proxy -e normal --prefix none]
+RED isolated copy test pending_preauth... (Cancelled arm removed, independent CARGO_TARGET_DIR) exit=101 seconds=193.9
+RED variant2 isolated copy test pending_preauth... (debug kept + old tunnel.client/warn injected in Cancelled branch, independent CARGO_TARGET_DIR) exit=101 seconds=16.9

@@ -1,0 +1,74 @@
+{
+  "id": "JD-SSE-04",
+  "side": "java",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "status": 200,
+      "events": [
+        "<chunk:4096>",
+        "<chunk:4096>",
+        "<chunk:4096>"
+      ],
+      "event_count": 3,
+      "event_timestamps_ms": [
+        2.08,
+        3.473,
+        4.503
+      ],
+      "clean_end": false,
+      "incremental_delivery": false,
+      "interrupted": false,
+      "client_aborted": true,
+      "events_prefix_len": 3,
+      "streaming_observed": true,
+      "at_least_3_events_before_abort": true
+    },
+    "raw": {
+      "driver": "sse",
+      "status": 200,
+      "headers": [
+        [
+          "Date",
+          "Mon, 21 Dec 2026 06:22:38 GMT"
+        ],
+        [
+          "Transfer-encoding",
+          "chunked"
+        ],
+        [
+          "Content-type",
+          "text/event-stream; charset=utf-8"
+        ],
+        [
+          "Cache-control",
+          "no-cache"
+        ]
+      ],
+      "events": [
+        "<chunk:4096>",
+        "<chunk:4096>",
+        "<chunk:4096>"
+      ],
+      "event_timestamps_ms": [
+        2.08,
+        3.473,
+        4.503
+      ],
+      "clean_end": false,
+      "interrupted": false,
+      "client_aborted": true,
+      "elapsed_ms": 189.2,
+      "error": null
+    },
+    "elapsed_ms": 189.5,
+    "stack": {
+      "side": "java",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1418-t105-java-diff-preliminary\\java-diff\\cases\\JD-SSE-04",
+      "target_port": 11098,
+      "httpsPort": 6743,
+      "tcpPort": 6744
+    },
+    "error": null
+  }
+}

@@ -1,0 +1,344 @@
+{
+  "suite": "t60-fe3-selfcheck-browser",
+  "focus": "F-01 tail pagination regressions ①–④ (logs + audit) + keyword-clear & aria-controls observations",
+  "node": "v24.13.0",
+  "generatedAt": "2026-12-21T01:16:22.993Z",
+  "total": 25,
+  "passed": 25,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "LOG-SMOKE",
+      "name": "日志页基线：5 列、首行 L1、时间本地=datetime、INFO 信息徽标、50 行、加载更多可用、自动刷新勾选",
+      "ok": true,
+      "detail": {
+        "time": "2026-01-01 07:59:59",
+        "iso": "2025-12-31T23:59:59.000Z",
+        "level": "INFO 信息",
+        "module": "app",
+        "message": "—|L1",
+        "cells": 5
+      }
+    },
+    {
+      "id": "LOG-KW",
+      "name": "日志关键字：输入 needle-xyz 防抖后仅 L7（module=needle-xyz）；清空输入立即（<380ms，无需等待 400ms 防抖）恢复全部 50 行并发起 q=null 请求",
+      "ok": true,
+      "detail": {
+        "kwApplied": 704,
+        "clearMs": 111
+      }
+    },
+    {
+      "id": "LOG-LM1",
+      "name": "日志首次加载更多：使用 C1（log-C1）→ 追加 L51..L100，共 100 行唯一（L1..L100）",
+      "ok": true,
+      "detail": {
+        "cursors": [
+          "log-C1"
+        ],
+        "count": 100
+      }
+    },
+    {
+      "id": "LOG-A1",
+      "name": "日志回归①：自动刷新第一页变为 N1..N5,L1..L45 后，页面为 N1..N5 + L1..L100 共 105 行，无重复/缺口，L46..L50 全部仍在",
+      "ok": true,
+      "detail": {
+        "auto1": 4797,
+        "count": 105,
+        "head": [
+          "N1",
+          "N2",
+          "N3",
+          "N4",
+          "N5",
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "around": [
+          "L44",
+          "L45",
+          "L46",
+          "L47",
+          "L48",
+          "L49",
+          "L50",
+          "L51",
+          "L52"
+        ]
+      }
+    },
+    {
+      "id": "LOG-LM2",
+      "name": "日志回归②：自动刷新后再次加载更多仍使用 tail 的 C2（log-C2，不是新的 first.nextCursor log-live-1）→ 追加 L101..L150，共 155 行唯一",
+      "ok": true,
+      "detail": {
+        "cursors": [
+          "log-C1",
+          "log-C2"
+        ],
+        "count": 155
+      }
+    },
+    {
+      "id": "LOG-A2",
+      "name": "日志回归③-1：第二轮自动刷新（M1..M3,N1..N5,L1..L42）后为 M1..M3 + N1..N5 + L1..L150 共 158 行，已加载集合单调不丢",
+      "ok": true,
+      "detail": {
+        "auto2": 4882,
+        "count": 158
+      }
+    },
+    {
+      "id": "LOG-LM3",
+      "name": "日志回归③-2：第三次加载更多使用 C3（log-C3）→ 追加 L151..L200（nextCursor=null），共 208 行唯一，加载更多按钮消失、显示已显示全部日志",
+      "ok": true,
+      "detail": {
+        "cursors": [
+          "log-C1",
+          "log-C2",
+          "log-C3"
+        ],
+        "count": 208
+      }
+    },
+    {
+      "id": "LOG-A3",
+      "name": "日志回归③-3：第三轮自动刷新后为 P1..P2 + M1..M3 + N1..N5 + L1..L200 共 210 行唯一；tail 游标已耗尽时仍不加载更多（不误用 first.nextCursor log-live-3）、无错误条、无陷阱 cursor 请求",
+      "ok": true,
+      "detail": {
+        "auto3": 4878,
+        "count": 210,
+        "cursors": [
+          "log-C1",
+          "log-C2",
+          "log-C3"
+        ]
+      }
+    },
+    {
+      "id": "LOG-RF1",
+      "name": "日志回归④-失败：手动刷新 500 → 错误条（日志加载失败 + INTERNAL_ERROR + 重试）；已加载历史完整保留（仍 210 行唯一，含 L1..L200），无加载更多按钮",
+      "ok": true,
+      "detail": {
+        "banner": "日志加载失败 模拟的日志读取失败（错误码：INTERNAL_ERROR） 重试",
+        "count": 210
+      }
+    },
+    {
+      "id": "LOG-RF2",
+      "name": "日志回归④-成功：清除失败后点击重试 → 错误条消失，tail 清空、回到最新第一页 50 行（P1..L40）；加载更多按钮重新出现、页脚提示还有更早日志",
+      "ok": true,
+      "detail": {
+        "count": 50
+      }
+    },
+    {
+      "id": "AUD-SMOKE",
+      "name": "审计页基线：7 列、首行 L1（id=1001）、时间本地=datetime、动作 退出登录/auth.logout、结果 成功、50 行、加载更多可见",
+      "ok": true,
+      "detail": {
+        "cells": 7,
+        "time": "2026-01-01 07:43:19",
+        "iso": "2025-12-31T23:43:19.000Z",
+        "actor": "admin",
+        "actionLabel": "退出登录",
+        "actionRaw": "auth.logout",
+        "target": "obj-L1",
+        "result": "成功",
+        "btnText": "展开详情",
+        "ariaExpanded": "false",
+        "ariaControls": null,
+        "rowAttr": "1001"
+      }
+    },
+    {
+      "id": "AUD-ARIA1",
+      "name": "审计折叠态无障碍：展开详情按钮 aria-expanded=false 且不输出 aria-controls（不指向未渲染节点），无详情面板",
+      "ok": true,
+      "detail": {
+        "cells": 7,
+        "time": "2026-01-01 07:43:19",
+        "iso": "2025-12-31T23:43:19.000Z",
+        "actor": "admin",
+        "actionLabel": "退出登录",
+        "actionRaw": "auth.logout",
+        "target": "obj-L1",
+        "result": "成功",
+        "btnText": "展开详情",
+        "ariaExpanded": "false",
+        "ariaControls": null,
+        "rowAttr": "1001"
+      }
+    },
+    {
+      "id": "AUD-ARIA2",
+      "name": "审计展开态：按钮变为收起详情、aria-expanded=true、aria-controls=audit-detail-1001 且面板存在（含格式化 JSON note L1）",
+      "ok": true,
+      "detail": {
+        "btnText": "收起详情",
+        "ariaExpanded": "true",
+        "ariaControls": "audit-detail-1001"
+      }
+    },
+    {
+      "id": "AUD-ARIA3",
+      "name": "审计收起后：面板移除，按钮恢复展开详情、aria-expanded=false、aria-controls 移除",
+      "ok": true,
+      "detail": {
+        "btnText": "展开详情",
+        "ariaExpanded": "false",
+        "ariaControls": null
+      }
+    },
+    {
+      "id": "AUD-KW",
+      "name": "审计关键字：needle-xyz 防抖后仅 L7（detail JSON 匹配）；清空输入立即（<380ms）恢复 50 行并发起 q=null 请求",
+      "ok": true,
+      "detail": {
+        "aKw": 448,
+        "aClearMs": 51
+      }
+    },
+    {
+      "id": "AUD-LM1",
+      "name": "审计首次加载更多：使用 aud-C1 → 追加 L51..L100（id 1051..1100），共 100 行 100 个唯一 id",
+      "ok": true,
+      "detail": {
+        "cursors": [
+          "aud-C1"
+        ],
+        "count": 100
+      }
+    },
+    {
+      "id": "AUD-A1",
+      "name": "审计回归①：自动刷新第一页变为 N1..N5,L1..L45 后，页面为 N1..N5 + L1..L100 共 105 行（105 个唯一 id），无重复/缺口，L46..L50 仍在",
+      "ok": true,
+      "detail": {
+        "auto1": 4814,
+        "count": 105,
+        "head": [
+          "N1",
+          "N2",
+          "N3",
+          "N4",
+          "N5",
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "around": [
+          "L44",
+          "L45",
+          "L46",
+          "L47",
+          "L48",
+          "L49",
+          "L50",
+          "L51",
+          "L52"
+        ]
+      }
+    },
+    {
+      "id": "AUD-LM2",
+      "name": "审计回归②：自动刷新后再次加载更多仍使用 tail 的 aud-C2（不是 aud-live-1）→ 追加 L101..L150，共 155 行唯一 id",
+      "ok": true,
+      "detail": {
+        "cursors": [
+          "aud-C1",
+          "aud-C2"
+        ],
+        "count": 155
+      }
+    },
+    {
+      "id": "AUD-A2",
+      "name": "审计回归③-1：第二轮自动刷新（M1..M3,N1..N5,L1..L42）后为 M1..M3 + N1..N5 + L1..L150 共 158 行，已加载集合单调不丢",
+      "ok": true,
+      "detail": {
+        "auto2": 4834,
+        "count": 158
+      }
+    },
+    {
+      "id": "AUD-LM3",
+      "name": "审计回归③-2：第三次加载更多使用 aud-C3 → 追加 L151..L200（nextCursor=null），共 208 行唯一 id，加载更多按钮消失、已显示全部审计事件",
+      "ok": true,
+      "detail": {
+        "cursors": [
+          "aud-C1",
+          "aud-C2",
+          "aud-C3"
+        ],
+        "count": 208
+      }
+    },
+    {
+      "id": "AUD-A3",
+      "name": "审计回归③-3：第三轮自动刷新后为 P1..P2 + M1..M3 + N1..N5 + L1..L200 共 210 行唯一 id；tail 游标耗尽后不加载更多（不误用 aud-live-3）、无错误条、无陷阱 cursor 请求",
+      "ok": true,
+      "detail": {
+        "auto3": 4903,
+        "count": 210,
+        "cursors": [
+          "aud-C1",
+          "aud-C2",
+          "aud-C3"
+        ]
+      }
+    },
+    {
+      "id": "AUD-RF1",
+      "name": "审计回归④-失败：手动刷新 500 → 错误条（审计记录加载失败 + INTERNAL_ERROR + 重试）；已加载历史完整保留（仍 210 行 210 唯一 id，含 L1..L200），无加载更多按钮",
+      "ok": true,
+      "detail": {
+        "banner": "审计记录加载失败 模拟的审计记录读取失败（错误码：INTERNAL_ERROR） 重试",
+        "count": 210
+      }
+    },
+    {
+      "id": "AUD-RF2",
+      "name": "审计回归④-成功：清除失败后点击重试 → 错误条消失，tail 清空、回到最新第一页 50 行（P1..L40，50 唯一 id）；加载更多按钮重新出现、提示还有更早事件",
+      "ok": true,
+      "detail": {
+        "count": 50
+      }
+    },
+    {
+      "id": "GLOBAL-01",
+      "name": "浏览器全程无未捕获 pageerror",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "GLOBAL-02",
+      "name": "浏览器全程无外部请求（仅同源页面与 /api）",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "info": {
+    "logsKeywordClearMs": 111,
+    "logsAutoRefresh1Ms": 4797,
+    "auditKeywordClearMs": 51,
+    "auditAutoRefresh1Ms": 4814,
+    "finalLogCursorCalls": [
+      "log-C1",
+      "log-C2",
+      "log-C3"
+    ],
+    "finalAuditCursorCalls": [
+      "aud-C1",
+      "aud-C2",
+      "aud-C3"
+    ],
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ]
+  }
+}

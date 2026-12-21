@@ -1,0 +1,7 @@
+initial_captured=2026-12-21T15:43:25+08:00
+final_captured=2026-12-21T16:04:15+08:00
+files_compared=39 serverFiles=34
+changed=[]
+missing=[]
+web_files=65 bytes=1087962 aggregate_no_padding=d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f web_manifest_equal=True
+origin_head=d64ae14ab4fcba4422797012d37c149a50881614 origin_status_clean=True

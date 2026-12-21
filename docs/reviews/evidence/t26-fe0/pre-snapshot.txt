@@ -1,0 +1,12 @@
+files: 25
+web/src/lib/auth.tsx: size=10879 sha256=0b169c89132a4660d296a3bbd954923448b24c3765d3ec6059f53af3f1addab3 mtime=2026-12-20T23:46:19
+web/README.md: size=20092 sha256=aeae77a359b927082fd555a2cc6c9e1c3e34cc8645f0af9eafbd5e1a042a1f84 mtime=2026-12-20T23:47:32
+web/package.json: size=673 sha256=02b8f1561ab9225cad841f11d79158ee13909e1e819c13133e416b4c0f741b2a mtime=2026-12-20T22:38:48
+web/package-lock.json: size=219808 sha256=1f29a880caa47c92b3f041e8eefc05b7172300ff50e43f00ac2566240c51911d mtime=2026-12-20T22:36:45
+web/next.config.ts: size=388 sha256=bd6e55bd0e9b92c402f84bb888904a787d637adedf0b083eb955ef7d455e84a1 mtime=2026-12-20T22:18:57
+web/tsconfig.json: size=957 sha256=b7e5696e8048bd0b5a05efa0dfea8fdbb83f2f8ac824e62273c08d781628eab0 mtime=2026-12-20T22:38:49
+web/eslint.config.mjs: size=747 sha256=10f4af02df10a1aa0dae3a5718e5e758f090cab3d57e1e98dab6d2dc98c494e0 mtime=2026-12-20T22:38:46
+web/src/app/login/page.tsx: size=15313 sha256=6c6974538a2675abaf4b65ad955dcd21ed30d85d799e328967e82ee2c4ef3a62 mtime=2026-12-20T22:47:30
+web/src/components/AppShell.tsx: size=9850 sha256=019a71961274494398973e179264a572319193072e9e3a85089a80f1cdc23e5e mtime=2026-12-20T22:21:45
+t23_review_mtime: 2026-12-20T23:51:25 web_files_newer_than_t23: []
+src_files: 18 total_files: 25

@@ -1,0 +1,83 @@
+===== crates/httpx-tunnel/src/server.rs 1069-1150 (total 2152) =====
+1069: pub struct TunnelChunkStream {
+1070:     rx: mpsc::UnboundedReceiver<StreamEvent>,
+1071:     handle: TunnelChunkAbortHandle,
+1072:     queue: Arc<SseQueue>,
+1073:     done: bool,
+1074: }
+1075: 
+1076: impl TunnelChunkStream {
+1077:     /// 显式取消（幂等）；通常由代理的 Drop 守卫在流被丢弃时调用。也可通过
+1078:     /// [`TunnelChunkStream::abort_handle`] 预先取得句柄交给守卫（流本体可移入 `Body::from_stream`）。
+1079:     pub fn abort(&self) {
+1080:         self.handle.abort();
+1081:     }
+1082: 
+1083:     /// 取得可克隆的取消句柄（不拥有流），供代理在下游断开/Drop 守卫中调用 `abort()`。
+1084:     pub fn abort_handle(&self) -> TunnelChunkAbortHandle {
+1085:         self.handle.clone()
+1086:     }
+1087: }
+1088: 
+1089: impl Stream for TunnelChunkStream {
+1090:     type Item = Result<Bytes, TunnelStreamError>;
+1091: 
+1092:     fn poll_next(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
+1093:         let this = self.get_mut();
+1094:         if this.done {
+1095:             return Poll::Ready(None);
+1096:         }
+1097:         // SSE_CHUNK 一律先于终态事件交付（reader 按序写入队列/终态通道）；队列为空时先登记唤醒器
+1098:         // 再轮询终态通道，避免“检查为空→push→注册”窗口丢唤醒。
+1099:         if let Some(data) = this.queue.pop() {
+1100:             this.handle.credit(data.len());
+1101:             return Poll::Ready(Some(Ok(data)));
+1102:         }
+1103:         if let Some(data) = this.queue.pop_or_register(cx.waker()) {
+1104:             this.handle.credit(data.len());
+1105:             return Poll::Ready(Some(Ok(data)));
+1106:         }
+1107:         match this.rx.poll_recv(cx) {
+1108:             Poll::Pending => Poll::Pending,
+1109:             Poll::Ready(Some(StreamEvent::SseEnd)) => {
+1110:                 this.done = true;
+1111:                 this.handle.flags.completed.store(true, Ordering::Release);
+1112:                 Poll::Ready(None)
+1113:             }
+1114:             Poll::Ready(Some(StreamEvent::Abort { code, .. })) => {
+1115:                 this.done = true;
+1116:                 this.handle.flags.completed.store(true, Ordering::Release);
+1117:                 Poll::Ready(Some(Err(TunnelStreamError::Aborted(code))))
+1118:             }
+1119:             Poll::Ready(Some(_other)) => {
+1120:                 this.done = true;
+1121:                 this.handle.flags.completed.store(true, Ordering::Release);
+1122:                 Poll::Ready(Some(Err(TunnelStreamError::Protocol(
+1123:                     "unexpected stream event on SSE stream".to_owned(),
+1124:                 ))))
+1125:             }
+1126:             Poll::Ready(None) => {
+1127:                 this.done = true;
+1128:                 if this.handle.flags.cancelled.load(Ordering::Acquire) {
+1129:                     Poll::Ready(None)
+1130:                 } else {
+1131:                     Poll::Ready(Some(Err(TunnelStreamError::ClientGone)))
+1132:                 }
+1133:             }
+1134:         }
+1135:     }
+1136: }
+1137: 
+1138: impl Drop for TunnelChunkStream {
+1139:     fn drop(&mut self) {
+1140:         if !self.done {
+1141:             self.handle.abort();
+1142:         }
+1143:     }
+1144: }
+1145: 
+1146: impl fmt::Debug for TunnelChunkStream {
+1147:     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+1148:         formatter
+1149:             .debug_struct("TunnelChunkStream")
+1150:             .field("done", &self.done)

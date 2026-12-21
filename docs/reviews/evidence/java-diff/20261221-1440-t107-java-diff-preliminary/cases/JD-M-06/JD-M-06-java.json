@@ -1,0 +1,59 @@
+{
+  "id": "JD-M-06",
+  "side": "java",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "status": 200,
+      "body_len": 10,
+      "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+      "x_target": "ok",
+      "location": null,
+      "content_encoding": null,
+      "set_cookie_pairs": [],
+      "x_keep": null,
+      "x_remove_present": false,
+      "connection_present": false,
+      "resp_x_resp_value": null,
+      "resp_content_type_value": "text/plain"
+    },
+    "raw": {
+      "driver": "http",
+      "status": 200,
+      "reason": "OK",
+      "headers": [
+        [
+          "Date",
+          "Mon, 21 Dec 2026 06:40:48 GMT"
+        ],
+        [
+          "Content-type",
+          "text/plain"
+        ],
+        [
+          "X-target",
+          "ok"
+        ],
+        [
+          "Content-length",
+          "10"
+        ]
+      ],
+      "body_len": 10,
+      "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+      "body_preview": "0123456789",
+      "elapsed_ms": 191.4,
+      "error": null,
+      "request_body_len": 0
+    },
+    "elapsed_ms": 191.7,
+    "stack": {
+      "side": "java",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1440-t107-java-diff-preliminary\\java-diff\\cases\\JD-M-06",
+      "target_port": 14353,
+      "httpsPort": 14454,
+      "tcpPort": 14455
+    },
+    "error": null
+  }
+}

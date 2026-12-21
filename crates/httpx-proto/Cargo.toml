@@ -1,0 +1,21 @@
+[package]
+name = "httpx-proto"
+description = "HPX3 v3 wire codec: frames and messages, synchronous and I/O-free (WP-03)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "httpx_proto"
+path = "src/lib.rs"
+
+# 依赖方向（architecture §4.1）：httpx-proto 只允许依赖 httpx-types；不得依赖 tunnel/proxy/server。
+# WP-03 的线缆类型全部使用 std/bytes/thiserror，不需要 httpx-types；纯同步、不引入 tokio/TLS。
+[dependencies]
+bytes.workspace = true
+thiserror.workspace = true
+
+# 继承根 [workspace.lints]（WP-00/t15 脚手架；见根 Cargo.toml）
+[lints]
+workspace = true

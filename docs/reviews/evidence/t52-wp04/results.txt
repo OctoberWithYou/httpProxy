@@ -1,0 +1,5 @@
+﻿CARGO 01-test exit=0 seconds=71.9 argv=[test -p httpx-metrics] (attempt 2 fresh run)
+CARGO 02-check-all-targets exit=0 seconds=1.5 argv=[check -p httpx-metrics --all-targets] (attempt 2 fresh run)
+CARGO 03-fmt-all exit=0 seconds=2.9 argv=[fmt --all -- --check] (attempt 2 fresh run)
+CARGO 04-clippy exit=0 seconds=2 argv=[clippy -p httpx-metrics --all-targets -- -D warnings] (attempt 2 fresh run)
+CARGO 05-doc exit=0 seconds=2.9 argv=[doc --no-deps -p httpx-metrics] (attempt 2 fresh run)

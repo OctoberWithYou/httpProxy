@@ -1,0 +1,74 @@
+{
+  "id": "JD-H-01",
+  "side": "rust",
+  "preliminary": false,
+  "observation": {
+    "facts": {
+      "status": 200,
+      "body_len": 317,
+      "body_sha256": "c2e5020b4a942b0ee1d2d33d54888338f8cc18e7798e40a2f17555d8d4e1f631",
+      "x_target": null,
+      "location": null,
+      "content_encoding": null,
+      "set_cookie_pairs": [],
+      "x_keep": null,
+      "x_remove_present": false,
+      "connection_present": false,
+      "resp_x_resp_value": null,
+      "resp_content_type_value": "application/json",
+      "target_raw_target": "/echo?case=jd-h-01",
+      "echo_method": "GET",
+      "echo_body_len": 0,
+      "echo_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "req_x_jd_test": "alpha",
+      "req_user_agent": "jd-agent/1.0",
+      "req_x_dup_values": [],
+      "req_x_mixed_case_value": null,
+      "echo_host": "127.0.0.1:2066",
+      "echo_host_matches_target": true
+    },
+    "raw": {
+      "driver": "http",
+      "status": 200,
+      "reason": "OK",
+      "headers": [
+        [
+          "content-type",
+          "application/json"
+        ],
+        [
+          "content-length",
+          "317"
+        ],
+        [
+          "date",
+          "Mon, 21 Dec 2026 08:46:13 GMT"
+        ]
+      ],
+      "body_len": 317,
+      "body_sha256": "c2e5020b4a942b0ee1d2d33d54888338f8cc18e7798e40a2f17555d8d4e1f631",
+      "body_preview": "{\"method\":\"GET\",\"rawTarget\":\"/echo?case=jd-h-01\",\"path\":\"/echo\",\"headers\":[[\"x-jd-test\",\"alpha\"],[\"user-agent\",\"jd-agent/1.0\"],[\"host\",\"127.0.0.1:2066\"]],\"bodyLen\":0,\"bodySha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852",
+      "elapsed_ms": 15.7,
+      "error": null,
+      "request_body_len": 0,
+      "rust_status": {
+        "connectedClients": 1,
+        "lastError": null,
+        "since": "2026-12-21T08:46:13.420Z",
+        "state": "running"
+      }
+    },
+    "elapsed_ms": 15.9,
+    "stack": {
+      "side": "rust",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\final-20261221-1648-t112\\java-diff\\cases\\JD-H-01",
+      "target_port": 2066,
+      "adminPort": 10539,
+      "proxyPort": 10540,
+      "tunnelPort": 10541,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "connectedClients": 1
+    },
+    "error": null
+  }
+}

@@ -1,0 +1,10 @@
+# captured 2026-12-21T10:51:53+08:00
+t70 status=completed assignee=backend-core subject=WP-06 httpx-proxy：实例代理入口、客户端池、并发限额与 SSE 桥接
+t72 status=in_progress assignee=backend-core subject=WP-07 httpx-client 二进制：无界面 CLI、TLS 认证重连、退避、退出码
+t75 status=completed assignee=backend-control subject=WP-09 认证/会话/CSRF、登录递增封禁与 bans.json 热加载、审计存储
+t78 status=failed assignee=se subject=WP-06 httpx-proxy SE 评审（round 1）
+t80 status=completed assignee=backend-core subject=repair-round-2
+t81 status=completed assignee=se subject=review-round-2
+t84 status=completed assignee=tse subject=WP-05 httpx-tunnel 断连挂起缺陷修复 TSE 补验（签 2）
+t85 status=in_progress assignee=tse subject=WP-06 httpx-proxy TSE 独立验证（三签之签 2）
+t86 status=in_progress assignee=se subject=WP-09 认证/封禁/审计 SE 评审（round 1）

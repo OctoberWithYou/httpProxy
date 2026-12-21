@@ -1,0 +1,70 @@
+{
+  "id": "JD-SSE-03",
+  "side": "java",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "status": 200,
+      "events": [
+        "00",
+        "01"
+      ],
+      "event_count": 2,
+      "event_timestamps_ms": [
+        1.248,
+        11.058
+      ],
+      "clean_end": true,
+      "incremental_delivery": false,
+      "interrupted": false,
+      "client_aborted": false,
+      "events_prefix_len": 2,
+      "streaming_observed": false,
+      "at_least_3_events_before_abort": false
+    },
+    "raw": {
+      "driver": "sse",
+      "status": 200,
+      "headers": [
+        [
+          "Date",
+          "Mon, 21 Dec 2026 06:22:31 GMT"
+        ],
+        [
+          "Transfer-encoding",
+          "chunked"
+        ],
+        [
+          "Content-type",
+          "text/event-stream; charset=utf-8"
+        ],
+        [
+          "Cache-control",
+          "no-cache"
+        ]
+      ],
+      "events": [
+        "00",
+        "01"
+      ],
+      "event_timestamps_ms": [
+        1.248,
+        11.058
+      ],
+      "clean_end": true,
+      "interrupted": false,
+      "client_aborted": false,
+      "elapsed_ms": 309.7,
+      "error": null
+    },
+    "elapsed_ms": 309.9,
+    "stack": {
+      "side": "java",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1418-t105-java-diff-preliminary\\java-diff\\cases\\JD-SSE-03",
+      "target_port": 11098,
+      "httpsPort": 1823,
+      "tcpPort": 1824
+    },
+    "error": null
+  }
+}

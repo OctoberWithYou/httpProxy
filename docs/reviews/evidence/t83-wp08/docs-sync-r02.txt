@@ -1,0 +1,39 @@
+===== docs/requirements.md (1906) =====
+-- AC-79.2: 1
+   L848: - AC-79.2 实例 A 触顶时实例 B 的请求正常；A 的实际并发名额/目标并发峰值=2（`runtime.inflight()`≤2、`target.inFlight` 峰值=2、目标同时收到的在途 `/slow` 数≤2）。注（SE t78 R-02 裁定、PM 同意，2026-12-21）：`gaugePeaks.requests.inFlight` 是 metrics 层“已 `request_admitted` 且未终态”的观测口径；被 `CONCURRENCY_LIMIT` 拒绝的请求在 `request_admitted`→`try_acquire` 失败→`request_failed_ctx` 窗口内短暂计入在途，故 `gaugePeaks.req
+-- 并发峰值: 1
+   L848: - AC-79.2 实例 A 触顶时实例 B 的请求正常；A 的实际并发名额/目标并发峰值=2（`runtime.inflight()`≤2、`target.inFlight` 峰值=2、目标同时收到的在途 `/slow` 数≤2）。注（SE t78 R-02 裁定、PM 同意，2026-12-21）：`gaugePeaks.requests.inFlight` 是 metrics 层“已 `request_admitted` 且未终态”的观测口径；被 `CONCURRENCY_LIMIT` 拒绝的请求在 `request_admitted`→`try_acquire` 失败→`request_failed_ctx` 窗口内短暂计入在途，故 `gaugePeaks.req
+-- 在途请求数: 1
+   L845: **需求**：每个实例独立限制在途请求数 `maxConcurrentRequests`（默认 1024）。在途数（已接纳、尚未完成响应写出/流结束的请求）达到上限时，新到请求不得转发给客户端/目标，立即（≤1s）返回 `503` JSON `CONCURRENCY_LIMIT`；在途请求完成（成功/失败/取消）后名额释放，新请求自动恢复可接纳；一个实例触顶不影响其他实例。该拒绝计入 `http.requests`、`requests.failed` 与状态类 5xx，不计入 `target.requests`（R-101）。
+===== docs/architecture.md (1149) =====
+-- 9.2: 3
+   L287: | | `service.rs` | HTTP 处理管线（§9.2）：白名单→方法→并发→读体（限额）→派发→响应/SSE 桥接→指标/访问日志；错误映射为 JSON/白名单文本/405/413/502/503/504；`Drop` 守卫取消 | R-66…R-85、R-101…R-103 |
+   L702: ### 9.2 代理入口请求管线（`httpx-proxy::service`，严格顺序）
+   L1138: | R-66…R-85 代理数据面 | WP-05、WP-06（+WP-02/03/04） | 本文 §9.2/9.5；`api-contract.md` §5；`protocol.md` §5–§7 |
+-- 并发峰值: 0
+-- 峰值在途: 0
+-- inflight: 3
+   L423: pub fn inflight(&self) -> usize;
+   L708: 3. **接纳**：`metrics.request_admitted(instance, meta)`（`http.requests+1`、`methods[normalize_method] +1`、在途+1、per-IP/path `requests+1`）；并发名额：`try_acquire(limit)` 失败 → `503 CONCURRENCY_LIMIT` JSON；`metrics.request_failed(instance, Some(503), "limit.concurrent", elapsed)`；return（不读体、不派发）。**注（SE t78 R-02 裁定、PM 同意，2026-12-21）**：此顺序使被 `CONCURRENC
+   L723: - `ProxyRuntime { instance_id, proxy_cfg: Arc<ArcSwap<HotProxyConfig>>, clients: RwLock<Vec<ClientSlot>>, rr: AtomicUsize, inflight: Mutex<InflightState { count, limit, accepting }>, notify: Notify, metrics: Arc<Metrics>, client_seq: AtomicU64 }`；`ClientSlot { session: Arc<TunnelSession>, client_id: Option<String> }`。
+-- in-flight: 4
+   L692: │  ProxyRuntime: ClientPool (round-robin) + in-flight 计数
+   L715: - `TunnelResponse::Streaming { status, headers, chunks }`（SSE）：过滤响应头同上去掉 `Content-Length/Transfer-Encoding`；先写状态+头并 flush（调用 `metrics.sse_started(instance, status)` 记录状态类与 started）；用 `Body::from_stream` 逐块写出并 flush；每写出一个 `Bytes` 块：`metrics.sse_event(instance, len)`（`sse.events+1`、`sse.bytes`、`http.responseBytes`、per-IP/path responseBytes）
+   L717: 9. **并发名额/在途守卫**：RAII guard 在函数/流结束时递减 in-flight 与并发计数并 `Notify` 等待者；所有 return 路径必须释放。
+   L918: - **轮询与刷新**：`usePolling<T>(fn, deps, intervalMs=5000, {enabled})`：挂载立即执行、`setInterval` 轮询、页面隐藏时暂停（可选）、卸载/依赖变化清理、并发防重入（in-flight 标志）；每次手动"刷新"按钮调用同一 `reload()`。各页：总览/实例/指标/日志/审计/封禁默认 `5000ms` 自动刷新 + 手动刷新按钮；配置页不轮询（保存/重载时刷新）。操作成功后立即调用 `reload()`/更新本地状态。轮询失败显示非阻塞错误条（保持上次数据，若 401 则跳登录）。
+-- 并发请求: 0
+===== docs/wbs-wave2.md (545) =====
+-- 并发峰值: 1
+   L225: - **并发峰值口径（SE t78 R-02 裁定、PM 同意，2026-12-21）**：WP-06 的并发限制验收以实际持有并发名额/被转发目标的并发为准——`runtime.inflight()`≤`maxConcurrentRequests`、`target.inFlight` 峰值=`maxConcurrentRequests`、目标同时收到的在途请求数≤上限（AC-79.2 澄清，见 requirements.md）；`gaugePeaks.requests.inFlight` 为 metrics 层“已 `request_admitted` 且未终态”的观测口径，被 `CONCURRENCY_LIMIT` 拒绝的请求在 `request_admitted`→
+-- 峰值: 2
+   L163: 1. `Metrics` 句柄 + 埋点方法（**WP-04 的第一个提交**先落接口骨架：architecture §5.4 所列签名可编译，供 WP-05/06 并行接入；再完成全部计数实现）。计数口径严格按 requirements R-101…R-106 与 architecture §10.1（含"代理拒绝类不计 errors"、SSE 计数规则、target_outcome 口径、状态类、分桶、峰值、per-IP/path 上限/overflow、方法/状态类预置键）。
+   L225: - **并发峰值口径（SE t78 R-02 裁定、PM 同意，2026-12-21）**：WP-06 的并发限制验收以实际持有并发名额/被转发目标的并发为准——`runtime.inflight()`≤`maxConcurrentRequests`、`target.inFlight` 峰值=`maxConcurrentRequests`、目标同时收到的在途请求数≤上限（AC-79.2 澄清，见 requirements.md）；`gaugePeaks.requests.inFlight` 为 metrics 层“已 `request_admitted` 且未终态”的观测口径，被 `CONCURRENCY_LIMIT` 拒绝的请求在 `request_admitted`→
+-- WP-06: 13
+   L45: | WP-06 | `httpx-proxy` 实例代理入口/客户端池/限额/SSE 桥接 | backend-core | WP-01、WP-03、WP-04、WP-05（接口） | 2–3 |
+   L49: | WP-10 | 配置存储热生效 + 实例管理器（生命周期/自动恢复） | backend-control | WP-01、WP-04、WP-06（接口）、WP-08、WP-09 | 3–4 |
+   L50: | WP-11 | REST API 汇总、路由/静态装配、HTTP 冒烟脚本、README | backend-control | WP-04、WP-06、WP-07、WP-08、WP-09、WP-10 | 4 |
+   L196: - **验收口径**：R-50、R-53、R-54、R-57、R-58、R-59、R-62、R-63、R-64、R-65、R-66…R-82（隧道/转发核心部分）、R-84、R-104、R-139；上面列出的 AC 单测/集成通过（与 proxy/真实进程相关的部分由 WP-06/07/11 与 QA E2E 复核）。
+   L201: - **实现定稿补充（SE t62/t64，2026-12-21 定稿）**：SE 接受 `TunnelSession::request_with_ctx(req, RequestCtx)` 命名与兼容扩展（保留 `OutboundRequest` 四字段与 `request(req)` 签名）：WP-06 采集路径一律用 `request_with_ctx(req, ctx.clone())`；`request(req)` 不产生 target 指标（仅 metrics disabled/单测/兼容）。顺序：仅 tracked ctx 且 REQUEST 写出并 flush 后 `target_dispatched(instance, body_len)` 一次；收到 
+-- inflight: 2
+   L213: 1. `runtime.rs`：`ProxyRuntime`（`ArcSwap<HotProxyConfig>`、客户端池 round-robin、`ClientLease`、在途计数/并发上限/accepting、`update_hot`、`connected_clients`、`inflight`、`wait_idle`、`close_all_clients`、`request_stop`、`finish_stop(grace)`）；按 §5.4 签名供 `httpx-server` 调用。
+   L225: - **并发峰值口径（SE t78 R-02 裁定、PM 同意，2026-12-21）**：WP-06 的并发限制验收以实际持有并发名额/被转发目标的并发为准——`runtime.inflight()`≤`maxConcurrentRequests`、`target.inFlight` 峰值=`maxConcurrentRequests`、目标同时收到的在途请求数≤上限（AC-79.2 澄清，见 requirements.md）；`gaugePeaks.requests.inFlight` 为 metrics 层“已 `request_admitted` 且未终态”的观测口径，被 `CONCURRENCY_LIMIT` 拒绝的请求在 `request_admitted`→

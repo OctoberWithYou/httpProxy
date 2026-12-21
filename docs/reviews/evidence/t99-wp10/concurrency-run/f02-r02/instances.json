@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "instances": [
+    {
+      "id": "80f5044e-dfd9-4714-a4e5-5aeb6a201258",
+      "name": "alpha-renamed",
+      "proxyPort": 6629,
+      "tunnelPort": 6630,
+      "targetScheme": "http",
+      "targetHost": "127.0.0.1",
+      "targetPort": 18080,
+      "ipWhitelist": [],
+      "compressionLevel": 7,
+      "tunnelToken": "ipRj6g-BbUQdXKONSS7v8zhQS4MYpObk01_V-xPshLQ",
+      "maxRequestBodyBytes": 67108864,
+      "maxConcurrentRequests": 1024,
+      "heartbeatIntervalSeconds": 30,
+      "targetConnectTimeoutMs": 10000,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "targetTlsInsecure": false,
+      "desiredState": "stopped"
+    },
+    {
+      "id": "587a377b-9ab6-4531-b548-9ebd63b86e9a",
+      "name": "beta-renamed",
+      "proxyPort": 6633,
+      "tunnelPort": 6632,
+      "targetScheme": "http",
+      "targetHost": "127.0.0.1",
+      "targetPort": 18080,
+      "ipWhitelist": [],
+      "compressionLevel": 12,
+      "tunnelToken": "wx22wMQ9wz1Ej1DHt0pyw4MEEE4ecXjgwIv-oIqluRc",
+      "maxRequestBodyBytes": 67108864,
+      "maxConcurrentRequests": 1024,
+      "heartbeatIntervalSeconds": 30,
+      "targetConnectTimeoutMs": 10000,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "targetTlsInsecure": false,
+      "desiredState": "stopped"
+    },
+    {
+      "id": "02a11a43-e44c-4c45-a075-d7b16af3ec36",
+      "name": "gamma",
+      "proxyPort": 6634,
+      "tunnelPort": 6635,
+      "targetScheme": "http",
+      "targetHost": "127.0.0.1",
+      "targetPort": 18080,
+      "ipWhitelist": [],
+      "compressionLevel": 12,
+      "tunnelToken": "YeP6bpwphhm9FyptM09RocdxevVGSs85iLjfxo_9nGU",
+      "maxRequestBodyBytes": 67108864,
+      "maxConcurrentRequests": 1024,
+      "heartbeatIntervalSeconds": 30,
+      "targetConnectTimeoutMs": 10000,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "targetTlsInsecure": false,
+      "desiredState": "stopped"
+    }
+  ]
+}

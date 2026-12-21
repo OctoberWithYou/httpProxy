@@ -1,0 +1,79 @@
+{
+  "id": "JD-SSE-03",
+  "side": "rust",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "status": 200,
+      "events": [
+        "00",
+        "01"
+      ],
+      "event_count": 2,
+      "event_timestamps_ms": [
+        0.027,
+        60.412
+      ],
+      "clean_end": false,
+      "incremental_delivery": true,
+      "interrupted": true,
+      "client_aborted": false,
+      "events_prefix_len": 2,
+      "streaming_observed": true,
+      "at_least_3_events_before_abort": false
+    },
+    "raw": {
+      "driver": "sse",
+      "status": 200,
+      "headers": [
+        [
+          "content-type",
+          "text/event-stream; charset=utf-8"
+        ],
+        [
+          "cache-control",
+          "no-cache"
+        ],
+        [
+          "transfer-encoding",
+          "chunked"
+        ],
+        [
+          "date",
+          "Mon, 21 Dec 2026 06:44:23 GMT"
+        ]
+      ],
+      "events": [
+        "00",
+        "01"
+      ],
+      "event_timestamps_ms": [
+        0.027,
+        60.412
+      ],
+      "clean_end": false,
+      "interrupted": true,
+      "client_aborted": false,
+      "elapsed_ms": 116.5,
+      "error": "EOFError: chunked stream ended early",
+      "rust_status": {
+        "connectedClients": 1,
+        "lastError": null,
+        "since": "2026-12-21T06:44:22.634Z",
+        "state": "running"
+      }
+    },
+    "elapsed_ms": 116.7,
+    "stack": {
+      "side": "rust",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1440-t107-java-diff-preliminary\\java-diff\\cases\\JD-SSE-03",
+      "target_port": 14353,
+      "adminPort": 5673,
+      "proxyPort": 5674,
+      "tunnelPort": 5675,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "connectedClients": 1
+    },
+    "error": null
+  }
+}

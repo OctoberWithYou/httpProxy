@@ -1,0 +1,12 @@
+﻿CARGO 01-test exit=0 seconds=17.9 argv=[test -p httpx-server]
+CARGO 02-build exit=0 seconds=1.1 argv=[build -p httpx-server]
+CARGO 03-check-all-targets exit=0 seconds=1.2 argv=[check -p httpx-server --all-targets]
+CARGO 04-fmt-all exit=0 seconds=1.9 argv=[fmt --all -- --check]
+CARGO 05-clippy exit=0 seconds=1.3 argv=[clippy -p httpx-server --all-targets -- -D warnings]
+CARGO 06-doc exit=0 seconds=1.2 argv=[doc --no-deps -p httpx-server]
+CARGO 07-tree-normal exit=0 seconds=0.8 argv=[tree -p httpx-server -e normal --prefix none]
+EXE_AFTER_BUILD target/debug/httpx-server.exe size=13415936 mtime=2026-12-21 11:05:54 sha256=795155a7d3ccd17b8397b335387e7f4084c2fd1ced35f494700c290059b52848
+E2E WP-08 regression (adapted t83 script) exit=0 seconds=16
+E2E WP-09 merged auth/bans/audit (wp09_e2e.py) exit=1 seconds=19.5
+E2E WP-09 merged auth/bans/audit (wp09_e2e.py rerun) exit=1 seconds=19.9
+E2E WP-09 merged auth/bans/audit (wp09_e2e.py final) exit=0 seconds=19.5

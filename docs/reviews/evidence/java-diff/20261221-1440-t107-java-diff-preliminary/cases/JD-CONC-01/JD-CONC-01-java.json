@@ -1,0 +1,150 @@
+{
+  "id": "JD-CONC-01",
+  "side": "java",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "all_status_200": true,
+      "all_bodies_correct": true,
+      "distinct_body_count": 1,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errors": []
+    },
+    "raw": {
+      "driver": "http_parallel",
+      "count": 12,
+      "results": [
+        {
+          "index": 0,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 450.3,
+          "error": null
+        },
+        {
+          "index": 1,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 449.0,
+          "error": null
+        },
+        {
+          "index": 2,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 454.8,
+          "error": null
+        },
+        {
+          "index": 3,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 453.6,
+          "error": null
+        },
+        {
+          "index": 4,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 445.0,
+          "error": null
+        },
+        {
+          "index": 5,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 449.7,
+          "error": null
+        },
+        {
+          "index": 6,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 445.9,
+          "error": null
+        },
+        {
+          "index": 7,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 438.7,
+          "error": null
+        },
+        {
+          "index": 8,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 441.2,
+          "error": null
+        },
+        {
+          "index": 9,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 443.0,
+          "error": null
+        },
+        {
+          "index": 10,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 447.8,
+          "error": null
+        },
+        {
+          "index": 11,
+          "path": "/ok",
+          "status": 200,
+          "body_len": 10,
+          "body_sha256": "84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882",
+          "elapsed_ms": 448.4,
+          "error": null
+        }
+      ]
+    },
+    "elapsed_ms": 456.3,
+    "stack": {
+      "side": "java",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1440-t107-java-diff-preliminary\\java-diff\\cases\\JD-CONC-01",
+      "target_port": 14353,
+      "httpsPort": 1778,
+      "tcpPort": 1779
+    },
+    "error": null
+  }
+}

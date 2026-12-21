@@ -1,0 +1,10 @@
+﻿CARGO 01-test exit=0 seconds=30.2 argv=[test -p httpx-client]
+CARGO 02-build exit=0 seconds=1 argv=[build -p httpx-client]
+CARGO 03-check-all-targets exit=0 seconds=1 argv=[check -p httpx-client --all-targets]
+CARGO 04-fmt-crate exit=0 seconds=1.1 argv=[fmt -p httpx-client -- --check]
+CARGO 04b-fmt-all exit=0 seconds=1.5 argv=[fmt --all -- --check]
+CARGO 05-clippy exit=0 seconds=1.6 argv=[clippy -p httpx-client --all-targets -- -D warnings]
+CARGO 06-doc exit=0 seconds=1.3 argv=[doc --no-deps -p httpx-client]
+CARGO 07-tree-normal exit=0 seconds=0.8 argv=[tree -p httpx-client -e normal --prefix none]
+EXE target/debug/httpx-client.exe size=9789952 mtime=2026-12-21 10:51:22 sha256=8b17fb6d8826e0959bd1325d7e65f2761a8780f3288d99db79eb325ae208dc33
+E2E python docs/reviews/evidence/t91-wp07/e2e/run_e2e.py exit=0 seconds=15

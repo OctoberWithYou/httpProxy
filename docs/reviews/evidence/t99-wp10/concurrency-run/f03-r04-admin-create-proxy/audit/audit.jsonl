@@ -1,0 +1,1 @@
+{"id":1,"ts":"2026-12-21T04:44:23.189Z","actor":"admin","sourceIp":"127.0.0.1","action":"instance.create","target":"instance:e8572fdf-0d88-4b06-a5c0-71e20506c156","result":"success","detail":{"name":"race-proxy","proxyPort":13688,"tunnelPort":13689}}

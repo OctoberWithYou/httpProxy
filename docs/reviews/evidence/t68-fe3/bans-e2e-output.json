@@ -1,0 +1,157 @@
+{
+  "suite": "t68-fe3-bans-e2e",
+  "focus": "WP-FE-3 bans page: loading, five display states, countdown tick, hot-reload via 5s polling, pause/resume, manual refresh error/retry, zero pageerrors/external requests",
+  "node": "v24.13.0",
+  "generatedAt": "2026-12-21T01:19:04.270Z",
+  "total": 12,
+  "passed": 12,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "BANS-01",
+      "name": "首屏加载：GET /api/bans 挂起时显示「正在加载封禁记录…」；热加载说明 role=note 含 bans.json/自动热加载（≤2s）/每 5 秒自动刷新；释放后显示 5 行",
+      "ok": true,
+      "detail": {
+        "loadingSeen": 6,
+        "noteOk": true,
+        "rowsReady": 114,
+        "gateHeld": 1
+      }
+    },
+    {
+      "id": "BANS-02",
+      "name": "五状态①计数中：10.0.0.1 failedCount=2、状态「计数中」、到期列「尚未封禁」无倒计时",
+      "ok": true,
+      "detail": {
+        "text": "10.0.0.1 复制 2 计数中 尚未封禁 2026-12-21 09:17:50",
+        "failed": "2",
+        "status": "计数中",
+        "expiry": "尚未封禁"
+      }
+    },
+    {
+      "id": "BANS-03",
+      "name": "五状态②1 分钟封禁中：10.0.0.2 failedCount=5、状态「1 分钟封禁中」、显示到期时间+「剩余 mm:ss」",
+      "ok": true,
+      "detail": {
+        "text": "10.0.0.2 复制 5 1 分钟封禁中 到期：2026-12-21 09:20:55 剩余 02:04 2026-12-21 09:17:50",
+        "failed": "5",
+        "status": "1 分钟封禁中",
+        "expiry": "到期：2026-12-21 09:20:55 剩余 02:04"
+      }
+    },
+    {
+      "id": "BANS-04",
+      "name": "五状态③10 分钟封禁中：10.0.0.3 failedCount=10、状态「10 分钟封禁中」、显示到期时间+剩余倒计时",
+      "ok": true,
+      "detail": {
+        "text": "10.0.0.3 复制 10 10 分钟封禁中 到期：2026-12-21 09:30:30 剩余 11:39 2026-12-21 09:17:50",
+        "failed": "10",
+        "status": "10 分钟封禁中",
+        "expiry": "到期：2026-12-21 09:30:30 剩余 11:39"
+      }
+    },
+    {
+      "id": "BANS-05",
+      "name": "五状态④永久封禁：10.0.0.4 failedCount=15、状态「永久封禁」、到期列「无到期时间」、无「到期：」/无「剩余」倒计时",
+      "ok": true,
+      "detail": {
+        "text": "10.0.0.4 复制 15 永久封禁 无到期时间 2026-12-21 09:17:50",
+        "failed": "15",
+        "status": "永久封禁",
+        "expiry": "无到期时间"
+      }
+    },
+    {
+      "id": "BANS-06",
+      "name": "五状态⑤已到期：10.0.0.5 failedCount=6、状态「已到期」、显示原到期时间+「已到期」、无倒计时",
+      "ok": true,
+      "detail": {
+        "text": "10.0.0.5 复制 6 已到期 到期：2026-12-21 09:17:50 已到期 2026-12-21 09:17:50",
+        "failed": "6",
+        "status": "已到期",
+        "expiry": "到期：2026-12-21 09:17:50 已到期"
+      }
+    },
+    {
+      "id": "BANS-07",
+      "name": "临时封禁倒计时每秒本地递减（不发请求）：1 分钟封禁剩余秒数 2.3s 后减少 1..3 秒，期间 /api/bans 调用数不变",
+      "ok": true,
+      "detail": {
+        "before": 124,
+        "after": 122,
+        "callsBeforeTick": 1,
+        "callsDuringTick": 1,
+        "beforeText": "到期：2026-12-21 09:20:55 剩余 02:04",
+        "afterText": "到期：2026-12-21 09:20:55 剩余 02:02"
+      }
+    },
+    {
+      "id": "BANS-08",
+      "name": "外部修改 bans.json 热加载后经 5 秒自动刷新可见：新增 10.0.0.6（计数中/3/尚未封禁）自动出现在第 6 行、共 6 条、最近加载时间更新、无需手动刷新",
+      "ok": true,
+      "detail": {
+        "hotWait": 1816,
+        "callsBeforeHot": 1,
+        "callsAfterHot": 2,
+        "r6": {
+          "text": "10.0.0.6 复制 3 计数中 尚未封禁 2026-12-21 09:18:50",
+          "failed": "3",
+          "status": "计数中",
+          "expiry": "尚未封禁"
+        },
+        "subtitle": "当前内存生效记录（GET /api/bans）· 共 6 条 · bans.json 最近加载：2026-12-21 09:18:50"
+      }
+    },
+    {
+      "id": "BANS-09",
+      "name": "自动刷新（5 秒）可暂停/恢复：取消勾选后 5.6s 内 /api/bans 调用数不增（暂停生效）；重新勾选后重新轮询（调用数增加）",
+      "ok": true,
+      "detail": {
+        "pausedBase": 3,
+        "pausedAfter": 3,
+        "resumedAfter": 4,
+        "resumedWait": 0
+      }
+    },
+    {
+      "id": "BANS-10",
+      "name": "手动刷新失败显示「封禁记录加载失败」+错误码 INTERNAL_ERROR+模拟错误信息+重试，且保留已有 6 行；点击重试成功后错误条消失、6 行仍在",
+      "ok": true,
+      "detail": {
+        "errSeen": 125,
+        "errText": "封禁记录加载失败 模拟的封禁记录读取失败（错误码：INTERNAL_ERROR） 重试",
+        "rowsDuringError": 6,
+        "recovered": 114,
+        "failCount": 1
+      }
+    },
+    {
+      "id": "GLOBAL-01",
+      "name": "浏览器全程无未捕获 pageerror",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "GLOBAL-02",
+      "name": "浏览器全程无外部请求（仅同源页面与 /api）",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "info": {
+    "hotReloadWaitMs": 1816,
+    "callsPausedBase": 3,
+    "callsPausedAfter": 3,
+    "callsResumedAfter": 4,
+    "resumedWaitMs": 0,
+    "bansCalls": 6,
+    "hotReloadAt": "2026-12-21T01:18:50.662Z",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ],
+    "pageErrors": [],
+    "externalRequests": [],
+    "finalRowCount": 6
+  }
+}

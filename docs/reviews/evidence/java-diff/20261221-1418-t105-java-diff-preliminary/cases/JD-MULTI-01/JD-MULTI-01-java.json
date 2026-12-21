@@ -1,0 +1,35 @@
+{
+  "id": "JD-MULTI-01",
+  "side": "java",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "concurrent_two_clients": false,
+      "requests_ok": true,
+      "error": "StackError('extra java client second handshake failed: 2026-12-21 14:23:55.676 [main] INFO  com.httpproxy.CompressionConfig - 压缩级别已更新: 12 -> 3, 窗口=512KB, 活动连接=0\\n2026-12-21 14:23:55.679 [main] INFO  com.httpproxy.CompressionConfig - 压缩配置热更新已启动: 文件=compression-level.txt, 轮询=10000ms\\n2026-12-21 14:23:55.680 [main] INFO  com.httpproxy.HttpProxyApplication - Starting client...\\n2026-12-21 14:23:56.050 [main] INFO  com.httpproxy.monitor.Monitor - 指标监控已启动: 角色=client, 周期=10s, 文件=D:\\\\proxy\\\\new\\\\tests\\\\artifacts\\\\20261221-1418-t105-java-diff-preliminary\\\\java-diff\\\\work\\\\java-work\\\\metrics.log, 数据库=D:\\\\proxy\\\\new\\\\tests\\\\artifacts\\\\20261221-1418-t105-java-diff-preliminary\\\\java-diff\\\\work\\\\java-work\\\\metrics\\\\metrics.db\\n2026-12-21 14:23:56.059 [main] INFO  com.httpproxy.Client - Starting SSL Client (SSLSocket mode)\\n2026-12-21 14:23:56.061 [main] INFO  com.httpproxy.Client - Connecting to 127.0.0.1:4380...\\n')"
+    },
+    "raw": {
+      "driver": "multi_client",
+      "scenario": "two_clients",
+      "side": "java",
+      "sequence": [
+        {
+          "label": "single",
+          "status": 200,
+          "body": "0123456789",
+          "error": null,
+          "elapsed_ms": 203.6
+        }
+      ]
+    },
+    "elapsed_ms": 3347.6,
+    "stack": {
+      "side": "java",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1418-t105-java-diff-preliminary\\java-diff\\cases\\JD-MULTI-01",
+      "target_port": 11098,
+      "httpsPort": 4379,
+      "tcpPort": 4380
+    },
+    "error": null
+  }
+}

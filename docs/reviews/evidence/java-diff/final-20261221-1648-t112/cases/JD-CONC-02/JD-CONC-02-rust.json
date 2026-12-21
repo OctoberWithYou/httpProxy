@@ -1,0 +1,119 @@
+{
+  "id": "JD-CONC-02",
+  "side": "rust",
+  "preliminary": false,
+  "observation": {
+    "facts": {
+      "all_status_200": true,
+      "all_bodies_correct": true,
+      "distinct_body_count": 8,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "errors": []
+    },
+    "raw": {
+      "driver": "http_parallel",
+      "count": 8,
+      "results": [
+        {
+          "index": 0,
+          "path": "/slow?ms=120&id=jd-conc-0",
+          "status": 200,
+          "body_len": 14,
+          "body_sha256": "23735b6b8a53ab5a5412052ed40334ef3f669860776ca8ef78d60aa2c8ed645c",
+          "elapsed_ms": 140.8,
+          "error": null
+        },
+        {
+          "index": 1,
+          "path": "/slow?ms=120&id=jd-conc-1",
+          "status": 200,
+          "body_len": 14,
+          "body_sha256": "387ad15a5625780890fd4ce3090ae381e440e9ee28e751de6223ef91fa9a5133",
+          "elapsed_ms": 139.2,
+          "error": null
+        },
+        {
+          "index": 2,
+          "path": "/slow?ms=120&id=jd-conc-2",
+          "status": 200,
+          "body_len": 14,
+          "body_sha256": "64d252b132d6677b3b7028295b35f9a639d410429e736e65bc87664c57569395",
+          "elapsed_ms": 159.2,
+          "error": null
+        },
+        {
+          "index": 3,
+          "path": "/slow?ms=120&id=jd-conc-3",
+          "status": 200,
+          "body_len": 14,
+          "body_sha256": "4af63d44ae6ee18c52dd672da84f6098ee446bf7ad79b6af74b95229c49e530f",
+          "elapsed_ms": 141.1,
+          "error": null
+        },
+        {
+          "index": 4,
+          "path": "/slow?ms=120&id=jd-conc-4",
+          "status": 200,
+          "body_len": 14,
+          "body_sha256": "fa56bf85a4f51727323371f4756b130198ecf79862ffe1b02ae83c5312ca4f04",
+          "elapsed_ms": 139.5,
+          "error": null
+        },
+        {
+          "index": 5,
+          "path": "/slow?ms=120&id=jd-conc-5",
+          "status": 200,
+          "body_len": 14,
+          "body_sha256": "14a39bfdb93c79f52264e802c60d27a82fa5541dcee6fc7fe4656d2e77899d9c",
+          "elapsed_ms": 157.6,
+          "error": null
+        },
+        {
+          "index": 6,
+          "path": "/slow?ms=120&id=jd-conc-6",
+          "status": 200,
+          "body_len": 14,
+          "body_sha256": "1fbe8e0f568236f72fb89ceb1895a7cbc86d9ba0d94eaa93f330354b660aa33e",
+          "elapsed_ms": 138.1,
+          "error": null
+        },
+        {
+          "index": 7,
+          "path": "/slow?ms=120&id=jd-conc-7",
+          "status": 200,
+          "body_len": 14,
+          "body_sha256": "2eef56210c9694854a0cf043de07f1cb1db08e4655140a8bed1a5b400f877c16",
+          "elapsed_ms": 142.4,
+          "error": null
+        }
+      ],
+      "rust_status": {
+        "connectedClients": 1,
+        "lastError": null,
+        "since": "2026-12-21T08:48:18.741Z",
+        "state": "running"
+      }
+    },
+    "elapsed_ms": 161.1,
+    "stack": {
+      "side": "rust",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\final-20261221-1648-t112\\java-diff\\cases\\JD-CONC-02",
+      "target_port": 2066,
+      "adminPort": 12861,
+      "proxyPort": 12862,
+      "tunnelPort": 12863,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "connectedClients": 1
+    },
+    "error": null
+  }
+}

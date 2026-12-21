@@ -1,0 +1,4 @@
+# stage B changed files 2026-12-21T14:28:28+08:00
+460a7553ec72e24ee627f52c63b45365c9433641a1a3bb2c6a86f9125142fb19    63777  tests/acceptance/java_diff_e2e.py
+09f7b1a3c021b20fee634d4ff113ae69897ed9b2669c3ed8ea313b4e699b3ab5    67728  tests/acceptance/java_diff_runner.py
+a49d5671ec4398cfc5cd682701be3746b0e281cd7c750880d5e0f849f6acf147    30641  tests/acceptance/README.md

@@ -1,0 +1,97 @@
+===== crates/httpx-server/src/bootstrap.rs 195-290 (total 787) =====
+195:     }
+196:     Ok(())
+197: }
+198: 
+199: /// 读取当前 [`ConfigStore`] 的 `logRetentionDays` 并执行一轮日志保留期清理。
+200: ///
+201: /// 启动首清与每小时任务都在运行期调用本函数并读取共享 config 的当前 `values`；WP-10 实现 PATCH
+202: /// 热更新（更新 `values.log_retention_days`）后，下一清理轮次即按新值生效，而不是启动快照值。
+203: pub fn cleanup_logs_with_config(
+204:     log_store: &LogStore,
+205:     config: &ConfigStore,
+206:     now: SystemTime,
+207: ) -> usize {
+208:     log_store.cleanup_retention(config.values().log_retention_days, now)
+209: }
+210: 
+211: /// 启动日志保留期的周期性清理任务：每个 tick 重新读取当前配置值（不捕获启动时数值）。
+212: /// `interval` 生产为 1 小时；测试用较短间隔验证热更新后下一轮生效。
+213: pub(crate) fn spawn_log_retention_task(
+214:     config: ConfigStore,
+215:     log_store: LogStore,
+216:     cancel: CancellationToken,
+217:     interval: Duration,
+218: ) -> JoinHandle<()> {
+219:     tokio::spawn(async move {
+220:         let mut ticker = tokio::time::interval(interval);
+221:         ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+222:         ticker.tick().await; // 首个立即 tick：启动首次清理已单独执行；之后按 interval 周期执行
+223:         loop {
+224:             tokio::select! {
+225:                 _ = cancel.cancelled() => break,
+226:                 _ = ticker.tick() => {
+227:                     let removed = cleanup_logs_with_config(&log_store, &config, SystemTime::now());
+228:                     if removed > 0 {
+229:                         tracing::info!(removed, "日志保留期清理：已删除过期轮转文件");
+230:                     }
+231:                 }
+232:             }
+233:         }
+234:     })
+235: }
+236: 
+237: /// 关闭第一阶段：取消管理监听专用令牌并等待 listener 任务排空（外层 ≤6s；每个 listener 内部
+238: /// 连接宽限 5s）。本阶段**不**取消 MetricsService，因此在途管理请求仍可访问指标状态。
+239: pub async fn drain_admin_listeners(
+240:     listener_cancel: CancellationToken,
+241:     listener_tasks: Vec<JoinHandle<()>>,
+242: ) {
+243:     listener_cancel.cancel();
+244:     let drain = async {
+245:         for task in listener_tasks {
+246:             let _ = task.await;
+247:         }
+248:     };
+249:     if tokio::time::timeout(Duration::from_secs(6), drain)
+250:         .await
+251:         .is_err()
+252:     {
+253:         tracing::warn!("管理入口优雅关闭 drain 超过 6s 外层预算；继续关闭后台服务");
+254:     }
+255: }
+256: 
+257: /// 有序优雅关闭编排（architecture §2.4）：
+258: /// 1. `listener_cancel` 取消并 await 管理监听/在途请求 drain（外层 ≤6s）；此阶段指标服务保持运行；
+259: /// 2. 取消 metrics 专用令牌 → `metrics.shutdown()` → 等待 `is_stopped()`（≤5s，最终 report 入队并排空 store）；
+260: /// 3. 取消 retention 任务并 await；
+261: /// 4. 写关闭日志、flush 并关闭日志 writer。
+262: pub async fn shutdown_ordered(
+263:     listener_cancel: CancellationToken,
+264:     listener_tasks: Vec<JoinHandle<()>>,
+265:     metrics_cancel: CancellationToken,
+266:     metrics: Arc<MetricsService>,
+267:     retention_cancel: CancellationToken,
+268:     retention_task: JoinHandle<()>,
+269:     log_store: LogStore,
+270: ) {
+271:     drain_admin_listeners(listener_cancel, listener_tasks).await;
+272: 
+273:     metrics_cancel.cancel();
+274:     metrics.shutdown();
+275:     let deadline = Instant::now() + Duration::from_secs(5);
+276:     while !metrics.is_stopped() && Instant::now() < deadline {
+277:         tokio::time::sleep(Duration::from_millis(20)).await;
+278:     }
+279:     if !metrics.is_stopped() {
+280:         tracing::warn!("指标服务关闭等待超过 5s");
+281:     }
+282: 
+283:     retention_cancel.cancel();
+284:     let _ = retention_task.await;
+285: 
+286:     tracing::info!("httpx-server 已关闭");
+287:     log_store.flush();
+288:     log_store.shutdown();
+289: }
+290: 

@@ -1,0 +1,14 @@
+# WP-04 snapshot SHA-256 (attempt 2 revalidation) captured 2026-12-21T08:19:04+08:00
+# t50 record mtime 2026-12-21T01:16:25
+dcf4bfd8c0d1bed940be782cec2ee5eb0bd39998fec501587003b841f02d9512      998  2026-12-21T00:04:27  newer_than_t50=False  crates/httpx-metrics/Cargo.toml
+a3f0203a85f5d70755b59f5fac0c9c43a8ab323635ba5de8795a7ebcf4e52fb5     1545  2026-12-21T00:20:41  newer_than_t50=False  crates/httpx-metrics/src/lib.rs
+53397b8a7c665cac214e4809f8ff768950107cbb9895d3ec02dfe9a0859f2a19   121734  2026-12-21T01:10:30  newer_than_t50=False  crates/httpx-metrics/src/registry.rs
+6917a9de2c3aaacc714c36403f88463f71f509251912a41c2fe9eec3139238ea    17950  2026-12-21T00:21:46  newer_than_t50=False  crates/httpx-metrics/src/service.rs
+d6bbc425d80ffe67106cd9a75868f6dad3e3b698eca244a0015ba4d9fb4d933f    13139  2026-12-21T00:53:23  newer_than_t50=False  crates/httpx-metrics/src/snapshot.rs
+55cc5891615ce03037f602d2b91df8d0df6abdc24d801b5ca06b47c47ca9dfe1    40817  2026-12-21T00:58:29  newer_than_t50=False  crates/httpx-metrics/src/store.rs
+1db35f2df65d44a45988abd487728be7ab11fff0bedf6f28ac9beda634d9e757    39191  2026-12-21T01:12:11  newer_than_t50=False  crates/httpx-metrics/tests/registry_attribution.rs
+678a3f2136daa29dd3fcfcd82da1d3209a2f3c5b9f71c96d4fd16198c54232d0    46411  2026-12-21T00:21:22  newer_than_t50=False  crates/httpx-metrics/tests/registry_contract.rs
+320d938b859ce594ee5a4b9663983a040d39de39b85bd993c692d383adefe2cf    17067  2026-12-21T00:21:22  newer_than_t50=False  crates/httpx-metrics/tests/service_contract.rs
+f7a0069d2e46294cfe2be71eaf6b84eb6802f01bee629b5e61c665b27d2dc539    40080  2026-12-21T00:55:35  newer_than_t50=False  crates/httpx-metrics/tests/store_contract.rs
+# context Cargo.lock size=40435 sha256=b1bca537a9a74640bf74e97441d015aa5c0d1a0235157774869a4b6d9d388868 mtime=2026-12-21T01:22:08
+# context Cargo.toml size=4757 sha256=1918f5735c84569399377948486dd2aebb565ccf4a8b08a731f8661dad6a2ce7 mtime=2026-12-20T22:40:03

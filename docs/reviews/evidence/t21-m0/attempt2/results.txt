@@ -1,0 +1,17 @@
+﻿OFFICIAL 01-version exit=0 seconds=1 argv=[--version]
+OFFICIAL 02-check-workspace exit=0 seconds=1.9 argv=[check --workspace]
+OFFICIAL 03-fmt-check exit=0 seconds=1.2 argv=[fmt --all -- --check]
+OFFICIAL 04-clippy exit=0 seconds=3.8 argv=[clippy --workspace --all-targets -- -D warnings]
+OFFICIAL 05-test-workspace exit=0 seconds=8 argv=[test --workspace]
+OFFICIAL 06-build-release-locked exit=0 seconds=1.6 argv=[build --release --locked]
+OFFICIAL 07-metadata exit=0 seconds=0.8 argv=[metadata --no-deps --format-version 1 --locked]
+OFFICIAL 08-verify exit=0 seconds=4.3
+OFFICIAL 08b-verify-skip-regression exit=0 seconds=2.1
+INPROCESS 09-inprocess-version wrapper_exit=0 seconds=1.1
+INPROCESS 10-inprocess-check wrapper_exit=0 seconds=1.3
+INPROCESS 11-inprocess-verify wrapper_exit=0 seconds=20.5
+INPROCESS 12-inprocess-failure wrapper_exit=0 seconds=1.4
+OFFICIAL 13-failure-unknown-package exit=101
+FALLBACK 14-with-cargo-on-PATH exit=0
+FALLBACK 15-no-cargo-on-PATH exit=127
+OFFICIAL 08b-verify-skip-regression(recapture) exit=0 seconds=4.1

@@ -1,0 +1,13 @@
+# final snapshot check 2026-12-21T09:06:29+08:00
+checked=11 changed=[] missing=[]
+a6b764464044ed78f1bd6ff889377a7e0af92f1f9c658095f793a581b36603cb    21045  web/src/components/config/configModel.ts
+c5f872531042a82dfa48d9edcc990276f0df5493d077ebfa65ee5bd5c3258a42     7234  web/src/components/config/ConfigForm.tsx
+7d5185de822cc317ae5b50eaf5f2b07f9aa1da644e96529142bf0b31a6200fcc    10962  web/src/app/(app)/metrics/page.tsx
+f47b31228351c779c71e1a8257ab4ae2caf2700439775a1dc0c76a85a4295859    14749  web/src/components/metrics/metricsModel.ts
+dcc9f8272c548c9076f078b6fc9dd35463f34f90b11045e570ed7ec5dec1a866     1043  web/src/app/(app)/config/page.tsx
+4ddea5c2ebb53f0b54f597bdeff0a578efa13e63568b0880194b03559e642385    16077  web/src/components/config/ConfigEditor.tsx
+39709c460fcb4e9f61d171d95b45e4cbd750249e23d52bdbd77840f0e2c999b5     3631  web/src/components/config/config.module.css
+dfad0e29da6ef798a8f692a7be9f1701ce9d17dde863465d1d3f0d805afe963b    35940  web/src/components/metrics/MetricsPanels.tsx
+c04bf1be70d4a9ebd4935aae7db881c4eaf4a928d4e2c13a85f5a9370791276b     2617  web/src/components/metrics/Sparkline.tsx
+c743d571afc62896d94c01da6907e3a17aeb5fe5ce3761bdf4c68ca120dd33e1     6430  web/src/components/metrics/TrendChart.tsx
+ae1019036a74dc57b00c0dccee5bda87e7dd6b6f38a609b48fe6e49cd2159785     8851  web/src/components/metrics/metrics.module.css

@@ -1,0 +1,48 @@
+t60 · WP-FE-3 repair-round-2 — final verification record
+==========================================================
+Date: 2026-12-21 (Asia/Shanghai)
+Environment: Windows, Node v24.13.0, npm 11.6.2, Next.js 16.5.3 (Turbopack), TypeScript 5.9.3, ESLint 9.39.5, Edge headless (channel msedge) with cached playwright-core
+Evidence dir: new/docs/reviews/evidence/t60-fe3-selfcheck/
+
+1) Contract verify command (executed in new/web):
+   powershell -NoProfile -ExecutionPolicy Bypass -Command "Set-Location 'D:\proxy\new\web'; npm run typecheck; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run build; exit $LASTEXITCODE"
+   Result: exit 0 (CONTRACT_VERIFY_EXIT=0)
+   - npm run typecheck -> tsc --noEmit: no diagnostics, exit 0   (typecheck.stdout.log)
+   - npm run lint -> eslint . --max-warnings=0: 0 errors / 0 warnings, exit 0   (lint.stdout.log)
+   - npm run build -> Next.js 16.5.3 (Turbopack) compiled successfully; static pages 10/10; routes /, /_not-found, /audit, /bans, /config, /instances, /login, /logs, /metrics all Static; exit 0   (build.stdout.log)
+   Combined output: contract-verify.log
+
+2) Post-build verification:
+   - out/index.html, out/logs.html, out/audit.html exist
+   - out: 65 files, 1,087,720 bytes; out/_next/static: 28 files
+   - out full-text scan for "Liang12123": 0 hits
+   - exit 0 (VERIFY2_EXIT=0)
+
+3) Reproducible self-check (both run against the final build):
+   - node docs/reviews/evidence/t60-fe3-selfcheck/run-selfcheck.mjs
+     exit 0; total 16 / passed 16 / failed 0 (logs tail 8 + audit tail 8; deterministic regressions ①–④ each)
+     -> selfcheck-output.json, selfcheck-stderr.txt
+   - node docs/reviews/evidence/t60-fe3-selfcheck/browser-selfcheck.mjs
+     exit 0; total 25 / passed 25 / failed 0 (logs 10 + audit 13 + global 2)
+     observed: logsKeywordClearMs≈88ms, auditKeywordClearMs≈49ms (<380ms threshold vs 400ms debounce; values in browser-output.json info)
+     observed: logsAutoRefresh1Ms≈4802ms, auditAutoRefresh1Ms≈4722ms (5s polling)
+     pageErrors=0; externalRequests=0; 2 expected console errors from deliberate 500 refresh-failure mock responses
+     cursor request sequences actually observed:
+       logs : ["log-C1","log-C2","log-C3"]  (never the decoy first-page cursors log-live-1/2/3)
+       audit: ["aud-C1","aud-C2","aud-C3"]  (never the decoy first-page cursors aud-live-1/2/3)
+     -> browser-output.json, browser-stderr.log
+
+4) Scope / dependency check:
+   - Source files modified (6, all in t60 inScope; modified after 08:48 local):
+       web/src/components/logs/logsModel.ts
+       web/src/components/logs/LogsFeed.tsx
+       web/src/components/logs/LogsExplorer.tsx
+       web/src/components/audit/auditModel.ts
+       web/src/components/audit/AuditFeed.tsx
+       web/src/components/audit/AuditExplorer.tsx
+   - Evidence files added (this directory only, under allowed evidence/t60-fe3-selfcheck/).
+   - Not modified: web/src/components/bans/, web/src/app/(app)/bans/, web/src/lib/, web/src/app/globals.css, web/package.json, web/package-lock.json, FE-1/FE-2 pages & components, StatCard, docs/reviews other than evidence/t60-fe3-selfcheck/, origin/, crates/.
+   - package.json 673 B (mtime 2026-12-20 22:38:48) and package-lock.json 219,808 B (mtime 22:36:45) unchanged; no new dependencies installed.
+   - Temporary mock/browser/Node processes cleaned up; no background servers left running (node/edge residual check = 0).
+
+5) Changed source hashes: see changed-files.sha256

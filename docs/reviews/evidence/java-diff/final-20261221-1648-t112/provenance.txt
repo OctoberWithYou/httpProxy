@@ -1,0 +1,32 @@
+# t112 stage C final Java differential E2E provenance (2026-12-21T16:52:54+08:00)
+runId=final-20261221-1648-t112
+runStarted=2026-12-21T16:44:17+08:00 runFinished=2026-12-21T16:50:13+08:00 durationSeconds=356.3 exitCode=0
+counts={"CONSISTENT": 34, "INTENTIONAL_DIFFERENCE": 11, "REGRESSION": 0, "NOT_RUN": 0, "BLOCKED(ENV)": 0}
+preliminary=False notFinal=False isFinal=True formalE2EExecuted=True finalGateStatus=FINAL_E2E_EXECUTED_PENDING_SE_REVIEW_AND_PM_SIGNOFF
+command=HTTPX_JAVA_DIFF_FINAL=1 python tests/acceptance/java_diff_e2e.py --execute --run-id final-20261221-1648-t112 --rust-server-bin target/release/httpx-server.exe --rust-client-bin target/release/httpx-client.exe --web-out web/out --java-baseline-dir docs/reviews/evidence/java-diff/20261221-1350-t104-java-baseline/baseline
+matrixRevision=r161-echo-oracle-plan-a-20261221
+matrixScript=tests/acceptance/java_diff_e2e.py size=72024 sha256=8ff3f075d90af9296121abe24b3c7d3dd2e540a0927ddb93af73ccf710e16cb9
+runnerScript=tests/acceptance/java_diff_runner.py size=73053 sha256=26914db811c1ec896e069a1c93a12d1408956926e06554f7adc940f55be307ad
+runnerChangeNote=t107 runner sha256 7a26330f... was modified in t112 tests/acceptance only: (1) opt-in HTTPX_JAVA_DIFF_FINAL=1 final-mode labels/preliminary=false/isFinal=true; (2) pass tunnel token to httpx-client via HTTPPROXY_TUNNEL_TOKEN env per README recommended channel (fixes harness argv hyphen issue for URL-safe base64 tokens beginning '-'); (3) stop partial stack when start() raises. No matrix/compare/rust_expect/allowed_differences/evaluate_case/facts rules changed; java_diff_e2e.py hash unchanged 8ff3f075...; self-test 303 checks passes.
+oracleRuling=docs/reviews/java-diff-echo-oracle-se-ruling.md size=33522 sha256=8818419d2630546b897830b98091d568750295f7f0425ce32e073b9bd0bf8cdc
+rcServerSha256=c280bff650acb046583afc4bed165d47a8d082d00528182a4f133be787f494aa size=9878528 source_mtime=2026-12-21T15:09:25+08:00
+rcClientSha256=7a05a6998dcf19fd8bee43264abb89fe4525666d3187d5ddc3d7cb500e667c7b size=5801984 source_mtime=2026-12-21T13:10:34+08:00
+webOutPinned=65 files / 1087962 B / aggregate d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f
+javaJar=21157627 B 9fc33d83a141a72844c8e9bc7b7ff15180679c401a6f5808dc4c5ffb859c085a
+javaKeystore=2248 B d9431cefc9ec799510079389560ba35598652c4dc84ba6e7510a1493f321d16c
+originHead=d64ae14ab4fcba4422797012d37c149a50881614 originBeforeStatusClean=True originAfterStatusClean=True originGuardBeforeRc=0 originGuardAfterRc=0
+oldEvidence=t104/t105/t107/t110 evidence-hash manifests verified unchanged (bad=0 each)
+harnessAttemptBeforeFinal=final-20261221-1634-t112 (exit2 BLOCKED(ENV)=1 at JD-B-07): harness passed tunnelToken starting '-0...' as separate --token argv and clap rejected unexpected '-0'; harness also failed to stop partial rust stack on start error. Evidence preserved at docs/reviews/evidence/java-diff/final-20261221-1634-t112-harness-attempt/ ; fixed in tests/acceptance/java_diff_runner.py only (token via HTTPPROXY_TUNNEL_TOKEN env; partial stack stop); no product code/matrix/rules changed; clean final rerun final-20261221-1648-t112 exit0 45/45.
+tseResult=formal 45/45 E2E executed; CONSISTENT=34 INTENTIONAL_DIFFERENCE=11 REGRESSION=0 NOT_RUN=0 BLOCKED(ENV)=0 exit=0; TSE sign2 passed; SE independent review + PM JD-05 final gate sign pending
+
+
+# t117 revision (2026-12-21, TSE; closes SE t115 F-115-01/F-115-02/F-115-03 low; SE t118 independent re-review pending)
+reportPath=docs/reports/java-diff-e2e-report.md newSize=43523 newSha256=6ad287c8a2b2fdd692c2b059d42786ed083d1a94895a120029f4c1c8a1e4a8f0
+reportPreviousSize=38215 reportPreviousSha256=49f67ac3fcd5a655dea66bf4645e24de965aefea2067fb076444d93a20736964
+formalReportSnapshot=formal-report-snapshot.md size=43523 sha256=6ad287c8a2b2fdd692c2b059d42786ed083d1a94895a120029f4c1c8a1e4a8f0 equalsNewReport=True
+formalReportPreviousSnapshot=formal-report-snapshot-pre-t117.md size=38215 sha256=49f67ac3fcd5a655dea66bf4645e24de965aefea2067fb076444d93a20736964
+reportDataJson=report-data.json size=33286 sha256=3f2b997824cf1000372eb6ea5fad0ac3ab0718e134f005a9187f8daf40e64544 reportRevisionAdded=True coreSummaryCasesMetadataUnchanged=True
+failedAttemptReadme=docs/reviews/evidence/java-diff/final-20261221-1634-t112-harness-attempt/README.md size=6447 sha256=7f8045d7c40bc7c99054fcee7a5140c6f025d2feaa6b577908204aea744e3142
+failedAttemptHistoricalFiles=8/8 unchanged (JSON/logs not edited; final labels in JSON declared INVALID/NOT_FINAL for failed attempt); 184 cleanupRecords=tracked_cleanup only; untracked own PID 22460 had been killed by TSE; formal result only final-20261221-1648-t112
+followUpHardening=own_pids_terminated should also require tasklist_related_images_at_end==[] (or split tracked_cleanup_ok/no_related_processes_left); current runner NOT modified in t117
+unchanged=tests/acceptance/java_diff_e2e.py 72024/8ff3f075d90af9296121abe24b3c7d3dd2e540a0927ddb93af73ccf710e16cb9; tests/acceptance/java_diff_runner.py 73053/26914db811c1ec896e069a1c93a12d1408956926e06554f7adc940f55be307ad; official java-diff-results.json 340338/5cab820f426731548418aeb3b3fb430c19f8905f295e62393a81c939375b8195; failed java-diff-results.json 339998/7a3c5a8fea87fd8f3b33b46e2736ba07d7d9ca0fb4b8d1166412bd89ae470af6; RC server c280bff650acb046583afc4bed165d47a8d082d00528182a4f133be787f494aa 9878528; client 7a05a6998dcf19fd8bee43264abb89fe4525666d3187d5ddc3d7cb500e667c7b 5801984; web-out 65/1087962/d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f; t111 snapshot 39 diff=[]; old t104/t105/t107/t110 manifests bad=0; origin clean d64ae14ab4fcba4422797012d37c149a50881614

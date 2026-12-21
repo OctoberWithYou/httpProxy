@@ -1,0 +1,12 @@
+# WP-01 snapshot SHA-256 captured 2026-12-21T01:23:01+08:00
+# t48 record mtime 2026-12-21T01:12:18
+a98dc75d5b47df0e1338faf7e554836af9f675f826472de83a063d7046c81ffd      817  2026-12-20T23:48:30  newer_than_t48=False  crates/httpx-types/Cargo.toml
+53832eb8e08433077a8c048197501ee0c2e32bed4d0e2cfbd41319067a78d3ed   109536  2026-12-21T01:04:55  newer_than_t48=False  crates/httpx-types/src/config.rs
+2859c9d7e8e332ddd043d1ae3ce7f18757665551acc2e54674b0a145330a1fed    18279  2026-12-21T00:29:59  newer_than_t48=False  crates/httpx-types/src/error.rs
+78f0d880527cb3906e1e04c774e292a46043835ba4dce18780e1ffc858576375     1438  2026-12-21T00:29:59  newer_than_t48=False  crates/httpx-types/src/lib.rs
+6c245ed5a4d23cd5845964dc1a53d209898de496e6b94ac139b1ce738d50711a    19201  2026-12-21T00:29:59  newer_than_t48=False  crates/httpx-types/src/net.rs
+213867fea247c086d0c62091066f02198f502df0bff408c4ef58b58583aab3fc    11188  2026-12-21T00:29:59  newer_than_t48=False  crates/httpx-types/src/target.rs
+025931e8844054205d17bf41a0e730b05dda933c416b0762ef3361f2ae72c2ae     5684  2026-12-21T00:29:59  newer_than_t48=False  crates/httpx-types/src/time.rs
+0cd85a1b47a7e4b2cea18fb713a7bf4f0868d2bb73c238af7630ff614569b000    75284  2026-12-21T01:04:55  newer_than_t48=False  crates/httpx-types/tests/instance_config_contract.rs
+00d39ad7ba42c177055c5b391ff4951f74cc0304d78a2a6bd7ba82d0a1eaee17    32205  2026-12-21T00:40:35  newer_than_t48=False  crates/httpx-types/tests/server_config_contract.rs
+# context Cargo.lock size=40435 sha256=b1bca537a9a74640bf74e97441d015aa5c0d1a0235157774869a4b6d9d388868 (shared, other WPs; not part of 9-file WP-01 snapshot)

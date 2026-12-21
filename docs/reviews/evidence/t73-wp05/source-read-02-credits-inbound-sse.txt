@@ -1,0 +1,229 @@
+===== crates/httpx-tunnel/src/server.rs 517-744 (total 2152) =====
+517:     fn credit_stream(&self, stream_id: u32, amount: u32) {
+518:         if amount == 0 {
+519:             return;
+520:         }
+521:         {
+522:             let mut streams = lock_streams(&self.streams);
+523:             if let Some(entry) = streams.get_mut(&stream_id) {
+524:                 entry.outstanding_bytes = entry.outstanding_bytes.saturating_sub(amount as usize);
+525:             }
+526:         }
+527:         self.queue_window_credit(stream_id, amount);
+528:     }
+529: 
+530:     /// 非阻塞归还信用：只把增量累计进 `pending_credits` 并唤醒 writer；不碰 writer 有界队列，
+531:     /// 因此 reader 与 `TunnelChunkStream::poll_next` 永不等待下游 TLS 写或 writer 队列。
+532:     fn queue_window_credit(&self, stream_id: u32, amount: u32) {
+533:         if amount == 0 {
+534:             return;
+535:         }
+536:         {
+537:             let mut pending = lock_mutex(&self.pending_credits);
+538:             let slot = pending.entry(stream_id).or_insert(0);
+539:             *slot = slot.saturating_add(amount);
+540:         }
+541:         self.credit_notify.notify_one();
+542:     }
+543: 
+544:     /// 下游断开/Drop：发送一次 `ABORT(DOWNSTREAM_CLOSED)`、终止该流；如已 dispatch 且尚未有
+545:     /// `TARGET_RESULT`，立即补 `TargetOutcome::cancelled`（之后迟到的 TARGET_RESULT 被忽略）。
+546:     fn abort_downstream(&self, stream_id: u32) {
+547:         let mut to_record: Option<(RequestCtx, MetricsTargetOutcome)> = None;
+548:         {
+549:             let mut streams = lock_streams(&self.streams);
+550:             let Some(entry) = streams.get_mut(&stream_id) else {
+551:                 return;
+552:             };
+553:             if entry.wire_terminal {
+554:                 return;
+555:             }
+556:             // t63/F-04：REQUEST 尚未进入 writer 队列（future 在 `writer_tx.send().await` 等待期间被
+557:             // Drop；tokio mpsc send 取消安全，消息未入队）→ 客户端从未见到该 streamId：直接回滚
+558:             // StreamEntry，不记 target outcome，也不发送 ABORT(7)。对 `queued && !dispatched`
+559:             // （已入队、writer 尚未写出）保持 on_request_written 路径：保留 entry 并发送 ABORT(7)。
+560:             if !entry.queued && !entry.dispatched {
+561:                 streams.remove(&stream_id);
+562:                 return;
+563:             }
+564:             entry.wire_terminal = true;
+565:             entry.stage = StreamStage::Done;
+566:             entry.pending_terminal = None;
+567:             if entry.dispatched && !entry.target_done {
+568:                 entry.target_done = true;
+569:                 if let Some(ctx) = entry.ctx.clone() {
+570:                     let outcome = match entry.pending_target_result.take() {
+571:                         Some(result) => target_outcome_from(result),
+572:                         None => MetricsTargetOutcome::cancelled(0, self.elapsed_ms()),
+573:                     };
+574:                     to_record = Some((ctx, outcome));
+575:                 }
+576:             }
+577:             if entry.ctx.is_none() || entry.target_done {
+578:                 streams.remove(&stream_id);
+579:             }
+580:         }
+581:         if let Some((ctx, outcome)) = to_record {
+582:             self.metrics.target_outcome_ctx(&ctx, &outcome);
+583:         }
+584:         if let Ok(payload) = (AbortMsg {
+585:             code: AbortCode::DownstreamClosed,
+586:             message: "downstream closed".to_owned(),
+587:         })
+588:         .encode()
+589:         {
+590:             self.send_frame_nonblocking(Frame::new(FrameType::Abort, 0, stream_id, payload));
+591:         }
+592:     }
+593: 
+594:     /// 认证后入站帧状态机（纯同步内存操作，不等待 writer/队列；reader 循环因此永不被下游阻塞）。
+595:     fn handle_inbound(&self, frame: Frame) -> Result<(), String> {
+596:         let stream_id = frame.stream_id;
+597:         match frame.typ {
+598:             FrameType::Heartbeat => Ok(()),
+599:             FrameType::WindowUpdate => {
+600:                 // v1 仅 S→C；C→S 的 WINDOW_UPDATE 协议保留但服务端忽略（帧层已校验精确 4 字节）。
+601:                 let _ = WindowUpdate::decode(&frame.payload).map_err(|err| err.to_string())?;
+602:                 Ok(())
+603:             }
+604:             FrameType::Request => Err("client must not send REQUEST frames".to_owned()),
+605:             FrameType::Response => self.handle_response(stream_id, frame.payload, frame.flags),
+606:             FrameType::SseHead => self.handle_sse_head(stream_id, &frame.payload),
+607:             FrameType::SseChunk => self.handle_sse_chunk(stream_id, frame.payload),
+608:             FrameType::SseEnd => self.handle_sse_end(stream_id),
+609:             FrameType::Abort => self.handle_abort(stream_id, &frame.payload),
+610:             FrameType::TargetResult => self.handle_target_result(stream_id, &frame.payload),
+611:             other => Err(format!("unexpected inbound frame type {other:?}")),
+612:         }
+613:     }
+614: 
+615:     fn handle_response(&self, stream_id: u32, payload: Bytes, flags: u8) -> Result<(), String> {
+616:         let end = flags & Flags::END_STREAM != 0;
+617:         let payload_len = payload.len();
+618:         let mut send_now: Option<StreamEvent> = None;
+619:         let mut terminal: Option<(mpsc::UnboundedSender<StreamEvent>, StreamEvent)> = None;
+620:         let mut deferred: Option<StreamEvent> = None;
+621:         let mut remove_now = false;
+622:         {
+623:             let mut streams = lock_streams(&self.streams);
+624:             let Some(entry) = streams.get_mut(&stream_id) else {
+625:                 // 已关闭/未知流的迟到 RESPONSE：忽略（protocol §7.5），不关闭连接。
+626:                 return Ok(());
+627:             };
+628:             if entry.wire_terminal || entry.stage == StreamStage::Done {
+629:                 return Ok(());
+630:             }
+631:             match entry.stage {
+632:                 StreamStage::AwaitingFirst => {
+633:                     let first = ResponseFirst::decode(&payload).map_err(|err| err.to_string())?;
+634:                     if end {
+635:                         entry.wire_terminal = true;
+636:                         entry.stage = StreamStage::Done;
+637:                         let event = StreamEvent::ResponseFirst { first, end: true };
+638:                         if entry.ctx.is_some() && !entry.target_done {
+639:                             deferred = Some(event);
+640:                         } else {
+641:                             terminal = Some((entry.tx.clone(), event));
+642:                             remove_now = true;
+643:                         }
+644:                     } else {
+645:                         entry.stage = StreamStage::BufferingNormal;
+646:                         send_now = Some(StreamEvent::ResponseFirst { first, end: false });
+647:                     }
+648:                 }
+649:                 StreamStage::BufferingNormal => {
+650:                     // 同流第 2+ 个 RESPONSE：交付前必须校验纯体块 1..=65536 字节。
+651:                     httpx_proto::validate_response_body_chunk(&payload)
+652:                         .map_err(|err| err.to_string())?;
+653:                     if end {
+654:                         entry.wire_terminal = true;
+655:                         entry.stage = StreamStage::Done;
+656:                         let event = StreamEvent::ResponseChunk {
+657:                             data: payload,
+658:                             end: true,
+659:                         };
+660:                         if entry.ctx.is_some() && !entry.target_done {
+661:                             deferred = Some(event);
+662:                         } else {
+663:                             terminal = Some((entry.tx.clone(), event));
+664:                             remove_now = true;
+665:                         }
+666:                     } else {
+667:                         send_now = Some(StreamEvent::ResponseChunk {
+668:                             data: payload,
+669:                             end: false,
+670:                         });
+671:                     }
+672:                 }
+673:                 StreamStage::Streaming => {
+674:                     return Err("RESPONSE frame received while an SSE stream is active".to_owned());
+675:                 }
+676:                 StreamStage::Done => return Ok(()),
+677:             }
+678:             if let Some(event) = deferred {
+679:                 entry.pending_terminal = Some(event);
+680:             }
+681:             if let Some(event) = send_now {
+682:                 let _ = entry.tx.send(event);
+683:             }
+684:             if remove_now {
+685:                 streams.remove(&stream_id);
+686:             }
+687:         }
+688:         if let Some((tx, event)) = terminal {
+689:             deliver_terminal(&tx, event);
+690:         }
+691:         // 所有到达此处的 RESPONSE 帧（首帧/后续帧、含末帧）都已在通过校验后入队；立即把整帧
+692:         // payload 长度的信用累计到 pending_credits，由 writer 可写时合并为 WINDOW_UPDATE 补发。
+693:         // 此调用纯内存 + Notify，不 await writer 队列（t63/F-02）。
+694:         let increment = u32::try_from(payload_len)
+695:             .map_err(|_| "WINDOW_UPDATE increment overflow".to_owned())?;
+696:         self.queue_window_credit(stream_id, increment);
+697:         Ok(())
+698:     }
+699: 
+700:     fn handle_sse_head(&self, stream_id: u32, payload: &[u8]) -> Result<(), String> {
+701:         let head = SseHead::decode(payload).map_err(|err| err.to_string())?;
+702:         let mut streams = lock_streams(&self.streams);
+703:         let Some(entry) = streams.get_mut(&stream_id) else {
+704:             return Ok(());
+705:         };
+706:         if entry.wire_terminal || entry.stage == StreamStage::Done {
+707:             return Ok(());
+708:         }
+709:         if entry.stage != StreamStage::AwaitingFirst {
+710:             return Err("SSE_HEAD after response frames already started".to_owned());
+711:         }
+712:         let event = StreamEvent::SseHead {
+713:             head,
+714:             queue: Arc::clone(&entry.sse_queue),
+715:         };
+716:         let _ = entry.tx.send(event);
+717:         entry.stage = StreamStage::Streaming;
+718:         Ok(())
+719:     }
+720: 
+721:     fn handle_sse_chunk(&self, stream_id: u32, payload: Bytes) -> Result<(), String> {
+722:         let len = payload.len();
+723:         let mut streams = lock_streams(&self.streams);
+724:         let Some(entry) = streams.get_mut(&stream_id) else {
+725:             return Ok(());
+726:         };
+727:         if entry.wire_terminal || entry.stage == StreamStage::Done {
+728:             return Ok(());
+729:         }
+730:         if entry.stage != StreamStage::Streaming {
+731:             return Err("SSE_CHUNK before SSE_HEAD".to_owned());
+732:         }
+733:         let next = entry.outstanding_bytes.saturating_add(len);
+734:         if next > self.initial_window {
+735:             return Err("SSE flow-control window exceeded".to_owned());
+736:         }
+737:         // 载荷写入连续字节缓冲 + 事件长度 RLE；不逐帧分配 StreamEvent/Bytes 对象。
+738:         entry
+739:             .sse_queue
+740:             .push(&payload)
+741:             .map_err(|()| "SSE pending event metadata limit exceeded".to_owned())?;
+742:         entry.outstanding_bytes = next;
+743:         Ok(())
+744:     }

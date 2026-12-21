@@ -1,0 +1,26 @@
+[package]
+name = "httpx-types"
+description = "Shared domain types, config model/validation, API errors and IP/whitelist utilities (WP-01)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "httpx_types"
+path = "src/lib.rs"
+
+# 依赖方向（architecture §4.1）：httpx-types 不依赖任何内部 crate。
+# 外部依赖一律经根 [workspace.dependencies] 统一版本（WP-00 / t15 F-03）；只继承、不另写版本号。
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+ipnet = { workspace = true }
+thiserror = { workspace = true }
+http = { workspace = true }
+
+# 继承根 [workspace.lints]（WP-00/t15 脚手架；见根 Cargo.toml）
+[lints]
+workspace = true

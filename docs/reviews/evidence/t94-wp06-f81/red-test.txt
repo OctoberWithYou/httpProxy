@@ -1,0 +1,158 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling getrandom v0.4.4
+   Compiling windows-link v0.2.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
+   Compiling bytes v1.12.2
+   Compiling pin-project-lite v0.2.19
+   Compiling pkg-config v0.3.34
+   Compiling windows-sys v0.61.2
+   Compiling serde_core v1.0.230
+   Compiling itoa v1.0.19
+   Compiling jobserver v0.1.36
+   Compiling socket2 v0.6.7
+   Compiling mio v1.2.6
+   Compiling futures-core v0.3.34
+   Compiling cc v1.15.0
+   Compiling zeroize v1.9.2
+   Compiling serde v1.0.230
+   Compiling log v0.4.35
+   Compiling http v1.6.0
+   Compiling windows-strings v0.5.1
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling rustls-pki-types v1.16.0
+   Compiling windows-result v0.4.1
+   Compiling getrandom v0.2.17
+   Compiling zmij v1.0.23
+   Compiling thiserror v2.0.21
+   Compiling untrusted v0.9.0
+   Compiling http-body v1.1.0
+   Compiling slab v0.4.12
+   Compiling smallvec v1.16.7
+   Compiling vcpkg v0.2.15
+   Compiling winapi v0.3.9
+   Compiling ring v0.17.14
+   Compiling zstd-sys v2.2.0+zstd.1.6.0
+   Compiling futures-task v0.3.34
+   Compiling tracing-core v0.1.37
+   Compiling zstd-safe v8.4.0
+   Compiling autocfg v1.5.2
+   Compiling serde_json v1.0.157
+   Compiling memchr v2.8.4
+   Compiling httparse v1.10.1
+   Compiling num-traits v0.2.19
+   Compiling libsqlite3-sys v0.41.0
+   Compiling windows-threading v0.2.1
+   Compiling foldhash v0.2.0
+   Compiling try-lock v0.2.5
+   Compiling powerfmt v0.2.1
+   Compiling num-conv v0.2.2
+   Compiling rustls v0.23.49
+   Compiling tower-service v0.3.3
+   Compiling time-core v0.1.9
+   Compiling ntapi v0.4.3
+   Compiling deranged v0.5.9
+   Compiling windows-interface v0.59.3
+   Compiling windows-implement v0.60.2
+   Compiling libc v0.2.192
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.230
+   Compiling thiserror-impl v2.0.21
+   Compiling futures-macro v0.3.34
+   Compiling windows-core v0.62.2
+   Compiling tokio v1.54.2
+   Compiling tracing-attributes v0.1.32
+   Compiling futures-util v0.3.34
+   Compiling windows-future v0.3.2
+   Compiling windows-numerics v0.3.1
+   Compiling windows-collections v0.3.2
+   Compiling time v0.3.55
+   Compiling tracing v0.1.45
+   Compiling want v0.3.2
+   Compiling hashbrown v0.17.2
+   Compiling rustls-webpki v0.103.17
+   Compiling rustversion v1.0.23
+   Compiling atomic-waker v1.1.2
+   Compiling base64 v0.23.1
+   Compiling subtle v2.6.1
+   Compiling httpdate v1.0.4
+   Compiling once_cell v1.21.4
+   Compiling pem v4.0.1
+   Compiling yasna v0.6.0
+   Compiling uuid v1.29.3
+   Compiling hashlink v0.12.3
+   Compiling windows v0.62.2
+   Compiling zstd v0.14.5
+   Compiling http-body-util v0.1.5
+   Compiling compression-core v0.4.34
+   Compiling schannel v0.1.31
+   Compiling percent-encoding v2.3.2
+   Compiling tower-layer v0.3.3
+   Compiling fallible-iterator v0.3.0
+   Compiling sync_wrapper v1.0.3
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling futures-sink v0.3.34
+   Compiling bitflags v2.13.2
+   Compiling hyper v1.13.1
+   Compiling tokio-util v0.7.20
+   Compiling rustls-native-certs v0.8.5
+   Compiling rusqlite v0.44.0
+   Compiling form_urlencoded v1.2.3
+   Compiling compression-codecs v0.4.49
+   Compiling chrono v0.4.46
+   Compiling rcgen v0.14.12
+   Compiling tokio-rustls v0.26.6
+   Compiling hyper-util v0.1.22
+   Compiling ipnet v2.12.3
+   Compiling rustls-pemfile v2.2.0
+   Compiling mime v0.3.18
+   Compiling ryu v1.0.23
+   Compiling axum-core v0.5.6
+   Compiling arc-swap v1.9.5
+   Compiling serde_urlencoded v0.7.1
+   Compiling httpx-types v0.1.0 (D:\proxy\new\docs\reviews\evidence\t94-wp06-f81\red-copy\crates\httpx-types)
+   Compiling httpx-tls v0.1.0 (D:\proxy\new\docs\reviews\evidence\t94-wp06-f81\red-copy\crates\httpx-tls)
+   Compiling async-compression v0.4.54
+   Compiling tower v0.5.3
+   Compiling httpx-proto v0.1.0 (D:\proxy\new\docs\reviews\evidence\t94-wp06-f81\red-copy\crates\httpx-proto)
+   Compiling serde_path_to_error v0.1.20
+   Compiling matchit v0.8.4
+   Compiling axum v0.8.9
+   Compiling sysinfo v0.40.5
+   Compiling httpx-metrics v0.1.0 (D:\proxy\new\docs\reviews\evidence\t94-wp06-f81\red-copy\crates\httpx-metrics)
+   Compiling httpx-tunnel v0.1.0 (D:\proxy\new\docs\reviews\evidence\t94-wp06-f81\red-copy\crates\httpx-tunnel)
+   Compiling httpx-proxy v0.1.0 (D:\proxy\new\docs\reviews\evidence\t94-wp06-f81\red-copy\crates\httpx-proxy)
+warning: unused import: `TunnelReject`
+  --> crates\httpx-proxy\src\listener.rs:19:55
+   |
+19 | use httpx_tunnel::{accept_tunnel, TunnelAcceptConfig, TunnelReject};
+   |                                                       ^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `httpx-proxy` (lib) generated 1 warning (run `cargo fix --lib -p httpx-proxy` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 02s
+     Running tests\proxy_e2e.rs (D:\proxy\new\docs\reviews\evidence\t94-wp06-f81\red-target\debug\build\httpx-proxy/5d1f98cfedd5a702\out\proxy_e2e-5d1f98cfedd5a702.exe)
+
+running 1 test
+test pending_preauth_tunnel_connections_evicted_or_cancelled_do_not_count_tunnel_client_errors ... FAILED
+
+failures:
+
+---- pending_preauth_tunnel_connections_evicted_or_cancelled_do_not_count_tunnel_client_errors stdout ----
+
+thread 'pending_preauth_tunnel_connections_evicted_or_cancelled_do_not_count_tunnel_client_errors' (36836) panicked at crates\httpx-proxy\tests\proxy_e2e.rs:3406:5:
+timed out waiting for: replacement client authenticated and eviction logged at debug
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    pending_preauth_tunnel_connections_evicted_or_cancelled_do_not_count_tunnel_client_errors
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 9.78s
+
+error: test failed, to rerun pass `-p httpx-proxy --test proxy_e2e`

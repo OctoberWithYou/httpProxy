@@ -1,0 +1,662 @@
+{
+  "summary": {
+    "when": "2026-12-21T11:21:22+08:00",
+    "port": 6273,
+    "pid": 5264,
+    "checks_total": 53,
+    "checks_passed": 53,
+    "checks_failed": 0,
+    "slow": {
+      "tls": {
+        "elapsed_s": 9.996,
+        "bytes": 0,
+        "err": null
+      },
+      "header": {
+        "elapsed_s": 10.004,
+        "bytes": 0,
+        "err": null
+      }
+    },
+    "normal_during_slow": [
+      {
+        "status": 200,
+        "elapsed_ms": 10.2
+      },
+      {
+        "status": 200,
+        "elapsed_ms": 11.6
+      }
+    ],
+    "in_flight_asset": "/_next/static/chunks/1w998bag4a2ul.js",
+    "data_files_before": [
+      "audit/audit.jsonl",
+      "bans.json",
+      "logs/server.log",
+      "metrics/metrics.db",
+      "metrics/metrics.db-shm",
+      "metrics/metrics.db-wal",
+      "server.json",
+      "tls/self-signed.crt",
+      "tls/self-signed.key"
+    ],
+    "data_files_after": [
+      "audit/audit.jsonl",
+      "bans.json",
+      "logs/server.log",
+      "metrics/metrics.db",
+      "server.json",
+      "tls/self-signed.crt",
+      "tls/self-signed.key"
+    ],
+    "metrics_db_before": {
+      "size": 4096,
+      "sha256": "1826b4fb392425da2a0063f7e423e0507a477e3b7c1219d8992dbad0781a5e1b"
+    },
+    "metrics_db_after": {
+      "size": 49152,
+      "sha256": "7da0ef77947c32ee3e7eb59c53d2c4f762af924a33f3d046e94e2d484352fff4"
+    }
+  },
+  "checks": [
+    {
+      "name": "startup_health_200",
+      "ok": true,
+      "detail": {
+        "startup_s": 1.06,
+        "body": "{\"status\":\"ok\",\"version\":\"0.1.0\"}",
+        "pid": 5264,
+        "port": 6273
+      }
+    },
+    {
+      "name": "health_status_200_json",
+      "ok": true,
+      "detail": "{\"status\":\"ok\",\"version\":\"0.1.0\"}"
+    },
+    {
+      "name": "health_security_headers_no_cors",
+      "ok": true,
+      "detail": {
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "no-referrer",
+        "content-type": "application/json"
+      }
+    },
+    {
+      "name": "health_no_cors_with_origin",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "name": "options_no_cors_not_200",
+      "ok": true,
+      "detail": {
+        "status": 405,
+        "headers": {}
+      }
+    },
+    {
+      "name": "dual_stack_or_degradation",
+      "ok": true,
+      "detail": {
+        "ipv6_health": 200,
+        "ipv6_error": null,
+        "bind_lines": [
+          "2026-12-21T03:21:08.057281Z  INFO httpx_server::bootstrap: 管理入口 HTTPS 监听已绑定 local_addr=0.0.0.0:6273",
+          "2026-12-21T03:21:08.057498Z  INFO httpx_server::bootstrap: 管理入口 HTTPS 监听已绑定 local_addr=[::]:6273"
+        ],
+        "ipv6_warnings": []
+      }
+    },
+    {
+      "name": "static_root_index",
+      "ok": true,
+      "detail": {
+        "path": "/",
+        "status": 200,
+        "bytes": 9342,
+        "expected_bytes": 9342,
+        "content_type": "text/html; charset=utf-8",
+        "cache_control": "no-cache",
+        "sec_headers_ok": true
+      }
+    },
+    {
+      "name": "static_nocache_root_index",
+      "ok": true,
+      "detail": {
+        "cache_control": "no-cache"
+      }
+    },
+    {
+      "name": "static_path_html_instances",
+      "ok": true,
+      "detail": {
+        "path": "/instances",
+        "status": 200,
+        "bytes": 10102,
+        "expected_bytes": 10102,
+        "content_type": "text/html; charset=utf-8",
+        "cache_control": "no-cache",
+        "sec_headers_ok": true
+      }
+    },
+    {
+      "name": "static_nocache_path_html_instances",
+      "ok": true,
+      "detail": {
+        "cache_control": "no-cache"
+      }
+    },
+    {
+      "name": "static_path_html_logs",
+      "ok": true,
+      "detail": {
+        "path": "/logs",
+        "status": 200,
+        "bytes": 9844,
+        "expected_bytes": 9844,
+        "content_type": "text/html; charset=utf-8",
+        "cache_control": "no-cache",
+        "sec_headers_ok": true
+      }
+    },
+    {
+      "name": "static_path_html_config",
+      "ok": true,
+      "detail": {
+        "path": "/config",
+        "status": 200,
+        "bytes": 9848,
+        "expected_bytes": 9848,
+        "content_type": "text/html; charset=utf-8",
+        "cache_control": "no-cache",
+        "sec_headers_ok": true
+      }
+    },
+    {
+      "name": "static_path_html_metrics",
+      "ok": true,
+      "detail": {
+        "path": "/metrics",
+        "status": 200,
+        "bytes": 10098,
+        "expected_bytes": 10098,
+        "content_type": "text/html; charset=utf-8",
+        "cache_control": "no-cache",
+        "sec_headers_ok": true
+      }
+    },
+    {
+      "name": "static_direct_html_instances",
+      "ok": true,
+      "detail": {
+        "path": "/instances.html",
+        "status": 200,
+        "bytes": 10102,
+        "expected_bytes": 10102,
+        "content_type": "text/html; charset=utf-8",
+        "cache_control": null,
+        "sec_headers_ok": true
+      }
+    },
+    {
+      "name": "static_spa_index_fallback",
+      "ok": true,
+      "detail": {
+        "path": "/definitely-not-a-route",
+        "status": 200,
+        "bytes": 9342,
+        "expected_bytes": 9342,
+        "content_type": "text/html; charset=utf-8",
+        "cache_control": "no-cache",
+        "sec_headers_ok": true
+      }
+    },
+    {
+      "name": "static_nocache_spa_index_fallback",
+      "ok": true,
+      "detail": {
+        "cache_control": "no-cache"
+      }
+    },
+    {
+      "name": "static_rsc_nested_instances",
+      "ok": true,
+      "detail": {
+        "path": "/instances/__next.!KGFwcCk.instances.__PAGE__.txt",
+        "status": 200,
+        "bytes": 5526,
+        "expected_bytes": 5526,
+        "content_type": "text/plain; charset=utf-8",
+        "cache_control": null,
+        "target": "instances\\__next.!KGFwcCk\\instances\\__PAGE__.txt"
+      }
+    },
+    {
+      "name": "static_rsc_root_index",
+      "ok": true,
+      "detail": {
+        "path": "/__next.!KGFwcCk.__PAGE__.txt",
+        "status": 200,
+        "bytes": 5154,
+        "expected_bytes": 5154,
+        "content_type": "text/plain; charset=utf-8",
+        "cache_control": null,
+        "target": "__next.!KGFwcCk\\__PAGE__.txt"
+      }
+    },
+    {
+      "name": "static_rsc_direct_tree",
+      "ok": true,
+      "detail": {
+        "path": "/instances/__next._tree.txt",
+        "status": 200,
+        "bytes": 318,
+        "expected_bytes": 318,
+        "content_type": "text/plain; charset=utf-8",
+        "cache_control": null,
+        "target": "instances\\__next._tree.txt"
+      }
+    },
+    {
+      "name": "missing_rsc_404_0",
+      "ok": true,
+      "detail": {
+        "path": "/instances/__next.!KGFwcCk.missing.__PAGE__.txt",
+        "status": 404,
+        "content_type": "text/plain; charset=utf-8",
+        "bytes": 22,
+        "equals_index": false,
+        "body": "静态资源不存在\n"
+      }
+    },
+    {
+      "name": "missing_rsc_404_1",
+      "ok": true,
+      "detail": {
+        "path": "/missing/__next.!KGFwcCk.__PAGE__.txt",
+        "status": 404,
+        "content_type": "text/plain; charset=utf-8",
+        "bytes": 22,
+        "equals_index": false,
+        "body": "静态资源不存在\n"
+      }
+    },
+    {
+      "name": "missing_rsc_404_2",
+      "ok": true,
+      "detail": {
+        "path": "/__next.!KGFwcCk.NOPE.__PAGE__.txt",
+        "status": 404,
+        "content_type": "text/plain; charset=utf-8",
+        "bytes": 22,
+        "equals_index": false,
+        "body": "静态资源不存在\n"
+      }
+    },
+    {
+      "name": "static_immutable_asset",
+      "ok": true,
+      "detail": {
+        "path": "/_next/static/chunks/1w998bag4a2ul.js",
+        "status": 200,
+        "bytes": 229533,
+        "cache_control": "public, max-age=31536000, immutable",
+        "content_type": "text/javascript; charset=utf-8"
+      }
+    },
+    {
+      "name": "unknown_api_404_json",
+      "ok": true,
+      "detail": {
+        "status": 404,
+        "content_type": "application/json; charset=utf-8",
+        "body": "{\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"API 路由不存在\"}}"
+      }
+    },
+    {
+      "name": "post_api_health_405_no_cors",
+      "ok": true,
+      "detail": {
+        "status": 405,
+        "allow": "GET,HEAD"
+      }
+    },
+    {
+      "name": "head_root_200_empty_body_content_length",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body_len": 0,
+        "content_length": "9342",
+        "expected": 9342
+      }
+    },
+    {
+      "name": "post_static_405_allow",
+      "ok": true,
+      "detail": {
+        "status": 405,
+        "allow": "GET, HEAD"
+      }
+    },
+    {
+      "name": "traversal_400_no_leak_0",
+      "ok": true,
+      "detail": {
+        "path": "/../Cargo.toml",
+        "status": 400,
+        "body": "éæ³éæèµæºè·¯å¾\n",
+        "headers_sec": {
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer"
+        },
+        "err": null
+      }
+    },
+    {
+      "name": "traversal_400_no_leak_1",
+      "ok": true,
+      "detail": {
+        "path": "/%2e%2e/Cargo.toml",
+        "status": 400,
+        "body": "éæ³éæèµæºè·¯å¾\n",
+        "headers_sec": {
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer"
+        },
+        "err": null
+      }
+    },
+    {
+      "name": "traversal_400_no_leak_2",
+      "ok": true,
+      "detail": {
+        "path": "/..%2fCargo.toml",
+        "status": 400,
+        "body": "éæ³éæèµæºè·¯å¾\n",
+        "headers_sec": {
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer"
+        },
+        "err": null
+      }
+    },
+    {
+      "name": "traversal_400_no_leak_3",
+      "ok": true,
+      "detail": {
+        "path": "/..%5cCargo.toml",
+        "status": 400,
+        "body": "éæ³éæèµæºè·¯å¾\n",
+        "headers_sec": {
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer"
+        },
+        "err": null
+      }
+    },
+    {
+      "name": "traversal_400_no_leak_4",
+      "ok": true,
+      "detail": {
+        "path": "/%2e%2e%5cCargo.toml",
+        "status": 400,
+        "body": "éæ³éæèµæºè·¯å¾\n",
+        "headers_sec": {
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer"
+        },
+        "err": null
+      }
+    },
+    {
+      "name": "traversal_400_no_leak_5",
+      "ok": true,
+      "detail": {
+        "path": "/C:%5cWindows/win.ini",
+        "status": 400,
+        "body": "éæ³éæèµæºè·¯å¾\n",
+        "headers_sec": {
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer"
+        },
+        "err": null
+      }
+    },
+    {
+      "name": "traversal_400_no_leak_6",
+      "ok": true,
+      "detail": {
+        "path": "/%00",
+        "status": 400,
+        "body": "éæ³éæèµæºè·¯å¾\n",
+        "headers_sec": {
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer"
+        },
+        "err": null
+      }
+    },
+    {
+      "name": "plaintext_http_rejected",
+      "ok": true,
+      "detail": {
+        "bytes": 7,
+        "hex": "15030300020232",
+        "err": null
+      }
+    },
+    {
+      "name": "datadir_server_json_valid",
+      "ok": true,
+      "detail": {
+        "adminBind": "0.0.0.0",
+        "adminPort": 9443,
+        "logLevel": "info",
+        "logRetentionDays": 7,
+        "metricsEnabled": true,
+        "sessionTtlSeconds": 43200
+      }
+    },
+    {
+      "name": "datadir_tls_self_signed_pem",
+      "ok": true,
+      "detail": {
+        "crt": 560,
+        "key": 246
+      }
+    },
+    {
+      "name": "datadir_logs_metrics_audit",
+      "ok": true,
+      "detail": {
+        "files": [
+          "audit/audit.jsonl",
+          "bans.json",
+          "logs/server.log",
+          "metrics/metrics.db",
+          "metrics/metrics.db-shm",
+          "metrics/metrics.db-wal",
+          "server.json",
+          "tls/self-signed.crt",
+          "tls/self-signed.key"
+        ],
+        "log_bytes": 610,
+        "metrics_db_bytes": 4096,
+        "audit_is_dir": true
+      }
+    },
+    {
+      "name": "startup_logs_in_file",
+      "ok": true,
+      "detail": {
+        "log_lines": 5,
+        "log_bytes": 610
+      }
+    },
+    {
+      "name": "health_200_while_slow_connections_pending",
+      "ok": true,
+      "detail": [
+        {
+          "status": 200,
+          "elapsed_ms": 10.2
+        },
+        {
+          "status": 200,
+          "elapsed_ms": 11.6
+        }
+      ]
+    },
+    {
+      "name": "slow_tls_partial_clienthello_times_out_10s",
+      "ok": true,
+      "detail": {
+        "elapsed_s": 9.996,
+        "bytes": 0,
+        "err": null
+      }
+    },
+    {
+      "name": "slow_incomplete_header_times_out_10s",
+      "ok": true,
+      "detail": {
+        "elapsed_s": 10.004,
+        "bytes": 0,
+        "err": null
+      }
+    },
+    {
+      "name": "health_200_after_slow_connections_closed",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "max_connections_256_rejects_257th",
+      "ok": true,
+      "detail": {
+        "idle_opened": 256,
+        "opened_remaining": 255,
+        "open_exc": null,
+        "over_status": null,
+        "over_error": "ConnectionResetError(10054, '远程主机强迫关闭了一个现有的连接。', None, 10054, None)"
+      }
+    },
+    {
+      "name": "connection_slot_released_after_close",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "error": null
+      }
+    },
+    {
+      "name": "health_200_after_idle_connections_closed",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "inflight_large_response_completes_after_ctrl_c",
+      "ok": true,
+      "detail": {
+        "path": "/_next/static/chunks/1w998bag4a2ul.js",
+        "status": 200,
+        "bytes": 229533,
+        "expected_bytes": 229533,
+        "exact": true,
+        "err": null
+      }
+    },
+    {
+      "name": "real_ctrl_c_graceful_exit_0",
+      "ok": true,
+      "detail": {
+        "signal": {
+          "helper_rc": 0,
+          "stdout": "GENERATE_CTRL_C ok=True err=0 target_pid=5264",
+          "stderr": ""
+        },
+        "exit_code": 0,
+        "exit_elapsed_s": 0.883,
+        "log_lines": 8,
+        "stderr_bytes": 0
+      }
+    },
+    {
+      "name": "shutdown_log_order",
+      "ok": true,
+      "detail": {
+        "tail": [
+          "2026-12-21T03:21:20.490170Z  WARN httpx_server::tls_glue: 管理入口连接数达到上限，立即关闭新连接 peer=127.0.0.1:6340 max_connections=256",
+          "2026-12-21T03:21:21.855720Z  INFO httpx_server::bootstrap: 收到退出信号，开始优雅关闭",
+          "2026-12-21T03:21:22.499529Z  INFO httpx_server::bootstrap: httpx-server 已关闭"
+        ]
+      }
+    },
+    {
+      "name": "final_metrics_snapshot_persisted",
+      "ok": true,
+      "detail": {
+        "before": {
+          "size": 4096,
+          "sha256": "1826b4fb392425da2a0063f7e423e0507a477e3b7c1219d8992dbad0781a5e1b"
+        },
+        "after": {
+          "size": 49152,
+          "sha256": "7da0ef77947c32ee3e7eb59c53d2c4f762af924a33f3d046e94e2d484352fff4"
+        }
+      }
+    },
+    {
+      "name": "logs_flushed_shutdown_marker",
+      "ok": true,
+      "detail": {
+        "before": {
+          "size": 763,
+          "sha256": "92ea01891ab6cb1be53e9d356bdd47baebfad367333be2b8d9fe435845cbf4ea"
+        },
+        "after": {
+          "size": 1018,
+          "sha256": "d034cccbbbec6b81c27e30f3699f8fec2c20441a02600e90026981098dec4baf"
+        },
+        "last_lines": [
+          "{\"ts\":\"2026-12-21T03:21:20.490Z\",\"level\":\"warn\",\"module\":\"httpx_server::tls_glue\",\"message\":\"管理入口连接数达到上限，立即关闭新连接\"}",
+          "{\"ts\":\"2026-12-21T03:21:21.855Z\",\"level\":\"info\",\"module\":\"httpx_server::bootstrap\",\"message\":\"收到退出信号，开始优雅关闭\"}",
+          "{\"ts\":\"2026-12-21T03:21:22.499Z\",\"level\":\"info\",\"module\":\"httpx_server::bootstrap\",\"message\":\"httpx-server 已关闭\"}"
+        ]
+      }
+    },
+    {
+      "name": "port_released_after_exit",
+      "ok": true,
+      "detail": {
+        "port": 6273,
+        "bind_error": null
+      }
+    },
+    {
+      "name": "no_residual_process",
+      "ok": true,
+      "detail": {
+        "pid": 5264,
+        "poll": 0,
+        "tasklist": "INFO: No tasks are running which match the specified criteria."
+      }
+    }
+  ]
+}

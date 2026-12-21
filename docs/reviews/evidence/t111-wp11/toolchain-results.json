@@ -1,0 +1,57 @@
+[
+  {
+    "step": "test-workspace",
+    "exit": 0,
+    "seconds": 60.75,
+    "log": "D:\\proxy\\new\\docs\\reviews\\evidence\\t111-wp11\\toolchain-test-workspace.log"
+  },
+  {
+    "step": "build-release-locked",
+    "exit": 0,
+    "seconds": 1.55,
+    "log": "D:\\proxy\\new\\docs\\reviews\\evidence\\t111-wp11\\toolchain-build-release-locked.log"
+  },
+  {
+    "step": "verify-ps1",
+    "exit": 0,
+    "seconds": 117.55,
+    "log": "D:\\proxy\\new\\docs\\reviews\\evidence\\t111-wp11\\toolchain-verify-ps1.log"
+  },
+  {
+    "step": "smoke-ps1",
+    "exit": 0,
+    "seconds": 3.04,
+    "log": "D:\\proxy\\new\\docs\\reviews\\evidence\\t111-wp11\\toolchain-smoke-ps1.log"
+  },
+  {
+    "step": "fmt-check",
+    "exit": 0,
+    "seconds": 1.11,
+    "log": "D:\\proxy\\new\\docs\\reviews\\evidence\\t111-wp11\\toolchain-fmt-check.log"
+  },
+  {
+    "step": "check-workspace-locked",
+    "exit": 0,
+    "seconds": 0.47,
+    "log": "D:\\proxy\\new\\docs\\reviews\\evidence\\t111-wp11\\toolchain-check-workspace-locked.log"
+  },
+  {
+    "step": "clippy-workspace",
+    "exit": 0,
+    "seconds": 1.06,
+    "log": "D:\\proxy\\new\\docs\\reviews\\evidence\\t111-wp11\\toolchain-clippy-workspace.log",
+    "note": "initial TSE direct invocation lost '--' in PowerShell; rerun via splat array @(clippy --workspace --all-targets -- -D warnings) exit0; verify.ps1 clippy passed; log toolchain-clippy-workspace.log is corrected run"
+  },
+  {
+    "step": "doc-workspace",
+    "exit": 0,
+    "seconds": 0.46,
+    "log": "D:\\proxy\\new\\docs\\reviews\\evidence\\t111-wp11\\toolchain-doc-workspace.log"
+  },
+  {
+    "step": "tree-locked",
+    "exit": 0,
+    "seconds": 0.31,
+    "log": "D:\\proxy\\new\\docs\\reviews\\evidence\\t111-wp11\\toolchain-tree-locked.log"
+  }
+]

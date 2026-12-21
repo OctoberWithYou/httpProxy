@@ -1,0 +1,5 @@
+2026-12-21T04:36:23.403Z  INFO httpx-client 启动 version="0.1.0" server_host=::1 server_port=4425 client_id=t99-v6-client log_level=info insecure=false
+2026-12-21T04:36:23.403Z  INFO 连接中 server_host=::1 server_port=4425 client_id=t99-v6-client
+2026-12-21T04:36:23.413Z  INFO TLS 握手完成 server_host=::1 server_port=4425
+2026-12-21T04:36:23.414Z  INFO 认证成功 conn_id=2 target_scheme=Http target_host=127.0.0.1 target_port=4423 heartbeat_seconds=30 compression_level=3
+2026-12-21T04:36:24.168Z  WARN 第 1 次退避重试（1 秒后重连） reason=连接断开: tunnel read failed: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof retry_attempt=1 delay_secs=1

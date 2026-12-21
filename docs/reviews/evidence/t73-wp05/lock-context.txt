@@ -1,0 +1,8 @@
+# Cargo.lock context at 2026-12-21T09:45:24+08:00
+t64 baseline / TSE snapshot (09:33:51) / cargo test run time: root Cargo.lock 40,435 B, 174 packages, sha256 b1bca537a9a74640bf74e97441d015aa5c0d1a0235157774869a4b6d9d388868 (matches t64 record)
+current root Cargo.lock: 50958 B, 215 packages, sha256 37f773e4ddccb76696eb7f2ab68b07392d2be45c8616d6002e1bc21f7d1e46eb, mtime 2026-12-21T09:43:41
+current root Cargo.toml: 4757 B sha256 1918f5735c84569399377948486dd2aebb565ccf4a8b08a731f8661dad6a2ce7 mtime 2026-12-20T22:40:03 (unchanged 22:40:03)
+crates/httpx-tunnel/Cargo.toml: 1209 B sha256 50ef2d48088f11622c7fca1fb206bbe5b55dc5aa34c92d35d5188defc741bcd6 (matches t64 50ef2d48…)
+root lock packages newly present vs WP-05-only graph include axum/tower/matchit/mime_guess/base64 (from parallel WP-06/07/08 work in t70/t71/t72); NOT added by WP-05 or by the evidence probe.
+probe isolated Cargo.lock: 40423 B, 171 packages, sha256 fe383a08a048b070b947dcc325dd274e41efd096323cf1815583f0fe75c22ac8 mtime 2026-12-21T09:44:02 (inside docs/reviews/evidence/t73-wp05/probe; separate [workspace]; does not modify root lock)
+WP-05 10-file snapshot unchanged at final check; root Cargo.lock change is an external parallel-WP observation (O-2), not a WP-05 change/regression.

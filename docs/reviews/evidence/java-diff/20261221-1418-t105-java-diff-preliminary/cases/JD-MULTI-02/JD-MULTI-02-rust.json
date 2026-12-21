@@ -1,0 +1,58 @@
+{
+  "id": "JD-MULTI-02",
+  "side": "rust",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "after_disconnect_status": 503,
+      "reconnect_recovers": true,
+      "requests_ok": true
+    },
+    "raw": {
+      "driver": "multi_client",
+      "scenario": "disconnect_all_then_reconnect",
+      "side": "rust",
+      "sequence": [
+        {
+          "label": "before_disconnect",
+          "status": 200,
+          "body": "0123456789",
+          "error": null,
+          "elapsed_ms": 29.5
+        },
+        {
+          "label": "after_disconnect",
+          "status": 503,
+          "body": "{\"error\":{\"code\":\"NO_CLIENT_CONNECTED\",\"message\":\"当前没有可用客户端连",
+          "error": null,
+          "elapsed_ms": 9.8
+        },
+        {
+          "label": "after_reconnect",
+          "status": 200,
+          "body": "0123456789",
+          "error": null,
+          "elapsed_ms": 12.1
+        }
+      ],
+      "rust_status": {
+        "connectedClients": 1,
+        "lastError": null,
+        "since": "2026-12-21T06:24:13.756Z",
+        "state": "running"
+      }
+    },
+    "elapsed_ms": 996.0,
+    "stack": {
+      "side": "rust",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1418-t105-java-diff-preliminary\\java-diff\\cases\\JD-MULTI-02",
+      "target_port": 11098,
+      "adminPort": 11941,
+      "proxyPort": 11942,
+      "tunnelPort": 11943,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "connectedClients": 1
+    },
+    "error": null
+  }
+}

@@ -1,0 +1,21 @@
+# WP-08 snapshot drift check at 2026-12-21T10:35:47+08:00
+# baseline captured 2026-12-21T10:27:27+08:00: 22/22 matched t77 record, no file newer than t77 record (mtime 10:23:16)
+checked=22 changed=5 missing=0 new_files=9
+root Cargo.lock now: 56488 B, 239 packages, sha256 4cc3f2ee4c55856fe5cb74bc5b5b59a9829e60c08726de80a907fbe3601585ef, mtime 2026-12-21T10:28:13 (baseline at 10:27:27: 50,958 B / 215 packages / 37f773e4…)
+# CHANGED tracked snapshot files:
+  crates/httpx-server/Cargo.toml: 1637B/12768fe6ca39e45e… -> 1750B/06ab85a44a5237f2361e1de14ef5ac3e354480561e691547d032b36c51eb16b1 mtime=2026-12-21T10:27:55
+  crates/httpx-server/src/lib.rs: 492B/ec8153d2c8edad44… -> 506B/c853bf85aa60781299380e1de8540b9a17d670d50afe87d9f38f8839cbf2084a mtime=2026-12-21T10:28:07
+  crates/httpx-server/src/state.rs: 2104B/710c1c05216416ff… -> 2691B/1a33b6704905aaed1876d0edd72e8b2582726cf791813e4db39dbf5a00f9f55a mtime=2026-12-21T10:34:28
+  crates/httpx-server/src/admin/mod.rs: 346B/7c85d14e8ac1c685… -> 384B/9e9ae74cc52c5b4663cd62050cb103dc361af46d655349298f523c5a5479779f mtime=2026-12-21T10:35:44
+  crates/httpx-server/src/admin/router.rs: 8933B/98766278be07af5b… -> 9989B/e14d7b2e0ca6a08a747794e2be54f394217fd39d5a95b7c7af2e6a9394af0180 mtime=2026-12-21T10:35:44
+# NEW files in crates/httpx-server (not in t77 snapshot):
+  crates/httpx-server/src/admin/handlers/auth.rs: 38605B/6cee27bf242d9787… mtime=2026-12-21T10:35:33
+  crates/httpx-server/src/admin/handlers/mod.rs: 198B/3f8cde8cafa661a9… mtime=2026-12-21T10:35:44
+  crates/httpx-server/src/admin/middleware.rs: 10175B/cd9a600f141578a4… mtime=2026-12-21T10:34:29
+  crates/httpx-server/src/audit.rs: 35256B/9e9a149eb49888f4… mtime=2026-12-21T10:31:57
+  crates/httpx-server/src/auth/bans_file.rs: 14550B/7424cc3ecb47353a… mtime=2026-12-21T10:31:05
+  crates/httpx-server/src/auth/login_guard.rs: 39351B/350f28f2c1472e94… mtime=2026-12-21T10:32:57
+  crates/httpx-server/src/auth/mod.rs: 233B/8e66afd876e0d7bb… mtime=2026-12-21T10:28:07
+  crates/httpx-server/src/auth/password.rs: 3316B/ce276762ee9e0c4f… mtime=2026-12-21T10:30:18
+  crates/httpx-server/src/auth/session.rs: 9665B/fa219e067970d24a… mtime=2026-12-21T10:30:38
+# root Cargo.toml: 4757B/1918f5735c845693 mtime=2026-12-20T22:40:03

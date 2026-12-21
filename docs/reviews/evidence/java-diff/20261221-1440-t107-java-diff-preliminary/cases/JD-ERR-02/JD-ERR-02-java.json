@@ -1,0 +1,51 @@
+{
+  "id": "JD-ERR-02",
+  "side": "java",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "status": 500,
+      "body_len": 0,
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "x_target": null,
+      "location": null,
+      "content_encoding": null,
+      "set_cookie_pairs": [],
+      "x_keep": null,
+      "x_remove_present": false,
+      "connection_present": false,
+      "resp_x_resp_value": null,
+      "resp_content_type_value": null
+    },
+    "raw": {
+      "driver": "target_error",
+      "status": 500,
+      "reason": "Internal Server Error",
+      "headers": [
+        [
+          "Date",
+          "Mon, 21 Dec 2026 06:44:58 GMT"
+        ],
+        [
+          "Transfer-encoding",
+          "chunked"
+        ]
+      ],
+      "body_len": 0,
+      "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "body_preview": "",
+      "elapsed_ms": 181.8,
+      "error": null,
+      "request_body_len": 0
+    },
+    "elapsed_ms": 182.1,
+    "stack": {
+      "side": "java",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1440-t107-java-diff-preliminary\\java-diff\\cases\\JD-ERR-02",
+      "target_port": 14353,
+      "httpsPort": 8824,
+      "tcpPort": 8825
+    },
+    "error": null
+  }
+}

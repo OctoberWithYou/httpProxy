@@ -1,0 +1,51 @@
+{
+  "id": "JD-MULTI-01",
+  "side": "rust",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "concurrent_two_clients": true,
+      "requests_ok": true,
+      "connected_clients_observed": 2
+    },
+    "raw": {
+      "driver": "multi_client",
+      "scenario": "two_clients",
+      "side": "rust",
+      "sequence": [
+        {
+          "label": "single",
+          "status": 200,
+          "body": "0123456789",
+          "error": null,
+          "elapsed_ms": 14.4
+        },
+        {
+          "label": "two_clients_connected",
+          "status": 200,
+          "body": "0123456789",
+          "error": null,
+          "elapsed_ms": 10.1
+        }
+      ],
+      "rust_status": {
+        "connectedClients": 2,
+        "lastError": null,
+        "since": "2026-12-21T06:24:01.993Z",
+        "state": "running"
+      }
+    },
+    "elapsed_ms": 286.7,
+    "stack": {
+      "side": "rust",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1418-t105-java-diff-preliminary\\java-diff\\cases\\JD-MULTI-01",
+      "target_port": 11098,
+      "adminPort": 12570,
+      "proxyPort": 12571,
+      "tunnelPort": 12572,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "connectedClients": 2
+    },
+    "error": null
+  }
+}

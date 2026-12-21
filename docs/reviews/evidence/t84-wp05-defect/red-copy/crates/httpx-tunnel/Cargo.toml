@@ -1,0 +1,38 @@
+[package]
+name = "httpx-tunnel"
+description = "Tunnel transport: zstd framing, mux/flow control, heartbeat, server session, client connection and target forwarding (WP-05)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "httpx_tunnel"
+path = "src/lib.rs"
+
+# 依赖方向（architecture §4.1）：httpx-tunnel 可依赖 proto/tls/metrics/types；不得依赖 proxy/server。
+# 外部依赖一律继承根 [workspace.dependencies]；不使用 reqwest / aws-lc-rs。
+[dependencies]
+arc-swap.workspace = true
+async-compression.workspace = true
+bytes.workspace = true
+futures-util.workspace = true
+http.workspace = true
+http-body-util.workspace = true
+httpx-metrics = { path = "../httpx-metrics" }
+httpx-proto = { path = "../httpx-proto" }
+httpx-tls = { path = "../httpx-tls" }
+httpx-types = { path = "../httpx-types" }
+hyper.workspace = true
+hyper-util.workspace = true
+rustls.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+# 继承根 [workspace.lints]（WP-00/t15 脚手架；见根 Cargo.toml）
+[lints]
+workspace = true

@@ -1,0 +1,73 @@
+{
+  "runId": "selftest-dry-acceptance",
+  "profile": "acceptance",
+  "description": "full + ban_long + perf + strict matrix/results gate (use --with-quality for code quality)",
+  "dockerProbe": {
+    "available": true,
+    "level": "READY",
+    "docker_bin": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe",
+    "docker_version": "29.10.2",
+    "compose_version": "Docker Compose version v5.8.1",
+    "detail": "client=29.10.2 server=29.10.2",
+    "degradation_hint": "",
+    "probed_at": "2026-12-20T16:04:50Z",
+    "checked": [
+      "docker CLI: C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe",
+      "docker version --format: rc=0",
+      "docker compose version: rc=0",
+      "docker network ls: rc=0"
+    ]
+  },
+  "steps": [
+    {
+      "name": "runner",
+      "command": [
+        "C:\\Users\\44380\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "D:\\proxy\\new\\tests\\common\\runner.py",
+        "--run-id",
+        "selftest-dry-acceptance",
+        "--results-json",
+        "D:\\proxy\\new\\docs\\reviews\\evidence\\t28-docker\\selftest-artifacts\\selftest-dry-acceptance\\runner-results.json",
+        "--run-ban-long"
+      ]
+    },
+    {
+      "name": "playwright",
+      "command": "npx playwright test (cwd tests/e2e/ui/playwright; skipped if not present)"
+    },
+    {
+      "name": "perf",
+      "command": [
+        "D:\\user\\application\\nodejs\\node.EXE",
+        "D:\\proxy\\new\\tests\\perf\\baseline.mjs"
+      ]
+    },
+    {
+      "name": "origin_guard",
+      "command": [
+        "C:\\Users\\44380\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "D:\\proxy\\new\\tests\\acceptance\\origin_guard.py"
+      ]
+    },
+    {
+      "name": "summarize",
+      "command": [
+        "C:\\Users\\44380\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "D:\\proxy\\new\\tests\\acceptance\\summarize.py",
+        "--run-id",
+        "selftest-dry-acceptance"
+      ]
+    },
+    {
+      "name": "check_matrix_strict",
+      "command": [
+        "C:\\Users\\44380\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "D:\\proxy\\new\\tests\\acceptance\\check_matrix.py",
+        "--results",
+        "D:\\proxy\\new\\docs\\reviews\\evidence\\t28-docker\\selftest-artifacts\\selftest-dry-acceptance\\report.json",
+        "--strict-results"
+      ]
+    }
+  ],
+  "note": "dry-run only; no tests executed and nothing is marked PASS"
+}

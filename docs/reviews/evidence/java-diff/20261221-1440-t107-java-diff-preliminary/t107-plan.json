@@ -1,0 +1,2334 @@
+{
+  "schema": "httpx.java-diff-matrix.v1",
+  "kind": "java-diff-plan",
+  "requirement": "R-161",
+  "generatedAt": "2026-12-21T06:39:30Z",
+  "runId": "t107-plan-audit",
+  "mode": "plan/dry-run/list/preflight/self-test + stage-B live executor (--execute; PRELIMINARY/NOT_FINAL unless stage C final RC)",
+  "matrixRevision": "r161-echo-oracle-plan-a-20261221",
+  "oracleRuling": {
+    "task": "t106",
+    "date": "2026-12-21",
+    "path": "docs/reviews/java-diff-echo-oracle-se-ruling.md",
+    "sha256": "8818419d2630546b897830b98091d568750295f7f0425ce32e073b9bd0bf8cdc",
+    "decision": "Plan A: only JD-M-02/JD-B-02/JD-B-05 remove raw echo body_sha256 from compare; stable semantic facts remain; ALLOWED_DIFFERENCES stays 8; evaluate_case unchanged"
+  },
+  "summary": {
+    "schema": "httpx.java-diff-matrix.v1",
+    "requirement": "R-161",
+    "matrixId": "R-161 / JD-01\u2026JD-05 \u00b7 Java \u5dee\u5206 E2E\uff0845 \u4f8b\uff1aJD-M/P/S/H/B/SSE/CONC/ERR/MULTI\uff1b\u4e0d\u5360\u7528 R-01\u2026R-160 \u7f16\u53f7\uff09",
+    "totalCases": 45,
+    "categories": {
+      "methods": 6,
+      "path": 5,
+      "status": 5,
+      "headers": 7,
+      "bodies": 7,
+      "sse": 5,
+      "concurrency": 2,
+      "target-errors": 5,
+      "multi-client": 3
+    },
+    "drivers": {
+      "http": 30,
+      "sse": 5,
+      "http_parallel": 2,
+      "target_error": 5,
+      "multi_client": 3
+    },
+    "jdItems": [
+      "JD-01",
+      "JD-02",
+      "JD-03",
+      "JD-04",
+      "JD-05"
+    ],
+    "acceptanceCriteria": [
+      "AC-161.1",
+      "AC-161.2",
+      "AC-161.3"
+    ],
+    "jdCoverage": [
+      {
+        "jd": "JD-01",
+        "title": "\u57fa\u7ebf\u4e0e\u53ea\u8bfb\u9694\u79bb",
+        "coveredBy": [
+          "run metadata/hashes\uff08origin HEAD\u3001Java \u526f\u672c commit\u3001Rust \u4e8c\u8fdb\u5236/web out SHA-256\u3001\u73af\u5883\u7248\u672c\uff09",
+          "\u9694\u79bb\u590d\u5236/\u4e34\u65f6\u76ee\u5f55\u6784\u5efa\u8fd0\u884c/finally \u6e05\u7406/origin \u524d\u540e git \u6821\u9a8c\uff08origin_guard\uff09"
+        ],
+        "ac": [
+          "AC-161.3"
+        ]
+      },
+      {
+        "jd": "JD-02",
+        "title": "\u5bf9\u6bd4\u7ef4\u5ea6\uff08\u81f3\u5c11\u8986\u76d6\uff09",
+        "coveredBy": [
+          "JD-M \u65b9\u6cd5",
+          "JD-P \u8def\u5f84/\u67e5\u8be2/\u7f16\u7801",
+          "JD-S \u72b6\u6001\u7801",
+          "JD-H \u5927\u5c0f\u5199/\u91cd\u590d/hop-by-hop \u5934",
+          "JD-B \u8bf7\u6c42/\u54cd\u5e94\u4f53\uff08\u7a7a\u4f53/HEAD/204/404/8MiB/gzip\uff09",
+          "JD-SSE \u987a\u5e8f/\u65f6\u5ef6/\u7ed3\u675f/\u4e2d\u65ad",
+          "JD-CONC \u5e76\u53d1",
+          "JD-ERR \u76ee\u6807\u9519\u8bef/\u8d85\u65f6/\u4e2d\u9014\u65ad\u5f00",
+          "JD-MULTI \u591a\u5ba2\u6237\u7aef/\u65ad\u8fde\u91cd\u8fde"
+        ],
+        "ac": [
+          "AC-161.1",
+          "AC-161.2"
+        ]
+      },
+      {
+        "jd": "JD-03",
+        "title": "\u7ed3\u679c\u5206\u7ea7\u4e0e\u5224\u5b9a",
+        "coveredBy": [
+          "evaluate_case()\uff1aCONSISTENT / INTENTIONAL_DIFFERENCE / REGRESSION\uff1bNOT_RUN/BLOCKED(ENV) \u4e0d\u8ba1\u901a\u8fc7",
+          "8 \u4e2a\u53ef\u89c2\u5bdf\u5dee\u5f02\u7801 + 4 \u4e2a new-only \u589e\u5f3a\u7801\u4e3a\u6279\u51c6\u5019\u9009\u96c6\uff1b\u672a\u5217\u5165\u5373 REGRESSION\uff0c\u65b0\u589e\u987b SE \u8bc4\u4f30 + PM \u4e66\u9762\u8bb0\u5f55"
+        ],
+        "ac": [
+          "AC-161.2"
+        ]
+      },
+      {
+        "jd": "JD-04",
+        "title": "\u4ea7\u7269\u4e0e\u9010\u9879\u5bf9\u6bd4\u8868",
+        "coveredBy": [
+          "docs/reports/java-diff-e2e-report.md \u6a21\u677f\uff08\u9010\u9879\u5bf9\u6bd4\u8868/\u5143\u6570\u636e\u54c8\u5e0c/\u5dee\u5f02\u89e3\u91ca/\u8bc1\u636e\u8def\u5f84+SHA-256/origin \u672a\u6539/\u6b8b\u4f59\u98ce\u9669\uff09",
+          "\u8bc1\u636e\u5f52\u6863 docs/reviews/evidence/java-diff/<run-id>/ \u6216 tests/artifacts/<run-id>/java-diff/"
+        ],
+        "ac": [
+          "AC-161.1",
+          "AC-161.3"
+        ]
+      },
+      {
+        "jd": "JD-05",
+        "title": "\u6700\u7ec8\u9a8c\u6536\u5f3a\u5236\u95e8\u7981",
+        "coveredBy": [
+          "\u6700\u7ec8\u9a8c\u6536 = \u4e09\u7b7e\u9f50\u5168\uff08SE/TSE/PM\uff1bdocs/reviews/final-signoff.md\uff09+ Java \u5dee\u5206 E2E \u62a5\u544a\u65e0 REGRESSION\u3001\u65e0 NOT_RUN/BLOCKED\uff08\u5f3a\u5236\uff1b\u5b9e\u8dd1\u4e8e\u4ea7\u54c1\u4e8c\u8fdb\u5236\u5c31\u7eea\u540e\u7531 PM \u53e6\u6d3e\uff1b\u9664\u7528\u6237\u4e66\u9762\u8c41\u514d\u5e76\u8bb0\u5f55\u98ce\u9669\u5916\u4e0d\u5f97\u8df3\u8fc7\uff1b\u6ca1\u6709\u53ef\u8fd0\u884c Rust \u4ea7\u54c1\u524d\u4e0d\u5f97\u5ba3\u5e03\u5b8c\u6210\uff09"
+        ],
+        "ac": [
+          "AC-161.2"
+        ]
+      }
+    ],
+    "allowedDifferenceCodes": [
+      "NEW_DISCONNECT_WAIT",
+      "NEW_MULTI_CLIENT",
+      "OLD_ERROR_MAPPING_500",
+      "OLD_HEADER_POLICY",
+      "OLD_METHOD_REJECTION",
+      "OLD_PATH_DECODING",
+      "OLD_SSE_ABORT_SEMANTICS",
+      "OLD_SSE_CONTENT_TYPE_CASE"
+    ],
+    "newOnlyEnhancementCodes": [
+      "NEW_ADMIN_UI",
+      "NEW_CONFIG_HOT_RELOAD",
+      "NEW_LOGIN_BAN",
+      "NEW_METRICS_AUDIT"
+    ],
+    "infoOnlyCount": 9
+  },
+  "r161": {
+    "requirement": "R-161",
+    "jdItems": [
+      "JD-01",
+      "JD-02",
+      "JD-03",
+      "JD-04",
+      "JD-05"
+    ],
+    "acceptanceCriteria": [
+      "AC-161.1",
+      "AC-161.2",
+      "AC-161.3"
+    ],
+    "authority": "docs/requirements.md v1.1 \u00a79.1\uff08R-161/JD-01\u2026JD-05/AC-161.1\u2013AC-161.3\uff09",
+    "wbs": "docs/wbs-wave2.md v1.2 \u00b7 WP-TSE-JAVADIFF",
+    "scopeNote": "R-161 \u4e3a\u552f\u4e00\u65b0\u589e\u9a8c\u6536\u8865\u5145 R\uff1bR-01\u2026R-160 \u7f16\u53f7/\u8bed\u4e49\u4e0e \u00a77 \u4e3b\u77e9\u9635/TC/\u4e3b\u8d23\u7edf\u8ba1\u4e0d\u53d8\uff08matrix_rows=160\u3001first_release_rows=144\u3001137 TC\u3001owners 29/70/61\uff09\u3002\u6ce8\u610f\uff1arequirements v1.1 \u5df2\u542b R-161\uff083 AC\uff09\uff0c\u672a\u6539\u52a8\u7684 check_matrix.py \u5f53\u524d\u8f93\u51fa requirements=161/first_release=145/P0=63/ac_total=487\uff08COVERAGE: OK\uff09\uff1bselftest.py::test_check_matrix \u65e7\u65ad\u8a00 acTotal=484 \u56e0\u6b64\u5f53\u524d\u5931\u8d25 1 \u9879\uff08487 != 484\uff09\uff0ct46 inScope \u672a\u542b\u8be5\u6587\u4ef6\uff0c\u5df2\u62a5 PM/SE \u53e6\u6d3e\u5c0f\u4fee\u66f4\u65b0\u671f\u671b\u3002JD-* \u7528\u4f8b\u6620\u5c04 R-161 + JD-01\u2026JD-05 + AC-161.1\u2013AC-161.3\u3002",
+    "jdCoverage": [
+      {
+        "jd": "JD-01",
+        "title": "\u57fa\u7ebf\u4e0e\u53ea\u8bfb\u9694\u79bb",
+        "coveredBy": [
+          "run metadata/hashes\uff08origin HEAD\u3001Java \u526f\u672c commit\u3001Rust \u4e8c\u8fdb\u5236/web out SHA-256\u3001\u73af\u5883\u7248\u672c\uff09",
+          "\u9694\u79bb\u590d\u5236/\u4e34\u65f6\u76ee\u5f55\u6784\u5efa\u8fd0\u884c/finally \u6e05\u7406/origin \u524d\u540e git \u6821\u9a8c\uff08origin_guard\uff09"
+        ],
+        "ac": [
+          "AC-161.3"
+        ]
+      },
+      {
+        "jd": "JD-02",
+        "title": "\u5bf9\u6bd4\u7ef4\u5ea6\uff08\u81f3\u5c11\u8986\u76d6\uff09",
+        "coveredBy": [
+          "JD-M \u65b9\u6cd5",
+          "JD-P \u8def\u5f84/\u67e5\u8be2/\u7f16\u7801",
+          "JD-S \u72b6\u6001\u7801",
+          "JD-H \u5927\u5c0f\u5199/\u91cd\u590d/hop-by-hop \u5934",
+          "JD-B \u8bf7\u6c42/\u54cd\u5e94\u4f53\uff08\u7a7a\u4f53/HEAD/204/404/8MiB/gzip\uff09",
+          "JD-SSE \u987a\u5e8f/\u65f6\u5ef6/\u7ed3\u675f/\u4e2d\u65ad",
+          "JD-CONC \u5e76\u53d1",
+          "JD-ERR \u76ee\u6807\u9519\u8bef/\u8d85\u65f6/\u4e2d\u9014\u65ad\u5f00",
+          "JD-MULTI \u591a\u5ba2\u6237\u7aef/\u65ad\u8fde\u91cd\u8fde"
+        ],
+        "ac": [
+          "AC-161.1",
+          "AC-161.2"
+        ]
+      },
+      {
+        "jd": "JD-03",
+        "title": "\u7ed3\u679c\u5206\u7ea7\u4e0e\u5224\u5b9a",
+        "coveredBy": [
+          "evaluate_case()\uff1aCONSISTENT / INTENTIONAL_DIFFERENCE / REGRESSION\uff1bNOT_RUN/BLOCKED(ENV) \u4e0d\u8ba1\u901a\u8fc7",
+          "8 \u4e2a\u53ef\u89c2\u5bdf\u5dee\u5f02\u7801 + 4 \u4e2a new-only \u589e\u5f3a\u7801\u4e3a\u6279\u51c6\u5019\u9009\u96c6\uff1b\u672a\u5217\u5165\u5373 REGRESSION\uff0c\u65b0\u589e\u987b SE \u8bc4\u4f30 + PM \u4e66\u9762\u8bb0\u5f55"
+        ],
+        "ac": [
+          "AC-161.2"
+        ]
+      },
+      {
+        "jd": "JD-04",
+        "title": "\u4ea7\u7269\u4e0e\u9010\u9879\u5bf9\u6bd4\u8868",
+        "coveredBy": [
+          "docs/reports/java-diff-e2e-report.md \u6a21\u677f\uff08\u9010\u9879\u5bf9\u6bd4\u8868/\u5143\u6570\u636e\u54c8\u5e0c/\u5dee\u5f02\u89e3\u91ca/\u8bc1\u636e\u8def\u5f84+SHA-256/origin \u672a\u6539/\u6b8b\u4f59\u98ce\u9669\uff09",
+          "\u8bc1\u636e\u5f52\u6863 docs/reviews/evidence/java-diff/<run-id>/ \u6216 tests/artifacts/<run-id>/java-diff/"
+        ],
+        "ac": [
+          "AC-161.1",
+          "AC-161.3"
+        ]
+      },
+      {
+        "jd": "JD-05",
+        "title": "\u6700\u7ec8\u9a8c\u6536\u5f3a\u5236\u95e8\u7981",
+        "coveredBy": [
+          "\u6700\u7ec8\u9a8c\u6536 = \u4e09\u7b7e\u9f50\u5168\uff08SE/TSE/PM\uff1bdocs/reviews/final-signoff.md\uff09+ Java \u5dee\u5206 E2E \u62a5\u544a\u65e0 REGRESSION\u3001\u65e0 NOT_RUN/BLOCKED\uff08\u5f3a\u5236\uff1b\u5b9e\u8dd1\u4e8e\u4ea7\u54c1\u4e8c\u8fdb\u5236\u5c31\u7eea\u540e\u7531 PM \u53e6\u6d3e\uff1b\u9664\u7528\u6237\u4e66\u9762\u8c41\u514d\u5e76\u8bb0\u5f55\u98ce\u9669\u5916\u4e0d\u5f97\u8df3\u8fc7\uff1b\u6ca1\u6709\u53ef\u8fd0\u884c Rust \u4ea7\u54c1\u524d\u4e0d\u5f97\u5ba3\u5e03\u5b8c\u6210\uff09"
+        ],
+        "ac": [
+          "AC-161.2"
+        ]
+      }
+    ]
+  },
+  "isolation": [
+    "origin/ \u53ea\u8bfb\uff1a\u4e0d\u5199\u5165/\u4e0d\u8fd0\u884c\u6784\u5efa\uff1b\u5148\u590d\u5236\u5230 %TEMP%/httpx-java-diff-<run>/java-origin\uff08\u6392\u9664 .git/.gradle/build\uff09",
+    "Java\uff1a\u4e34\u65f6\u526f\u672c\u5185\u7531 keytool \u751f\u6210\u6d4b\u8bd5 keystore.jks\uff08alias httpProxyCert/storepass changeit\uff09\uff0c\u5199\u7a7a ip-whitelist.txt \u4e0e\u663e\u5f0f compression-level.txt\uff1bGRADLE_USER_HOME \u6307\u5411\u4e34\u65f6\u76ee\u5f55\uff1bgradle --no-daemon \u6784\u5efa/\u8fd0\u884c\uff1bcwd=\u4e34\u65f6\u526f\u672c",
+    "Java \u6808\uff1ajava -jar <temp>/build/libs/<jar> server <httpsPort> <tcpPort> + client 127.0.0.1:<tcpPort> http 127.0.0.1:<targetPort>\uff08Server \u542f\u52a8\u65f6\u7b49\u5f85\u9996\u4e2a\u96a7\u9053\u8fde\u63a5\uff0c\u5148\u8d77 server \u518d\u8d77 client\uff0c\u8f6e\u8be2 HTTPS \u5c31\u7eea\uff09",
+    "Rust \u6808\uff1ahttpx-server\uff08\u72ec\u7acb dataDir/\u52a8\u6001 adminPort\uff09\u7ecf\u7ba1\u7406 API \u521b\u5efa\u5e76\u542f\u52a8\u5b9e\u4f8b\uff08targetHost=127.0.0.1/targetPort=<MockTarget>\uff09\uff0chttpx-client \u8fde\u63a5\u5b9e\u4f8b tunnelPort\uff1b\u4e0d\u8de8\u7248\u672c\u4e92\u901a\uff08v2 vs v3 \u6709\u610f\u4e0d\u517c\u5bb9\uff0cR-145\uff09",
+    "\u76ee\u6807\uff1atests/fixtures/mock_target.py\uff08\u540c\u4e00\u5939\u5177/\u8def\u7531\uff1b\u6bcf\u4f8b\u524d target.reset() \u6216\u5404\u6808\u72ec\u7acb\u540c\u914d\u7f6e MockTarget\uff09",
+    "\u6e05\u7406\uff1afinally \u7ec8\u6b62 Java/Rust \u5b50\u8fdb\u7a0b\u6811\u3001\u5173\u95ed MockTarget\u3001\u5220\u9664\u4e34\u65f6\u526f\u672c/\u7f13\u5b58/keystore\uff1b--keep \u4ec5\u8c03\u8bd5\u5e76\u6253\u5370\u624b\u5de5\u6e05\u7406\u8def\u5f84\uff1borigin \u524d\u540e git status/diff + origin_guard \u6838\u9a8c"
+  ],
+  "executionPhases": [
+    "0 \u9884\u68c0\uff1ajava/keytool/gradle\uff08\u6216 gradlew\uff09\u3001Rust httpx-server/httpx-client\u3001MockTarget\u3001origin git \u5e72\u51c0\uff1b\u7f3a\u5931 \u2192 \u5168\u4f8b NOT_RUN/BLOCKED(ENV)\u3001exit 2\uff08\u4e0d\u5f97\u8bb0 PASS\uff09",
+    "1 \u590d\u5236 origin \u5230\u4e34\u65f6\u5de5\u4f5c\u76ee\u5f55\u5e76\u8bb0\u5f55\u6e05\u5355/\u54c8\u5e0c\uff1borigin \u4fdd\u6301\u53ea\u8bfb",
+    "2 \u4e34\u65f6\u526f\u672c\u5185 keytool \u751f\u6210\u6d4b\u8bd5 keystore + \u5199\u6d4b\u8bd5\u914d\u7f6e\uff1bgradle --no-daemon --no-build-cache \u6784\u5efa jar\uff08\u65e5\u5fd7\u5165 evidence\uff09",
+    "3 \u542f\u52a8\u5171\u4eab MockTarget \u4e0e Java \u6808\uff08server+client\uff09\uff0c\u7b49\u5f85 HTTPS \u5165\u53e3\u5c31\u7eea",
+    "4 \u542f\u52a8 Rust \u6808\uff08start_server + AdminApi \u767b\u5f55/\u521b\u5efa/\u542f\u52a8\u5b9e\u4f8b + start_client\uff09\uff0c\u7b49\u5f85 connectedClients>=1",
+    "5 \u9010\u4f8b\u6267\u884c\u2460\u540c\u4e00 HTTP/HTTPS \u5165\u53e3\u8bf7\u6c42\u5f62\u6001\uff08origin-form\uff0cTLS \u5230\u4ee3\u7406\u5165\u53e3\uff09\u7ecf\u5404\u81ea\u6808\u5230\u540c\u4e00\u7c7b\u76ee\u6807\uff1b\u6309 driver \u91c7\u96c6 facts\uff08http/sse/http_parallel/target_error/multi_client\uff09\uff1b\u6bcf\u4f8b\u524d reset \u76ee\u6807/\u6e05\u7406\u4e34\u65f6\u72b6\u6001\uff1b\u4fdd\u5b58\u6bcf\u4f8b java/rust \u539f\u59cb\u54cd\u5e94\u6458\u8981\u5230 evidence",
+    "6 \u7528\u672c\u6587\u4ef6 evaluate_case() \u5206\u7ea7\u5e76\u751f\u6210 java-diff-results.json / java-diff-report.md\uff08\u9010\u9879\uff1a\u4e00\u81f4/\u6709\u610f\u5dee\u5f02/\u56de\u5f52 + \u539f\u56e0 + \u8bc1\u636e\u8def\u5f84\uff09",
+    "7 \u6e05\u7406 Java/Rust \u8fdb\u7a0b\u3001MockTarget\u3001\u4e34\u65f6\u526f\u672c/keystore/\u7f13\u5b58\uff1b\u6838\u5bf9 origin \u672a\u53d8\uff1b\u8f93\u51fa exit 0/1/2\uff080=\u65e0 REGRESSION \u4e14\u65e0 NOT_RUN/BLOCKED\uff1b1=\u5b58\u5728 REGRESSION\uff1b2=BLOCKED/NOT_RUN\uff09"
+  ],
+  "finalGate": "\u6700\u7ec8\u9a8c\u6536 = \u4e09\u7b7e\u9f50\u5168\uff08SE/TSE/PM\uff1bdocs/reviews/final-signoff.md\uff09+ Java \u5dee\u5206 E2E \u62a5\u544a\u65e0 REGRESSION\u3001\u65e0 NOT_RUN/BLOCKED\uff08\u5f3a\u5236\uff1b\u5b9e\u8dd1\u4e8e\u4ea7\u54c1\u4e8c\u8fdb\u5236\u5c31\u7eea\u540e\u7531 PM \u53e6\u6d3e\uff1b\u9664\u7528\u6237\u4e66\u9762\u8c41\u514d\u5e76\u8bb0\u5f55\u98ce\u9669\u5916\u4e0d\u5f97\u8df3\u8fc7\uff1b\u6ca1\u6709\u53ef\u8fd0\u884c Rust \u4ea7\u54c1\u524d\u4e0d\u5f97\u5ba3\u5e03\u5b8c\u6210\uff09",
+  "gate": "\u6700\u7ec8\u9a8c\u6536 = \u4e09\u7b7e\u9f50\u5168\uff08SE/TSE/PM\uff1bdocs/reviews/final-signoff.md\uff09+ Java \u5dee\u5206 E2E \u62a5\u544a\u65e0 REGRESSION\u3001\u65e0 NOT_RUN/BLOCKED\uff08\u5f3a\u5236\uff1b\u5b9e\u8dd1\u4e8e\u4ea7\u54c1\u4e8c\u8fdb\u5236\u5c31\u7eea\u540e\u7531 PM \u53e6\u6d3e\uff1b\u9664\u7528\u6237\u4e66\u9762\u8c41\u514d\u5e76\u8bb0\u5f55\u98ce\u9669\u5916\u4e0d\u5f97\u8df3\u8fc7\uff1b\u6ca1\u6709\u53ef\u8fd0\u884c Rust \u4ea7\u54c1\u524d\u4e0d\u5f97\u5ba3\u5e03\u5b8c\u6210\uff09",
+  "notRunPolicy": "NOT_RUN/BLOCKED(ENV) \u6c38\u4e0d\u8ba1 PASS\uff1bJava \u57fa\u7ebf\u81ea\u8eab\u65e0\u6cd5\u6784\u5efa/\u542f\u52a8\u987b\u8bb0\u4e3a BLOCKED(ENV) \u5e76\u62a5 PM/SE\uff0c\u4e0d\u5f97\u4ee5 Rust \u7ed3\u679c\u4ee3\u66ff\u5dee\u5206\u7ed3\u8bba",
+  "expectedExitCodes": {
+    "0": "\u5168\u90e8 CONSISTENT \u6216 INTENTIONAL_DIFFERENCE\uff08Rust \u5747\u6ee1\u8db3 rust_expect\uff09",
+    "1": "\u4efb\u4e00 REGRESSION",
+    "2": "BLOCKED(ENV)/NOT_RUN\uff08\u542b Rust \u4e8c\u8fdb\u5236\u672a\u5c31\u7eea\uff09"
+  },
+  "preflight": {
+    "schema": "httpx.java-diff-matrix.v1",
+    "checkedAt": "2026-12-21T06:39:30Z",
+    "checks": {
+      "origin_dir": {
+        "path": "D:\\proxy\\origin",
+        "exists": true
+      },
+      "java": {
+        "on_path": true,
+        "path": "C:\\Users\\44380\\.jdks\\graalvm-jdk-21.0.8\\bin\\java.EXE"
+      },
+      "keytool": {
+        "on_path": true,
+        "path": "C:\\Users\\44380\\.jdks\\graalvm-jdk-21.0.8\\bin\\keytool.EXE"
+      },
+      "gradle": {
+        "on_path": true,
+        "path": "D:\\user\\application\\gradle9\\gradle-9.0.0\\bin\\gradle.BAT"
+      },
+      "JAVA_HOME": "C:\\Users\\44380\\.jdks\\graalvm-jdk-21.0.8",
+      "origin_gradlew": true,
+      "rust_server_bin": {
+        "path": "D:\\proxy\\new\\target\\release\\httpx-server.exe",
+        "exists": true
+      },
+      "rust_client_bin": {
+        "path": "D:\\proxy\\new\\target\\release\\httpx-client.exe",
+        "exists": true
+      },
+      "mock_target": {
+        "path": "D:\\proxy\\new\\tests\\fixtures\\mock_target.py",
+        "exists": true
+      },
+      "java_toolchain_ready": true,
+      "rust_binaries_present": true,
+      "executor_available": true,
+      "execution_ready": true
+    },
+    "ready": true,
+    "hints": [
+      "stage B \u5df2\u5b9e\u73b0 --execute \u771f\u5b9e\u53cc\u6808\u9a71\u52a8\uff08tests/acceptance/java_diff_runner.py\uff09\uff1b--execute \u8f93\u51fa PRELIMINARY/NOT_FINAL\uff0c\u6b63\u5f0f R-161 \u7ed3\u8bba\u987b\u7531\u9636\u6bb5 C \u5728 WP-11 \u6700\u7ec8\u7b7e\u6536\u6784\u5efa/\u6700\u7ec8 RC \u4e0a\u91cd\u8dd1 45 \u4f8b\u5e76\u51fa\u6b63\u5f0f\u62a5\u544a",
+      "Rust \u4e8c\u8fdb\u5236\u6587\u4ef6\u5b58\u5728\uff0c\u4f46\u672c\u9aa8\u67b6\u4e0d\u636e\u6b64\u8ba4\u5b9a\u4ea7\u54c1\u5c31\u7eea\uff08\u53ef\u80fd\u662f WP-00 \u6869\uff09\uff1b\u5b9e\u8dd1\u4efb\u52a1\u987b\u5148\u786e\u8ba4\u4ea7\u54c1\u5b9e\u73b0\u5e76\u542f\u7528\u9a71\u52a8"
+    ]
+  },
+  "infoOnly": [
+    {
+      "code": "NEW_ADMIN_UI",
+      "feature": "\u7ba1\u7406\u524d\u7aef\uff08Next.js \u603b\u89c8/\u5b9e\u4f8b/\u914d\u7f6e/\u6307\u6807/\u65e5\u5fd7/\u5ba1\u8ba1/\u5c01\u7981\u9875\u9762\uff09\u4e0e\u5b9e\u4f8b\u7ba1\u7406 API",
+      "disposition": "\u65e7\u7248\u65e0\u7ba1\u7406\u524d\u7aef/\u5b9e\u4f8b\u7ba1\u7406\uff1bnew-only \u589e\u5f3a\uff0c\u53ea\u4f5c\u8bf4\u660e\u3001\u4e0d\u6bd4\u8f83\u3001\u4e0d\u4f5c\u56de\u5f52\uff08\u4e0d\u5f97\u8bef\u62a5\uff09"
+    },
+    {
+      "code": "NEW_LOGIN_BAN",
+      "feature": "\u516c\u7f51 HTTPS \u7ba1\u7406\u5165\u53e3 + \u767b\u5f55/\u4f1a\u8bdd Cookie/CSRF/401/429 \u63d0\u793a",
+      "disposition": "\u65e7\u7248\u65e0\u767b\u5f55\uff1bnew-only \u589e\u5f3a\uff0c\u53ea\u4f5c\u8bf4\u660e\u3001\u4e0d\u6bd4\u8f83\u3001\u4e0d\u4f5c\u56de\u5f52\uff08\u4e0d\u5f97\u8bef\u62a5\uff09"
+    },
+    {
+      "code": "NEW_LOGIN_BAN",
+      "feature": "\u6309\u6765\u6e90 IP \u9012\u589e\u5c01\u7981\u3001bans.json \u539f\u5b50\u6301\u4e45\u5316\u4e0e\u76d1\u63a7\u70ed\u52a0\u8f7d",
+      "disposition": "\u65e7\u7248\u4ec5 ip-whitelist.txt\uff1bnew-only \u589e\u5f3a/\u65b0\u8bed\u4e49\uff0c\u53ea\u4f5c\u8bf4\u660e\u3001\u4e0d\u6bd4\u8f83\u3001\u4e0d\u4f5c\u56de\u5f52\uff08\u4e0d\u5f97\u8bef\u62a5\uff09"
+    },
+    {
+      "code": "NEW_CONFIG_HOT_RELOAD",
+      "feature": "\u670d\u52a1\u7aef 15 \u53ef\u5199 + 4 \u53ea\u8bfb\u914d\u7f6e\u9879\u3001API/\u524d\u7aef\u5168\u91cf\u53ef\u7ba1\u53ca\u70ed/\u91cd\u542f\u8bed\u4e49\u3001\u5b9e\u4f8b\u70ed\u5b57\u6bb5\u53ef\u6539",
+      "disposition": "\u65e7\u7248\u4e3a\u6587\u4ef6\u914d\u7f6e\uff1bnew-only \u589e\u5f3a\uff0c\u53ea\u4f5c\u8bf4\u660e\u3001\u4e0d\u6bd4\u8f83\u3001\u4e0d\u4f5c\u56de\u5f52\uff08\u4e0d\u5f97\u8bef\u62a5\uff09"
+    },
+    {
+      "code": "NEW_ADMIN_UI",
+      "feature": "\u5b9e\u4f8b\u7ba1\u7406 API/Create-Start-Stop-Delete/Restart \u81ea\u52a8\u6062\u590d/\u4ee4\u724c\u8f6e\u6362",
+      "disposition": "\u65e7\u7248\u56fa\u5b9a\u5355\u5b9e\u4f8b\u8fdb\u7a0b\uff1bnew-only \u589e\u5f3a\uff0c\u53ea\u4f5c\u8bf4\u660e\u3001\u4e0d\u6bd4\u8f83\u3001\u4e0d\u4f5c\u56de\u5f52\uff08\u4e0d\u5f97\u8bef\u62a5\uff09"
+    },
+    {
+      "code": "NEW_METRICS_AUDIT",
+      "feature": "\u6307\u6807\u5feb\u7167/totals/gaugePeaks/\u5ef6\u8fdf\u76f4\u65b9\u56fe/SQLite \u5386\u53f2\u8d8b\u52bf",
+      "disposition": "\u65e7\u7248 metrics.log/SQLite \u7ed3\u6784\u4e0d\u540c\uff1bnew-only \u589e\u5f3a\uff0c\u53ea\u4f5c\u8bf4\u660e\u3001\u4e0d\u6bd4\u8f83\u3001\u4e0d\u4f5c\u56de\u5f52\uff08\u4e0d\u5f97\u8bef\u62a5\uff09"
+    },
+    {
+      "code": "NEW_METRICS_AUDIT",
+      "feature": "\u65e5\u5fd7/\u5ba1\u8ba1\u67e5\u8be2\u4e0e\u9875\u9762\u3001\u8131\u654f\u4e0e\u4fdd\u7559\u7b56\u7565",
+      "disposition": "\u65e7\u7248\u65e0\u5ba1\u8ba1\u9875\u9762\uff1bnew-only \u589e\u5f3a\uff0c\u53ea\u4f5c\u8bf4\u660e\u3001\u4e0d\u6bd4\u8f83\u3001\u4e0d\u4f5c\u56de\u5f52\uff08\u4e0d\u5f97\u8bef\u62a5\uff09"
+    },
+    {
+      "code": "",
+      "feature": "\u591a\u5ba2\u6237\u7aef\u5e76\u53d1\u5206\u53d1\u4e0e\u65ad\u8fde\u7b49\u5f85\u65b0\u5ba2\u6237\u7aef\uff08R-57/R-62/R-63/R-64\uff09",
+      "disposition": "\u5728 JD-MULTI \u4e2d\u4f5c\u4e3a\u6709\u610f\u6539\u8fdb\u5bf9\u6bd4\uff08NEW_MULTI_CLIENT/NEW_DISCONNECT_WAIT\uff09\uff1b\u5176\u4f59\u7ec6\u7c92\u5ea6\u6307\u6807\u4e0d\u6bd4\u8f83\u3001\u4e0d\u4f5c\u56de\u5f52"
+    },
+    {
+      "code": "",
+      "feature": "\u65e7 Java v2 \u96a7\u9053\u534f\u8bae\u4e92\u64cd\u4f5c/\u65e7\u914d\u7f6e\u8fc1\u79fb",
+      "disposition": "\u660e\u786e\u975e\u76ee\u6807\uff08R-145\uff09\uff1a\u4e0d\u540c\u7248\u672c\u4e0d\u4e92\u901a\uff1b\u4e0d\u6bd4\u8f83\u3001\u4e0d\u4f5c\u56de\u5f52\uff1b\u5404\u6808\u53ea\u4e0e\u81ea\u8eab\u7248\u672c\u914d\u5bf9"
+    }
+  ],
+  "allowedDifferences": [
+    {
+      "code": "OLD_ERROR_MAPPING_500",
+      "reason": "\u65e7 Java \u76ee\u6807\u5931\u8d25\u7edf\u4e00 500 \u7a7a\u4f53\uff1bRust \u6309 R-82/api-contract \u6620\u5c04 502\uff08\u8fde\u63a5/\u8bfb\u5931\u8d25\uff09\u6216 504\uff08\u8d85\u65f6\uff09\uff0c\u5c5e\u6709\u610f\u6539\u8fdb",
+      "use": "\u5019\u9009\uff1a\u4ec5\u5f53\u5b9e\u6d4b\u5dee\u5f02\u771f\u5b9e\u5b58\u5728\u3001\u9644\u8bbe\u8ba1\u4f9d\u636e(R/K/\u00a7)+\u8bc1\u636e\u4e14 Rust \u6ee1\u8db3\u5408\u7ea6\u65f6\u8bb0 INTENTIONAL_DIFFERENCE\uff1b\u5b9e\u6d4b\u4e00\u81f4\u5219\u8bb0 CONSISTENT\uff1b\u672a\u5217\u5165\u4e14\u672a\u83b7\u4e66\u9762\u8ba4\u53ef\u4e00\u5f8b REGRESSION"
+    },
+    {
+      "code": "OLD_METHOD_REJECTION",
+      "reason": "\u65e7 Java \u5bf9\u672a\u77e5/\u975e\u767d\u540d\u5355\u65b9\u6cd5\u629b\u9519\u6216\u65e0 HTTP \u54cd\u5e94\uff1bRust \u6309 R-68 \u8fd4\u56de 405\uff0c\u5c5e\u6709\u610f\u6539\u8fdb",
+      "use": "\u5019\u9009\uff1a\u4ec5\u5f53\u5b9e\u6d4b\u5dee\u5f02\u771f\u5b9e\u5b58\u5728\u3001\u9644\u8bbe\u8ba1\u4f9d\u636e(R/K/\u00a7)+\u8bc1\u636e\u4e14 Rust \u6ee1\u8db3\u5408\u7ea6\u65f6\u8bb0 INTENTIONAL_DIFFERENCE\uff1b\u5b9e\u6d4b\u4e00\u81f4\u5219\u8bb0 CONSISTENT\uff1b\u672a\u5217\u5165\u4e14\u672a\u83b7\u4e66\u9762\u8ba4\u53ef\u4e00\u5f8b REGRESSION"
+    },
+    {
+      "code": "OLD_PATH_DECODING",
+      "reason": "\u65e7 Java \u7528 getRequestURI().getPath() \u89e3\u7801/\u89c4\u8303\u5316\u8bf7\u6c42\u8def\u5f84\uff1bRust \u6309 R-67 \u4fdd\u7559 raw target\uff08%xx\u3001\u70b9\u6bb5\u3001//\uff09\u4fdd\u771f\uff0c\u5c5e\u6709\u610f\u6539\u8fdb",
+      "use": "\u5019\u9009\uff1a\u4ec5\u5f53\u5b9e\u6d4b\u5dee\u5f02\u771f\u5b9e\u5b58\u5728\u3001\u9644\u8bbe\u8ba1\u4f9d\u636e(R/K/\u00a7)+\u8bc1\u636e\u4e14 Rust \u6ee1\u8db3\u5408\u7ea6\u65f6\u8bb0 INTENTIONAL_DIFFERENCE\uff1b\u5b9e\u6d4b\u4e00\u81f4\u5219\u8bb0 CONSISTENT\uff1b\u672a\u5217\u5165\u4e14\u672a\u83b7\u4e66\u9762\u8ba4\u53ef\u4e00\u5f8b REGRESSION"
+    },
+    {
+      "code": "OLD_HEADER_POLICY",
+      "reason": "\u65e7 Java \u56fa\u5b9a\u5934\u8fc7\u6ee4\u5217\u8868\uff1bRust \u6309 R-70/R-71 \u8fc7\u6ee4 Connection \u9010\u9879 hop-by-hop \u5934\uff08X-Remove/Keep-Alive/Upgrade/Proxy-Authenticate \u7b49\uff09\u5e76\u4fdd\u7559\u7aef\u5230\u7aef\u5934\uff0c\u5c5e\u6709\u610f\u6539\u8fdb",
+      "use": "\u5019\u9009\uff1a\u4ec5\u5f53\u5b9e\u6d4b\u5dee\u5f02\u771f\u5b9e\u5b58\u5728\u3001\u9644\u8bbe\u8ba1\u4f9d\u636e(R/K/\u00a7)+\u8bc1\u636e\u4e14 Rust \u6ee1\u8db3\u5408\u7ea6\u65f6\u8bb0 INTENTIONAL_DIFFERENCE\uff1b\u5b9e\u6d4b\u4e00\u81f4\u5219\u8bb0 CONSISTENT\uff1b\u672a\u5217\u5165\u4e14\u672a\u83b7\u4e66\u9762\u8ba4\u53ef\u4e00\u5f8b REGRESSION"
+    },
+    {
+      "code": "OLD_SSE_CONTENT_TYPE_CASE",
+      "reason": "\u65e7 Java \u5bf9 SSE \u7684 Content-Type \u5224\u5b9a\u5927\u5c0f\u5199\u654f\u611f\uff1bRust \u6309 R-75 \u5927\u5c0f\u5199\u4e0d\u654f\u611f\u5e76\u53ca\u65f6\u6d41\u5f0f\u4e0b\u53d1\uff0c\u5c5e\u6709\u610f\u6539\u8fdb",
+      "use": "\u5019\u9009\uff1a\u4ec5\u5f53\u5b9e\u6d4b\u5dee\u5f02\u771f\u5b9e\u5b58\u5728\u3001\u9644\u8bbe\u8ba1\u4f9d\u636e(R/K/\u00a7)+\u8bc1\u636e\u4e14 Rust \u6ee1\u8db3\u5408\u7ea6\u65f6\u8bb0 INTENTIONAL_DIFFERENCE\uff1b\u5b9e\u6d4b\u4e00\u81f4\u5219\u8bb0 CONSISTENT\uff1b\u672a\u5217\u5165\u4e14\u672a\u83b7\u4e66\u9762\u8ba4\u53ef\u4e00\u5f8b REGRESSION"
+    },
+    {
+      "code": "OLD_SSE_ABORT_SEMANTICS",
+      "reason": "\u65e7 Java \u5bf9 SSE \u4e2d\u65ad/\u53d6\u6d88\u7684\u4f20\u64ad\u4e0e\u6536\u5c3e\u8bed\u4e49\u4e0e Rust \u65b0\u5951\u7ea6\uff08R-77/R-78\uff09\u4e0d\u540c\uff1b\u4ee5 Rust \u5408\u7ea6\u4e0e\u5408\u7406\u6027\u6d4b\u8bd5\u4e3a\u51c6\uff0c\u8bb0\u5f55\u4e3a\u6709\u610f\u5dee\u5f02",
+      "use": "\u5019\u9009\uff1a\u4ec5\u5f53\u5b9e\u6d4b\u5dee\u5f02\u771f\u5b9e\u5b58\u5728\u3001\u9644\u8bbe\u8ba1\u4f9d\u636e(R/K/\u00a7)+\u8bc1\u636e\u4e14 Rust \u6ee1\u8db3\u5408\u7ea6\u65f6\u8bb0 INTENTIONAL_DIFFERENCE\uff1b\u5b9e\u6d4b\u4e00\u81f4\u5219\u8bb0 CONSISTENT\uff1b\u672a\u5217\u5165\u4e14\u672a\u83b7\u4e66\u9762\u8ba4\u53ef\u4e00\u5f8b REGRESSION"
+    },
+    {
+      "code": "NEW_MULTI_CLIENT",
+      "reason": "\u65e7 Java \u4e3a\u5355\u96a7\u9053\u5355\u5ba2\u6237\u7aef\uff1bRust \u652f\u6301\u591a\u5ba2\u6237\u7aef\u8fde\u63a5\u4e0e\u5206\u53d1\uff08R-57/R-62\uff09\uff0c\u5c5e\u6709\u610f\u6539\u8fdb",
+      "use": "\u5019\u9009\uff1a\u4ec5\u5f53\u5b9e\u6d4b\u5dee\u5f02\u771f\u5b9e\u5b58\u5728\u3001\u9644\u8bbe\u8ba1\u4f9d\u636e(R/K/\u00a7)+\u8bc1\u636e\u4e14 Rust \u6ee1\u8db3\u5408\u7ea6\u65f6\u8bb0 INTENTIONAL_DIFFERENCE\uff1b\u5b9e\u6d4b\u4e00\u81f4\u5219\u8bb0 CONSISTENT\uff1b\u672a\u5217\u5165\u4e14\u672a\u83b7\u4e66\u9762\u8ba4\u53ef\u4e00\u5f8b REGRESSION"
+    },
+    {
+      "code": "NEW_DISCONNECT_WAIT",
+      "reason": "\u65e7 Java \u5ba2\u6237\u7aef\u65ad\u8fde\u540e\u670d\u52a1\u4e0d\u53ef\u7528/\u4e0d\u81ea\u52a8\u6062\u590d\uff1bRust \u5b9e\u4f8b\u4e0d\u9000\u51fa\u3001\u8bf7\u6c42 503 NO_CLIENT_CONNECTED \u7b49\u5f85\u5e76\u5728\u65b0\u5ba2\u6237\u7aef\u63a5\u5165\u540e\u6062\u590d\uff08R-62/R-63/R-64\uff09\uff0c\u5c5e\u6709\u610f\u6539\u8fdb",
+      "use": "\u5019\u9009\uff1a\u4ec5\u5f53\u5b9e\u6d4b\u5dee\u5f02\u771f\u5b9e\u5b58\u5728\u3001\u9644\u8bbe\u8ba1\u4f9d\u636e(R/K/\u00a7)+\u8bc1\u636e\u4e14 Rust \u6ee1\u8db3\u5408\u7ea6\u65f6\u8bb0 INTENTIONAL_DIFFERENCE\uff1b\u5b9e\u6d4b\u4e00\u81f4\u5219\u8bb0 CONSISTENT\uff1b\u672a\u5217\u5165\u4e14\u672a\u83b7\u4e66\u9762\u8ba4\u53ef\u4e00\u5f8b REGRESSION"
+    }
+  ],
+  "newOnlyEnhancements": [
+    {
+      "code": "NEW_ADMIN_UI",
+      "reason": "\u65b0\u589e\u7ba1\u7406\u524d\u7aef\uff08Next.js \u603b\u89c8/\u5b9e\u4f8b/\u914d\u7f6e/\u6307\u6807/\u65e5\u5fd7/\u5ba1\u8ba1/\u5c01\u7981\u9875\u9762\uff09\u4e0e\u5b9e\u4f8b\u7ba1\u7406 API\uff1b\u65e7\u7248\u4e0d\u5b58\u5728\uff0c\u53ea\u4f5c\u8bf4\u660e\u3001\u4e0d\u4f5c\u56de\u5f52",
+      "disposition": "new-only \u589e\u5f3a\uff1a\u53ea\u4f5c\u8bf4\u660e\u3001\u4e0d\u4f5c\u56de\u5f52\u3001\u4e0d\u5f97\u8bef\u62a5"
+    },
+    {
+      "code": "NEW_LOGIN_BAN",
+      "reason": "\u65b0\u589e\u516c\u7f51 HTTPS \u767b\u5f55/\u4f1a\u8bdd/CSRF/401/429 \u4e0e\u6309 IP \u9012\u589e\u5c01\u7981\u3001bans.json \u6301\u4e45\u5316/\u70ed\u52a0\u8f7d\uff1b\u65e7\u7248\u4e0d\u5b58\u5728\uff0c\u53ea\u4f5c\u8bf4\u660e\u3001\u4e0d\u4f5c\u56de\u5f52",
+      "disposition": "new-only \u589e\u5f3a\uff1a\u53ea\u4f5c\u8bf4\u660e\u3001\u4e0d\u4f5c\u56de\u5f52\u3001\u4e0d\u5f97\u8bef\u62a5"
+    },
+    {
+      "code": "NEW_CONFIG_HOT_RELOAD",
+      "reason": "\u65b0\u589e\u670d\u52a1\u7aef\u914d\u7f6e\u5168\u91cf\u53ef\u7ba1/\u70ed\u751f\u6548\u4e0e\u91cd\u542f\u8bed\u4e49\u3001\u5b9e\u4f8b\u8fd0\u884c\u4e2d\u70ed\u5b57\u6bb5\u53ef\u6539\uff1b\u65e7\u7248\u4e3a\u6587\u4ef6\u8f6e\u8be2\uff0c\u4e0d\u4f5c\u56de\u5f52",
+      "disposition": "new-only \u589e\u5f3a\uff1a\u53ea\u4f5c\u8bf4\u660e\u3001\u4e0d\u4f5c\u56de\u5f52\u3001\u4e0d\u5f97\u8bef\u62a5"
+    },
+    {
+      "code": "NEW_METRICS_AUDIT",
+      "reason": "\u65b0\u589e\u6307\u6807\u5feb\u7167/\u603b\u91cf/\u5cf0\u503c/\u76f4\u65b9\u56fe/SQLite \u5386\u53f2\u4e0e\u65e5\u5fd7/\u5ba1\u8ba1\u67e5\u8be2/\u9875\u9762\uff1b\u65e7\u7248\u4e0d\u5b58\u5728\uff0c\u53ea\u4f5c\u8bf4\u660e\u3001\u4e0d\u4f5c\u56de\u5f52",
+      "disposition": "new-only \u589e\u5f3a\uff1a\u53ea\u4f5c\u8bf4\u660e\u3001\u4e0d\u4f5c\u56de\u5f52\u3001\u4e0d\u5f97\u8bef\u62a5"
+    }
+  ],
+  "approvedDifferenceSet": [
+    "NEW_ADMIN_UI",
+    "NEW_CONFIG_HOT_RELOAD",
+    "NEW_DISCONNECT_WAIT",
+    "NEW_LOGIN_BAN",
+    "NEW_METRICS_AUDIT",
+    "NEW_MULTI_CLIENT",
+    "OLD_ERROR_MAPPING_500",
+    "OLD_HEADER_POLICY",
+    "OLD_METHOD_REJECTION",
+    "OLD_PATH_DECODING",
+    "OLD_SSE_ABORT_SEMANTICS",
+    "OLD_SSE_CONTENT_TYPE_CASE"
+  ],
+  "differencePolicy": "8 \u4e2a\u53ef\u89c2\u5bdf\u5dee\u5f02\u7801 + 4 \u4e2a new-only \u589e\u5f3a\u7801\u4e3a requirements \u00a79.1 JD-03 \u6279\u51c6\u5019\u9009\u96c6\uff1b\u65b0\u589e\u5176\u4ed6\u6709\u610f\u5dee\u5f02\u987b\u7ecf SE \u8bc4\u4f30 + PM \u4e66\u9762\u8bb0\u5f55\u5e76\u66f4\u65b0\u77e9\u9635/\u5dee\u5f02\u7801\uff0c\u6267\u884c\u65f6\u4e0d\u5f97\u4e34\u65f6\u653e\u5bbd\u3002",
+  "metadata": {
+    "schema": "httpx.java-diff-run-metadata.v1",
+    "runId": "t107-plan-audit",
+    "collectedAt": "2026-12-21T06:39:30Z",
+    "requirement": "R-161",
+    "origin": {
+      "path": "D:\\proxy\\origin",
+      "head": "d64ae14ab4fcba4422797012d37c149a50881614",
+      "statusClean": true,
+      "statusPorcelain": "",
+      "diffClean": true,
+      "diffStat": ""
+    },
+    "javaCopy": {
+      "commit": null,
+      "note": "\u5b9e\u8dd1\u4efb\u52a1\u590d\u5236 origin \u540e\u5728\u4e34\u65f6\u526f\u672c\u5185\u6267\u884c git rev-parse HEAD \u5e76\u586b\u5165\uff08\u53ea\u8bfb\u590d\u5236\uff0c\u4e0d\u5199 origin\uff09"
+    },
+    "rustBinaries": {
+      "server": {
+        "path": "D:\\proxy\\new\\target\\release\\httpx-server.exe",
+        "exists": true,
+        "sha256": "ae44defbd016a1bea6be8c5778e8701cded990b2a4e7058381244472d11b1ff7"
+      },
+      "client": {
+        "path": "D:\\proxy\\new\\target\\release\\httpx-client.exe",
+        "exists": true,
+        "sha256": "7a05a6998dcf19fd8bee43264abb89fe4525666d3187d5ddc3d7cb500e667c7b"
+      },
+      "note": "\u6587\u4ef6\u5b58\u5728\u4e0d\u8868\u793a\u4ea7\u54c1\u5b9e\u73b0\u5c31\u7eea\uff08\u53ef\u80fd\u4e3a WP-00 \u6869\uff09\uff1b\u5b9e\u8dd1\u4efb\u52a1\u987b\u786e\u8ba4\u4ea7\u54c1\u53ef\u8fd0\u884c\u5e76\u8bb0\u5f55\u7248\u672c/\u54c8\u5e0c"
+    },
+    "webOut": {
+      "path": "D:\\proxy\\new\\web\\out",
+      "exists": true,
+      "fileCount": 65,
+      "totalBytes": 1087962,
+      "aggregateSha256": "074e45a885632c434037b9cf46108220bc7940e6e2edc2299827a87d04d56de1"
+    },
+    "environment": {
+      "os": "Windows-11-10.0.26200-SP0",
+      "python": "3.13.15",
+      "java": "java version \"21.0.8\" 2025-07-15 LTS",
+      "JAVA_HOME": "C:\\Users\\44380\\.jdks\\graalvm-jdk-21.0.8",
+      "node": "v24.13.0",
+      "npm": null,
+      "gradleWrapperDistributionUrl": "https\\://services.gradle.org/distributions/gradle-8.4-bin.zip",
+      "gradleBin": "D:\\user\\application\\gradle9\\gradle-9.0.0\\bin\\gradle.BAT",
+      "note": "\u5b9e\u8dd1\u4efb\u52a1\u8865\u9f50\u5b9e\u9645\u4f7f\u7528\u7684 Gradle/Rust(cargo) \u7248\u672c\u4e0e Java \u526f\u672c commit"
+    },
+    "reportPath": "docs/reports/java-diff-e2e-report.md",
+    "evidenceArchive": "docs/reviews/evidence/java-diff/<run-id>/",
+    "evidenceWorking": "tests/artifacts/<run-id>/java-diff/",
+    "originGuardNote": "AC-161.3\uff1a\u6267\u884c\u524d\u540e\u8bb0\u5f55 git status --porcelain / git diff --stat / HEAD \u5e76\u4e0e\u672c\u5143\u6570\u636e\u4e00\u8d77\u5f52\u6863\u5230\u62a5\u544a"
+  },
+  "cases": [
+    {
+      "id": "JD-M-01",
+      "category": "methods",
+      "title": "GET \u6b63\u5e38\u8bf7\u6c42",
+      "driver": "http",
+      "method": "GET",
+      "path": "/ok",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "body_sha256",
+        "body_len",
+        "x_target"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "x_target": "ok",
+        "body_len": 10
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "method",
+        "smoke"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-M-02",
+      "category": "methods",
+      "title": "POST \u5e26\u8bf7\u6c42\u4f53\u5e76\u56de\u663e",
+      "driver": "http",
+      "method": "POST",
+      "path": "/echo?case=jd-m-02",
+      "request_headers": [],
+      "body_kind": "text:hello-java-diff",
+      "compare": [
+        "status",
+        "echo_method",
+        "echo_body_len",
+        "echo_body_sha256",
+        "target_raw_target",
+        "echo_host_matches_target",
+        "resp_content_type_value"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "echo_method": "POST",
+        "echo_body_len": 15,
+        "echo_body_sha256": "779d2f8e2ea4509fb0a0b0be9bb7068d500f41216c8563658a8495c6803a5bbc",
+        "target_raw_target": "/echo?case=jd-m-02",
+        "echo_host_matches_target": true,
+        "resp_content_type_value": "application/json"
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "method",
+        "echo-semantic-oracle"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-M-03",
+      "category": "methods",
+      "title": "PUT \u5e26\u8bf7\u6c42\u4f53",
+      "driver": "http",
+      "method": "PUT",
+      "path": "/echo?case=jd-m-03",
+      "request_headers": [],
+      "body_kind": "text:put-body",
+      "compare": [
+        "status",
+        "echo_method",
+        "echo_body_len",
+        "echo_body_sha256"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "echo_method": "PUT",
+        "echo_body_len": 8
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "method"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-M-04",
+      "category": "methods",
+      "title": "HEAD \u65e0\u54cd\u5e94\u4f53",
+      "driver": "http",
+      "method": "HEAD",
+      "path": "/ok",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "body_len",
+        "x_target"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "body_len": 0,
+        "x_target": "ok"
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "method"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-M-05",
+      "category": "methods",
+      "title": "DELETE \u7a7a\u4f53",
+      "driver": "http",
+      "method": "DELETE",
+      "path": "/echo?case=jd-m-05",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "echo_method",
+        "echo_body_len",
+        "echo_body_sha256"
+      ],
+      "allowed_differences": [
+        {
+          "code": "OLD_METHOD_REJECTION",
+          "reason": "\u65e7 Java \u5bf9\u672a\u77e5/\u975e\u767d\u540d\u5355\u65b9\u6cd5\u629b\u9519\u6216\u65e0 HTTP \u54cd\u5e94\uff1bRust \u6309 R-68 \u8fd4\u56de 405\uff0c\u5c5e\u6709\u610f\u6539\u8fdb"
+        }
+      ],
+      "rust_expect": {
+        "status": 200,
+        "echo_method": "DELETE",
+        "echo_body_len": 0
+      },
+      "driver_options": {},
+      "notes": "\u65e7 Java \u82e5\u4e0d\u652f\u6301 DELETE \u800c\u62a5\u9519/\u65ad\u8fde\uff0c\u6309 OLD_METHOD_REJECTION \u8bb0\u4e3a\u6709\u610f\u5dee\u5f02\uff1bRust \u5e94 200",
+      "tags": [
+        "method",
+        "intentional"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-M-06",
+      "category": "methods",
+      "title": "\u672a\u77e5/\u975e\u767d\u540d\u5355\u65b9\u6cd5\uff08TRACE\uff09",
+      "driver": "http",
+      "method": "TRACE",
+      "path": "/ok",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status"
+      ],
+      "allowed_differences": [
+        {
+          "code": "OLD_METHOD_REJECTION",
+          "reason": "\u65e7 Java \u5bf9\u672a\u77e5/\u975e\u767d\u540d\u5355\u65b9\u6cd5\u629b\u9519\u6216\u65e0 HTTP \u54cd\u5e94\uff1bRust \u6309 R-68 \u8fd4\u56de 405\uff0c\u5c5e\u6709\u610f\u6539\u8fdb"
+        }
+      ],
+      "rust_expect": {
+        "status": 405
+      },
+      "driver_options": {},
+      "notes": "\u65e7 Java \u53ef\u80fd\u629b\u9519/\u65ad\u5f00\uff08\u65e0 HTTP \u54cd\u5e94\uff09\uff1bRust \u5e94\u6309 R-68 \u8fd4\u56de 405\uff08\u6709\u610f\u5dee\u5f02\uff09",
+      "tags": [
+        "method",
+        "intentional"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-P-01",
+      "category": "path",
+      "title": "\u666e\u901a\u8def\u5f84 + \u67e5\u8be2\u4e32\u4fdd\u771f",
+      "driver": "http",
+      "method": "GET",
+      "path": "/echo/a/b?x=1&y=two",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "target_raw_target"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "target_raw_target": "/echo/a/b?x=1&y=two"
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "path"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-P-02",
+      "category": "path",
+      "title": "\u767e\u5206\u53f7\u7f16\u7801\u659c\u6760/\u4e2d\u6587\u67e5\u8be2",
+      "driver": "http",
+      "method": "GET",
+      "path": "/echo/a%2Fb?q=%E4%B8%AD%E6%96%87",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "target_raw_target"
+      ],
+      "allowed_differences": [
+        {
+          "code": "OLD_PATH_DECODING",
+          "reason": "\u65e7 Java \u7528 getRequestURI().getPath() \u89e3\u7801/\u89c4\u8303\u5316\u8bf7\u6c42\u8def\u5f84\uff1bRust \u6309 R-67 \u4fdd\u7559 raw target\uff08%xx\u3001\u70b9\u6bb5\u3001//\uff09\u4fdd\u771f\uff0c\u5c5e\u6709\u610f\u6539\u8fdb"
+        }
+      ],
+      "rust_expect": {
+        "status": 200,
+        "target_raw_target": "/echo/a%2Fb?q=%E4%B8%AD%E6%96%87"
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "path",
+        "intentional"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-P-03",
+      "category": "path",
+      "title": "\u70b9\u6bb5\u4e0e\u53cc\u659c\u6760\u4e0d\u88ab\u5f52\u4e00",
+      "driver": "http",
+      "method": "GET",
+      "path": "/echo/dot/a/../b//c?empty=",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "target_raw_target"
+      ],
+      "allowed_differences": [
+        {
+          "code": "OLD_PATH_DECODING",
+          "reason": "\u65e7 Java \u7528 getRequestURI().getPath() \u89e3\u7801/\u89c4\u8303\u5316\u8bf7\u6c42\u8def\u5f84\uff1bRust \u6309 R-67 \u4fdd\u7559 raw target\uff08%xx\u3001\u70b9\u6bb5\u3001//\uff09\u4fdd\u771f\uff0c\u5c5e\u6709\u610f\u6539\u8fdb"
+        }
+      ],
+      "rust_expect": {
+        "status": 200,
+        "target_raw_target": "/echo/dot/a/../b//c?empty="
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "path",
+        "intentional"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-P-04",
+      "category": "path",
+      "title": "%20 \u4e0e + \u67e5\u8be2\u4fdd\u771f",
+      "driver": "http",
+      "method": "GET",
+      "path": "/echo/a%20b?q=a+b",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "target_raw_target"
+      ],
+      "allowed_differences": [
+        {
+          "code": "OLD_PATH_DECODING",
+          "reason": "\u65e7 Java \u7528 getRequestURI().getPath() \u89e3\u7801/\u89c4\u8303\u5316\u8bf7\u6c42\u8def\u5f84\uff1bRust \u6309 R-67 \u4fdd\u7559 raw target\uff08%xx\u3001\u70b9\u6bb5\u3001//\uff09\u4fdd\u771f\uff0c\u5c5e\u6709\u610f\u6539\u8fdb"
+        }
+      ],
+      "rust_expect": {
+        "status": 200,
+        "target_raw_target": "/echo/a%20b?q=a+b"
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "path",
+        "intentional"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-P-05",
+      "category": "path",
+      "title": "\u4fdd\u7559\u7f16\u7801\u5b57\u7b26 & = % /",
+      "driver": "http",
+      "method": "GET",
+      "path": "/echo?q=%26%3D%25&raw=%2f%2F",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "target_raw_target"
+      ],
+      "allowed_differences": [
+        {
+          "code": "OLD_PATH_DECODING",
+          "reason": "\u65e7 Java \u7528 getRequestURI().getPath() \u89e3\u7801/\u89c4\u8303\u5316\u8bf7\u6c42\u8def\u5f84\uff1bRust \u6309 R-67 \u4fdd\u7559 raw target\uff08%xx\u3001\u70b9\u6bb5\u3001//\uff09\u4fdd\u771f\uff0c\u5c5e\u6709\u610f\u6539\u8fdb"
+        }
+      ],
+      "rust_expect": {
+        "status": 200,
+        "target_raw_target": "/echo?q=%26%3D%25&raw=%2f%2F"
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "path",
+        "intentional"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-S-01",
+      "category": "status",
+      "title": "201 Created \u81ea\u5b9a\u4e49\u4f53",
+      "driver": "http",
+      "method": "GET",
+      "path": "/status/201?body=created&ct=text/plain",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "body_sha256",
+        "body_len"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 201,
+        "body_len": 7
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "status"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-S-02",
+      "category": "status",
+      "title": "204 No Content \u65e0\u4f53",
+      "driver": "http",
+      "method": "GET",
+      "path": "/204",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "body_len"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 204,
+        "body_len": 0
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "status"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-S-03",
+      "category": "status",
+      "title": "404 \u672a\u77e5\u8def\u7531 JSON",
+      "driver": "http",
+      "method": "GET",
+      "path": "/definitely-missing",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "body_sha256",
+        "body_len"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 404
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "status"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-S-04",
+      "category": "status",
+      "title": "500 \u76ee\u6807\u72b6\u6001\u900f\u4f20",
+      "driver": "http",
+      "method": "GET",
+      "path": "/status/500?body=upstream-boom&ct=text/plain",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "body_sha256",
+        "body_len"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 500,
+        "body_len": 13
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "status"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-S-05",
+      "category": "status",
+      "title": "302 \u91cd\u5b9a\u5411\uff08\u4e0d\u81ea\u52a8\u8ddf\u968f\uff09",
+      "driver": "http",
+      "method": "GET",
+      "path": "/redirect?to=/ok",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "location",
+        "body_sha256",
+        "body_len"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 302,
+        "location": "/ok",
+        "body_len": 8
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "status"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-H-01",
+      "category": "headers",
+      "title": "\u666e\u901a\u8bf7\u6c42\u5934\u5230\u8fbe\u76ee\u6807",
+      "driver": "http",
+      "method": "GET",
+      "path": "/echo?case=jd-h-01",
+      "request_headers": [
+        [
+          "X-JD-Test",
+          "alpha"
+        ],
+        [
+          "User-Agent",
+          "jd-agent/1.0"
+        ]
+      ],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "req_x_jd_test",
+        "req_user_agent"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "req_x_jd_test": "alpha"
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "headers"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-H-02",
+      "category": "headers",
+      "title": "\u91cd\u590d\u8bf7\u6c42\u5934\u4fdd\u6301\u6570\u91cf\u4e0e\u503c",
+      "driver": "http",
+      "method": "GET",
+      "path": "/echo?case=jd-h-02",
+      "request_headers": [
+        [
+          "X-Dup",
+          "one"
+        ],
+        [
+          "X-Dup",
+          "two"
+        ]
+      ],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "req_x_dup_values"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "req_x_dup_values": [
+          "one",
+          "two"
+        ]
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "headers",
+        "duplicate"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-H-03",
+      "category": "headers",
+      "title": "\u91cd\u590d\u54cd\u5e94\u5934 Set-Cookie \u4fdd\u7559",
+      "driver": "http",
+      "method": "GET",
+      "path": "/cookies",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "set_cookie_pairs"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "set_cookie_pairs": [
+          "a=1",
+          "b=2"
+        ]
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "headers",
+        "duplicate"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-H-04",
+      "category": "headers",
+      "title": "hop-by-hop \u54cd\u5e94\u5934\u8fc7\u6ee4\uff08/hop\uff09",
+      "driver": "http",
+      "method": "GET",
+      "path": "/hop",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "x_keep",
+        "x_remove_present",
+        "connection_present"
+      ],
+      "allowed_differences": [
+        {
+          "code": "OLD_HEADER_POLICY",
+          "reason": "\u65e7 Java \u56fa\u5b9a\u5934\u8fc7\u6ee4\u5217\u8868\uff1bRust \u6309 R-70/R-71 \u8fc7\u6ee4 Connection \u9010\u9879 hop-by-hop \u5934\uff08X-Remove/Keep-Alive/Upgrade/Proxy-Authenticate \u7b49\uff09\u5e76\u4fdd\u7559\u7aef\u5230\u7aef\u5934\uff0c\u5c5e\u6709\u610f\u6539\u8fdb"
+        }
+      ],
+      "rust_expect": {
+        "status": 200,
+        "x_keep": "keep",
+        "x_remove_present": false,
+        "connection_present": false
+      },
+      "driver_options": {},
+      "notes": "Rust \u5e94\u79fb\u9664 Connection/X-Remove/Keep-Alive/Upgrade/Proxy-Authenticate\uff0c\u4fdd\u7559 X-Keep",
+      "tags": [
+        "headers",
+        "hop",
+        "intentional"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-H-05",
+      "category": "headers",
+      "title": "Host \u7531\u76ee\u6807\u4fa7\u91cd\u5efa\uff08\u4e0d\u8f6c\u53d1\u4f2a\u9020 Host\uff09",
+      "driver": "http",
+      "method": "GET",
+      "path": "/echo?case=jd-h-05",
+      "request_headers": [
+        [
+          "Host",
+          "evil.example"
+        ]
+      ],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "echo_host_matches_target"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "echo_host_matches_target": true
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "headers"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-H-06",
+      "category": "headers",
+      "title": "\u5927\u5c0f\u5199\u5934\u540d/\u503c\uff1aX-MiXeD-Case: VaLuE \u76ee\u6807\u4e0d\u533a\u5206\u5927\u5c0f\u5199\u67e5\u5f97\u540c\u503c",
+      "driver": "http",
+      "method": "GET",
+      "path": "/echo?case=jd-h-06",
+      "request_headers": [
+        [
+          "X-MiXeD-Case",
+          "VaLuE"
+        ]
+      ],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "req_x_mixed_case_value"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "req_x_mixed_case_value": "VaLuE"
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "headers",
+        "case"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-H-07",
+      "category": "headers",
+      "title": "\u54cd\u5e94\u5934\u540d\u5927\u5c0f\u5199\u4e0d\u654f\u611f\u67e5\u8be2\u4e0e\u503c\u4fdd\u771f\uff08X-Resp/Content-Type\uff09",
+      "driver": "http",
+      "method": "GET",
+      "path": "/cookies",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "resp_x_resp_value",
+        "resp_content_type_value"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "resp_x_resp_value": "v",
+        "resp_content_type_value": "text/plain"
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "headers",
+        "case",
+        "response"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-B-01",
+      "category": "bodies",
+      "title": "\u7a7a\u54cd\u5e94\u4f53 200",
+      "driver": "http",
+      "method": "GET",
+      "path": "/empty200",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "body_len",
+        "body_sha256"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "body_len": 0
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "body"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-B-02",
+      "category": "bodies",
+      "title": "POST \u7a7a\u8bf7\u6c42\u4f53\u56de\u663e",
+      "driver": "http",
+      "method": "POST",
+      "path": "/echo?case=jd-b-03",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "echo_method",
+        "echo_body_len",
+        "echo_body_sha256",
+        "target_raw_target",
+        "echo_host_matches_target",
+        "resp_content_type_value"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "echo_method": "POST",
+        "echo_body_len": 0,
+        "echo_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "target_raw_target": "/echo?case=jd-b-03",
+        "echo_host_matches_target": true,
+        "resp_content_type_value": "application/json"
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "body",
+        "echo-semantic-oracle"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-B-03",
+      "category": "bodies",
+      "title": "404 \u81ea\u5b9a\u4e49\u6587\u672c\u4f53",
+      "driver": "http",
+      "method": "GET",
+      "path": "/status/404?body=not-found&ct=text/plain",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "body_len",
+        "body_sha256"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 404,
+        "body_len": 9
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "body"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-B-04",
+      "category": "bodies",
+      "title": "8MiB \u54cd\u5e94\u4f53\uff08\u786e\u5b9a\u6027 /bytes\uff09",
+      "driver": "http",
+      "method": "GET",
+      "path": "/bytes?n=8388608&seed=20261221",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "body_len",
+        "body_sha256"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "body_len": 8388608
+      },
+      "driver_options": {
+        "read_timeout_s": 180
+      },
+      "notes": "",
+      "tags": [
+        "body",
+        "large"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-B-05",
+      "category": "bodies",
+      "title": "8MiB \u8bf7\u6c42\u4f53\u56de\u663e\uff08POST /echo\uff09",
+      "driver": "http",
+      "method": "POST",
+      "path": "/echo?case=jd-b-05",
+      "request_headers": [],
+      "body_kind": "bytes:8388608:20261221",
+      "compare": [
+        "status",
+        "echo_method",
+        "echo_body_len",
+        "echo_body_sha256",
+        "target_raw_target",
+        "echo_host_matches_target",
+        "resp_content_type_value"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "echo_method": "POST",
+        "echo_body_len": 8388608,
+        "echo_body_sha256": "b1fd002ae7e8cc46eb2fd4253f102e93f711e0b22b94ee4f4f80fd3e27a94acb",
+        "target_raw_target": "/echo?case=jd-b-05",
+        "echo_host_matches_target": true,
+        "resp_content_type_value": "application/json"
+      },
+      "driver_options": {
+        "read_timeout_s": 240
+      },
+      "notes": "",
+      "tags": [
+        "body",
+        "large",
+        "echo-semantic-oracle"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-B-06",
+      "category": "bodies",
+      "title": "gzip \u54cd\u5e94\u4fdd\u771f\uff08Content-Encoding + \u539f\u59cb\u5b57\u8282 + \u89e3\u538b\u540e\u8bed\u4e49\u7b49\u4ef7\uff09",
+      "driver": "http",
+      "method": "GET",
+      "path": "/gzip",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "content_encoding",
+        "body_len",
+        "body_sha256",
+        "decoded_body_sha256"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "content_encoding": "gzip"
+      },
+      "driver_options": {
+        "read_timeout_s": 60
+      },
+      "notes": "\u6bd4\u8f83 Content-Encoding\u3001\u539f\u59cb body \u5b57\u8282\u4e0e\u89e3\u538b\u540e\u8bed\u4e49\u7b49\u4ef7\uff08decoded_body_sha256\uff09\uff1b\u96a7\u9053 zstd \u4e3a\u5185\u90e8\u5b9e\u73b0\uff0c\u9ed1\u76d2\u4ec5\u8bb0\u5f55\u8017\u65f6/\u5927\u5c0f\u5dee\u5f02\uff0c\u4e0d\u53c2\u4e0e\u76f8\u7b49\u6bd4\u8f83",
+      "tags": [
+        "body",
+        "gzip"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-B-07",
+      "category": "bodies",
+      "title": "\u666e\u901a\u54cd\u5e94\u4f53 /ok \u5b8c\u6574\u4e14\u4ec5\u4e00\u4efd",
+      "driver": "http",
+      "method": "GET",
+      "path": "/ok",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "body_len",
+        "body_sha256"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "body_len": 10
+      },
+      "driver_options": {},
+      "notes": "",
+      "tags": [
+        "body"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-SSE-01",
+      "category": "sse",
+      "title": "SSE 5 \u4e8b\u4ef6\u987a\u5e8f/\u65f6\u5ef6/\u589e\u91cf\u5230\u8fbe\u4e0e\u6b63\u5e38\u7ed3\u675f",
+      "driver": "sse",
+      "method": "GET",
+      "path": "/sse?events=5&gapMs=80&id=jd1",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "event_count",
+        "events",
+        "clean_end",
+        "incremental_delivery"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "event_count": 5,
+        "clean_end": true,
+        "incremental_delivery": true
+      },
+      "driver_options": {
+        "max_events": 5,
+        "total_timeout_s": 30,
+        "record_timestamps_ms": true
+      },
+      "notes": "\u6bcf\u4e8b\u4ef6\u5230\u8fbe\u65f6\u95f4\u6233\uff08event_timestamps_ms\uff09\u8bb0\u5f55\u5230\u8bc1\u636e\u5e76\u53ea\u4f5c\u65f6\u5ef6\u8bb0\u5f55/\u9608\u503c\u53c2\u8003\uff1b\u6bd4\u8f83\u4e8b\u4ef6\u5e8f\u5217/\u6570\u91cf/\u7ed3\u675f/\u662f\u5426\u589e\u91cf\u5230\u8fbe",
+      "tags": [
+        "sse",
+        "latency"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-SSE-02",
+      "category": "sse",
+      "title": "Text/Event-Stream \u5927\u5c0f\u5199\u5224\u5b9a\uff08\u6df7\u5408\u5927\u5c0f\u5199\uff09",
+      "driver": "sse",
+      "method": "GET",
+      "path": "/sse/mixedcase?events=3&gapMs=60&id=jd2",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "event_count",
+        "events",
+        "clean_end"
+      ],
+      "allowed_differences": [
+        {
+          "code": "OLD_SSE_CONTENT_TYPE_CASE",
+          "reason": "\u65e7 Java \u5bf9 SSE \u7684 Content-Type \u5224\u5b9a\u5927\u5c0f\u5199\u654f\u611f\uff1bRust \u6309 R-75 \u5927\u5c0f\u5199\u4e0d\u654f\u611f\u5e76\u53ca\u65f6\u6d41\u5f0f\u4e0b\u53d1\uff0c\u5c5e\u6709\u610f\u6539\u8fdb"
+        }
+      ],
+      "rust_expect": {
+        "status": 200,
+        "event_count": 3,
+        "clean_end": true
+      },
+      "driver_options": {
+        "max_events": 3,
+        "total_timeout_s": 30
+      },
+      "notes": "",
+      "tags": [
+        "sse",
+        "intentional"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-SSE-03",
+      "category": "sse",
+      "title": "SSE \u76ee\u6807\u4e2d\u65ad\uff08/sse/abort\uff09",
+      "driver": "sse",
+      "method": "GET",
+      "path": "/sse/abort",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "events_prefix_len",
+        "interrupted"
+      ],
+      "allowed_differences": [
+        {
+          "code": "OLD_SSE_ABORT_SEMANTICS",
+          "reason": "\u65e7 Java \u5bf9 SSE \u4e2d\u65ad/\u53d6\u6d88\u7684\u4f20\u64ad\u4e0e\u6536\u5c3e\u8bed\u4e49\u4e0e Rust \u65b0\u5951\u7ea6\uff08R-77/R-78\uff09\u4e0d\u540c\uff1b\u4ee5 Rust \u5408\u7ea6\u4e0e\u5408\u7406\u6027\u6d4b\u8bd5\u4e3a\u51c6\uff0c\u8bb0\u5f55\u4e3a\u6709\u610f\u5dee\u5f02"
+        }
+      ],
+      "rust_expect": {
+        "interrupted": true,
+        "events_prefix_len": 2
+      },
+      "driver_options": {
+        "max_events": 8,
+        "total_timeout_s": 30
+      },
+      "notes": "",
+      "tags": [
+        "sse",
+        "intentional",
+        "abort"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-SSE-04",
+      "category": "sse",
+      "title": "\u65e0\u9650 SSE \u6d41\u5f0f\u89c2\u5bdf + \u5ba2\u6237\u7aef\u4e3b\u52a8\u4e2d\u65ad",
+      "driver": "sse",
+      "method": "GET",
+      "path": "/sse/infinite?size=4096&intervalMs=5&id=jd4",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "streaming_observed",
+        "at_least_3_events_before_abort"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "streaming_observed": true,
+        "at_least_3_events_before_abort": true
+      },
+      "driver_options": {
+        "max_events": 3,
+        "total_timeout_s": 30,
+        "client_abort": true
+      },
+      "notes": "",
+      "tags": [
+        "sse",
+        "stream"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-SSE-05",
+      "category": "sse",
+      "title": "\u96f6\u4e8b\u4ef6 SSE\uff08\u7acb\u5373\u6b63\u5e38\u7ed3\u675f\uff09",
+      "driver": "sse",
+      "method": "GET",
+      "path": "/sse?events=0&gapMs=10&id=jd5",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status",
+        "event_count",
+        "events",
+        "clean_end"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "status": 200,
+        "event_count": 0,
+        "clean_end": true
+      },
+      "driver_options": {
+        "max_events": 0,
+        "total_timeout_s": 30
+      },
+      "notes": "",
+      "tags": [
+        "sse"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-CONC-01",
+      "category": "concurrency",
+      "title": "12 \u5e76\u53d1 GET /ok",
+      "driver": "http_parallel",
+      "method": "GET",
+      "path": "/ok",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "all_status_200",
+        "all_bodies_correct"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "all_status_200": true,
+        "all_bodies_correct": true
+      },
+      "driver_options": {
+        "count": 12,
+        "timeout_s": 60
+      },
+      "notes": "",
+      "tags": [
+        "concurrency"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-CONC-02",
+      "category": "concurrency",
+      "title": "8 \u5e76\u53d1\u4e0d\u540c /slow \u8bf7\u6c42",
+      "driver": "http_parallel",
+      "method": "GET",
+      "path": "/slow?ms=120&id=jd-conc",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "all_status_200",
+        "distinct_body_count"
+      ],
+      "allowed_differences": [],
+      "rust_expect": {
+        "all_status_200": true,
+        "distinct_body_count": 8
+      },
+      "driver_options": {
+        "count": 8,
+        "timeout_s": 60
+      },
+      "notes": "",
+      "tags": [
+        "concurrency"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-ERR-01",
+      "category": "target-errors",
+      "title": "\u76ee\u6807\u8fde\u63a5\u524d\u91cd\u7f6e\uff08/close-before-headers\uff09\u2192 \u65b0 502",
+      "driver": "target_error",
+      "method": "GET",
+      "path": "/close-before-headers",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status"
+      ],
+      "allowed_differences": [
+        {
+          "code": "OLD_ERROR_MAPPING_500",
+          "reason": "\u65e7 Java \u76ee\u6807\u5931\u8d25\u7edf\u4e00 500 \u7a7a\u4f53\uff1bRust \u6309 R-82/api-contract \u6620\u5c04 502\uff08\u8fde\u63a5/\u8bfb\u5931\u8d25\uff09\u6216 504\uff08\u8d85\u65f6\uff09\uff0c\u5c5e\u6709\u610f\u6539\u8fdb"
+        }
+      ],
+      "rust_expect": {
+        "status": 502
+      },
+      "driver_options": {
+        "variant": "close_before_headers",
+        "timeout_s": 30
+      },
+      "notes": "",
+      "tags": [
+        "error-mapping",
+        "intentional"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-ERR-02",
+      "category": "target-errors",
+      "title": "\u76ee\u6807\u54cd\u5e94\u7578\u5f62\uff08/malformed\uff09\u2192 \u65b0 502",
+      "driver": "target_error",
+      "method": "GET",
+      "path": "/malformed",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status"
+      ],
+      "allowed_differences": [
+        {
+          "code": "OLD_ERROR_MAPPING_500",
+          "reason": "\u65e7 Java \u76ee\u6807\u5931\u8d25\u7edf\u4e00 500 \u7a7a\u4f53\uff1bRust \u6309 R-82/api-contract \u6620\u5c04 502\uff08\u8fde\u63a5/\u8bfb\u5931\u8d25\uff09\u6216 504\uff08\u8d85\u65f6\uff09\uff0c\u5c5e\u6709\u610f\u6539\u8fdb"
+        }
+      ],
+      "rust_expect": {
+        "status": 502
+      },
+      "driver_options": {
+        "variant": "malformed_response",
+        "timeout_s": 30
+      },
+      "notes": "",
+      "tags": [
+        "error-mapping",
+        "intentional"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-ERR-03",
+      "category": "target-errors",
+      "title": "\u76ee\u6807\u8fde\u63a5\u88ab\u62d2\uff08\u6307\u5411\u672a\u76d1\u542c\u7aef\u53e3\uff09\u2192 \u65b0 502",
+      "driver": "target_error",
+      "method": "GET",
+      "path": "/ok",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status"
+      ],
+      "allowed_differences": [
+        {
+          "code": "OLD_ERROR_MAPPING_500",
+          "reason": "\u65e7 Java \u76ee\u6807\u5931\u8d25\u7edf\u4e00 500 \u7a7a\u4f53\uff1bRust \u6309 R-82/api-contract \u6620\u5c04 502\uff08\u8fde\u63a5/\u8bfb\u5931\u8d25\uff09\u6216 504\uff08\u8d85\u65f6\uff09\uff0c\u5c5e\u6709\u610f\u6539\u8fdb"
+        }
+      ],
+      "rust_expect": {
+        "status": 502
+      },
+      "driver_options": {
+        "variant": "connect_refused",
+        "timeout_s": 30
+      },
+      "notes": "",
+      "tags": [
+        "error-mapping",
+        "intentional"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-ERR-04",
+      "category": "target-errors",
+      "title": "\u76ee\u6807\u54cd\u5e94\u8d85\u65f6\uff08/slow \u8d85\u8fc7\u914d\u7f6e\u8d85\u65f6\uff09\u2192 \u65b0 504",
+      "driver": "target_error",
+      "method": "GET",
+      "path": "/slow?ms=8000&id=jd-timeout",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status"
+      ],
+      "allowed_differences": [
+        {
+          "code": "OLD_ERROR_MAPPING_500",
+          "reason": "\u65e7 Java \u76ee\u6807\u5931\u8d25\u7edf\u4e00 500 \u7a7a\u4f53\uff1bRust \u6309 R-82/api-contract \u6620\u5c04 502\uff08\u8fde\u63a5/\u8bfb\u5931\u8d25\uff09\u6216 504\uff08\u8d85\u65f6\uff09\uff0c\u5c5e\u6709\u610f\u6539\u8fdb"
+        }
+      ],
+      "rust_expect": {
+        "status": 504
+      },
+      "driver_options": {
+        "variant": "timeout",
+        "timeout_s": 60,
+        "target_slow_ms": 8000,
+        "rust_target_timeout_ms": 1500
+      },
+      "notes": "",
+      "tags": [
+        "error-mapping",
+        "intentional",
+        "timeout"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-ERR-05",
+      "category": "target-errors",
+      "title": "\u76ee\u6807\u54cd\u5e94\u4e2d\u9014\u65ad\u5f00\uff08/close-mid-body\uff09\u2192 \u65b0\u6309\u9519\u8bef\u6620\u5c04 502",
+      "driver": "target_error",
+      "method": "GET",
+      "path": "/close-mid-body",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "status"
+      ],
+      "allowed_differences": [
+        {
+          "code": "OLD_ERROR_MAPPING_500",
+          "reason": "\u65e7 Java \u76ee\u6807\u5931\u8d25\u7edf\u4e00 500 \u7a7a\u4f53\uff1bRust \u6309 R-82/api-contract \u6620\u5c04 502\uff08\u8fde\u63a5/\u8bfb\u5931\u8d25\uff09\u6216 504\uff08\u8d85\u65f6\uff09\uff0c\u5c5e\u6709\u610f\u6539\u8fdb"
+        }
+      ],
+      "rust_expect": {
+        "status": 502
+      },
+      "driver_options": {
+        "variant": "close_mid_body",
+        "timeout_s": 30
+      },
+      "notes": "JD-02 \u76ee\u6807\u54cd\u5e94\u4e2d\u9014\u65ad\u5f00\uff1b\u82e5 Rust \u5df2\u5f00\u59cb\u6d41\u5f0f\u4e0b\u53d1\u5219\u4ee5\u4e2d\u65ad\u4f20\u64ad\u4e3a\u51c6\uff08\u5b9e\u8dd1\u82e5\u4e0e 502 \u9884\u671f\u4e0d\u540c\u987b\u6309\u5951\u7ea6/SE \u8bc4\u5ba1\uff0c\u4e0d\u9759\u9ed8\u653e\u884c\uff09",
+      "tags": [
+        "error-mapping",
+        "intentional",
+        "abort"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-MULTI-01",
+      "category": "multi-client",
+      "title": "\u4e24\u4e2a\u5ba2\u6237\u7aef\u540c\u65f6\u5728\u7ebf\u5e76\u5747\u53ef\u670d\u52a1",
+      "driver": "multi_client",
+      "method": "GET",
+      "path": "/ok",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "concurrent_two_clients",
+        "requests_ok"
+      ],
+      "allowed_differences": [
+        {
+          "code": "NEW_MULTI_CLIENT",
+          "reason": "\u65e7 Java \u4e3a\u5355\u96a7\u9053\u5355\u5ba2\u6237\u7aef\uff1bRust \u652f\u6301\u591a\u5ba2\u6237\u7aef\u8fde\u63a5\u4e0e\u5206\u53d1\uff08R-57/R-62\uff09\uff0c\u5c5e\u6709\u610f\u6539\u8fdb"
+        }
+      ],
+      "rust_expect": {
+        "concurrent_two_clients": true,
+        "requests_ok": true
+      },
+      "driver_options": {
+        "scenario": "two_clients"
+      },
+      "notes": "",
+      "tags": [
+        "multi-client",
+        "intentional"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-MULTI-02",
+      "category": "multi-client",
+      "title": "\u5168\u90e8\u5ba2\u6237\u7aef\u65ad\u5f00 \u2192 503 \u7b49\u5f85 \u2192 \u65b0\u5ba2\u6237\u7aef\u63a5\u5165\u6062\u590d",
+      "driver": "multi_client",
+      "method": "GET",
+      "path": "/ok",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "after_disconnect_status",
+        "reconnect_recovers"
+      ],
+      "allowed_differences": [
+        {
+          "code": "NEW_DISCONNECT_WAIT",
+          "reason": "\u65e7 Java \u5ba2\u6237\u7aef\u65ad\u8fde\u540e\u670d\u52a1\u4e0d\u53ef\u7528/\u4e0d\u81ea\u52a8\u6062\u590d\uff1bRust \u5b9e\u4f8b\u4e0d\u9000\u51fa\u3001\u8bf7\u6c42 503 NO_CLIENT_CONNECTED \u7b49\u5f85\u5e76\u5728\u65b0\u5ba2\u6237\u7aef\u63a5\u5165\u540e\u6062\u590d\uff08R-62/R-63/R-64\uff09\uff0c\u5c5e\u6709\u610f\u6539\u8fdb"
+        }
+      ],
+      "rust_expect": {
+        "after_disconnect_status": 503,
+        "reconnect_recovers": true
+      },
+      "driver_options": {
+        "scenario": "disconnect_all_then_reconnect",
+        "reconnect_timeout_s": 20
+      },
+      "notes": "",
+      "tags": [
+        "multi-client",
+        "reconnect",
+        "intentional"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    },
+    {
+      "id": "JD-MULTI-03",
+      "category": "multi-client",
+      "title": "\u6740\u6389\u6d3b\u52a8\u5ba2\u6237\u7aef\u540e\u65b0\u5ba2\u6237\u7aef\u63a5\u7ba1\u5e76\u6062\u590d\u670d\u52a1",
+      "driver": "multi_client",
+      "method": "GET",
+      "path": "/ok",
+      "request_headers": [],
+      "body_kind": "",
+      "compare": [
+        "reconnect_recovers",
+        "proxy_recovers"
+      ],
+      "allowed_differences": [
+        {
+          "code": "NEW_DISCONNECT_WAIT",
+          "reason": "\u65e7 Java \u5ba2\u6237\u7aef\u65ad\u8fde\u540e\u670d\u52a1\u4e0d\u53ef\u7528/\u4e0d\u81ea\u52a8\u6062\u590d\uff1bRust \u5b9e\u4f8b\u4e0d\u9000\u51fa\u3001\u8bf7\u6c42 503 NO_CLIENT_CONNECTED \u7b49\u5f85\u5e76\u5728\u65b0\u5ba2\u6237\u7aef\u63a5\u5165\u540e\u6062\u590d\uff08R-62/R-63/R-64\uff09\uff0c\u5c5e\u6709\u610f\u6539\u8fdb"
+        }
+      ],
+      "rust_expect": {
+        "reconnect_recovers": true,
+        "proxy_recovers": true
+      },
+      "driver_options": {
+        "scenario": "kill_active_client_reconnect",
+        "reconnect_timeout_s": 20
+      },
+      "notes": "",
+      "tags": [
+        "multi-client",
+        "reconnect",
+        "intentional"
+      ],
+      "requirement": "R-161",
+      "jdRefs": [
+        "JD-01",
+        "JD-02",
+        "JD-03",
+        "JD-04"
+      ],
+      "acRefs": [
+        "AC-161.1",
+        "AC-161.2"
+      ]
+    }
+  ],
+  "artifactsLayout": {
+    "working": "tests/artifacts/<run-id>/java-diff/",
+    "archive": "docs/reviews/evidence/java-diff/<run-id>/",
+    "report": "docs/reports/java-diff-e2e-report.md",
+    "reportAlternate": "docs/acceptance-report.md \u7684\u72ec\u7acb\u7ae0\u8282 + \u72ec\u7acb\u9644\u4ef6\uff08\u987b\u53ef\u8ffd\u6eaf\u5230\u672c\u6a21\u677f/\u7ed3\u679c JSON\uff1bTSE \u5b9a\u7a3f\u4ee5 docs/reports/java-diff-e2e-report.md \u4e3a\u51c6\uff09",
+    "files": [
+      "java-diff-results.json",
+      "plan.json",
+      "transcript.log",
+      "java-build.log",
+      "java-server.log",
+      "java-client.log",
+      "rust-server.log",
+      "rust-client.log",
+      "cases/<JD-id>-java.json",
+      "cases/<JD-id>-rust.json",
+      "origin-before.txt",
+      "origin-after.txt"
+    ]
+  },
+  "note": "\u672c\u6587\u4ef6\u4fdd\u7559\u65b9\u6848/\u77e9\u9635\u4e0e\u79bb\u7ebf\u5951\u7ea6\uff08v1.5\uff0cR-161/JD-01\u2026JD-05\uff09\uff1bstage B \u65b0\u589e\u771f\u5b9e --execute \u9a71\u52a8\uff08tests/acceptance/java_diff_runner.py\uff09\uff0c\u8f93\u51fa\u660e\u786e PRELIMINARY/NOT_FINAL\uff0c\u4e0d\u66f4\u65b0\u6700\u7ec8\u62a5\u544a/\u4e0d\u4ee3\u7b7e\u6700\u7ec8\u95e8\u7981\uff1b\u6b63\u5f0f R-161 \u7ed3\u8bba\u7531\u9636\u6bb5 C \u5728 WP-11 \u6700\u7ec8\u7b7e\u6536\u6784\u5efa/\u6700\u7ec8 RC \u4e0a\u91cd\u8dd1 45 \u4f8b\u540e\u53e6\u884c\u7b7e\u7f72\u3002"
+}

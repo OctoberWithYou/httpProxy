@@ -1,0 +1,64 @@
+===== docs/architecture.md =====
+-- RequestCtx: 1 hits
+   L803: - **归属令牌与调用方约定（v1.1，2026-12-21 t41/t42 强制）**：`request_admitted(instance, &RequestMeta) -> RequestCtx` 返回每请求令牌（`Clone`、字段私有、手写 Debug 不含 IP/path 文本；`instance_id()`/`is_tracked()`）；调用方必须保存并在 `request_body_read_ctx
+-- \*_ctx: 2 hits
+   L803: - **归属令牌与调用方约定（v1.1，2026-12-21 t41/t42 强制）**：`request_admitted(instance, &RequestMeta) -> RequestCtx` 返回每请求令牌（`Clone`、字段私有、手写 Debug 不含 IP/path 文本；`instance_id()`/`is_tracked()`）；调用方必须保存并在 `request_body_read_ctx
+   L821: - **禁用/恢复与结构状态（v1.1，2026-12-21 t41/t42）**：`metricsEnabled=false` 时新接纳请求不采集（untracked 令牌，`*_ctx` no-op；不调用无令牌埋点）；禁用前已接纳的 tracked 请求在禁用期间终态（completed/failed/sse_completed/sse_aborted/target_outcome）仍执行结构性回收：递减每实例
+-- written: 2 hits
+   L816: - **`storage`**：`{queueSize, written, dropped, lastWriteMs, writeFailures, dbPath}`：`written` 以"成功写入数据库的实例快照批次数（每个实例每周期 1）"计；`lastWriteMs` 最近一批（事务）写入耗时；`dbPath` = 规范化 `<dataDir>/metrics/metrics.db`。
+   L881: - **统计口径（v1.1，2026-12-21 t41/t42 定稿）**：`storage.written` 只统计成功提交的真实实例快照数（`instance_id IS NOT NULL`，每实例每周期计 1）；`system` 伪实例行（`instance_id=NULL`，仍写库）与仅全局 usage 行的事务不计入 `written`。`storage.lastWriteMs` 是最近成功提交的单个写事
+-- lastWriteMs: 2 hits
+   L816: - **`storage`**：`{queueSize, written, dropped, lastWriteMs, writeFailures, dbPath}`：`written` 以"成功写入数据库的实例快照批次数（每个实例每周期 1）"计；`lastWriteMs` 最近一批（事务）写入耗时；`dbPath` = 规范化 `<dataDir>/metrics/metrics.db`。
+   L881: - **统计口径（v1.1，2026-12-21 t41/t42 定稿）**：`storage.written` 只统计成功提交的真实实例快照数（`instance_id IS NOT NULL`，每实例每周期计 1）；`system` 伪实例行（`instance_id=NULL`，仍写库）与仅全局 usage 行的事务不计入 `written`。`storage.lastWriteMs` 是最近成功提交的单个写事
+-- 禁用: 7 hits
+   L803: - **归属令牌与调用方约定（v1.1，2026-12-21 t41/t42 强制）**：`request_admitted(instance, &RequestMeta) -> RequestCtx` 返回每请求令牌（`Clone`、字段私有、手写 Debug 不含 IP/path 文本；`instance_id()`/`is_tracked()`）；调用方必须保存并在 `request_body_read_ctx
+   L812: - 配置变更：`notify_config_changed()` 唤醒 reporter；禁用 → ≤2s 生效（下一 tick 或立即处理 notify：reporter 收到 notify 后刷新 enabled 状态并重算 next_tick：`metricsEnabled=false` 立即置 latest disabled；`interval` 改变从当前时刻按新周期排下一次）。
+   L821: - **禁用/恢复与结构状态（v1.1，2026-12-21 t41/t42）**：`metricsEnabled=false` 时新接纳请求不采集（untracked 令牌，`*_ctx` no-op；不调用无令牌埋点）；禁用前已接纳的 tracked 请求在禁用期间终态（completed/failed/sse_completed/sse_aborted/target_outcome）仍执行结构性回收：递减每实例
+   L907: - 实例：表格列（名称、ID 短显示+复制、代理端口、隧道端口、目标、状态、在线客户端、操作）；"新建实例"打开 `InstanceForm`（全部 15 可配置字段：name/proxyPort/tunnelPort/targetScheme(select)/targetHost/targetPort/ipWhitelist(textarea 每行或逗号分隔)/compressionLevel(number)/tu
+-- untracked: 1 hits
+   L821: - **禁用/恢复与结构状态（v1.1，2026-12-21 t41/t42）**：`metricsEnabled=false` 时新接纳请求不采集（untracked 令牌，`*_ctx` no-op；不调用无令牌埋点）；禁用前已接纳的 tracked 请求在禁用期间终态（completed/failed/sse_completed/sse_aborted/target_outcome）仍执行结构性回收：递减每实例
+-- previous: 0 hits
+-- 零: 30 hits
+   L21: 1. **一个 Rust 服务端进程**（`httpx-server`）同时托管公网 HTTPS 管理入口（Next.js 静态导出 + 管理 REST API）与零到多个代理/隧道实例；**一个无界面 Rust 客户端**（`httpx-client`）连接指定实例的 `tunnelPort`，把请求转发到该实例配置的单一目标；**一个 Next.js 静态导出的管理台**由服务端同源托管。
+   L46: | K-05 | TLS 证书与密钥来源？ | 服务端统一 PEM（`tlsCertFile`/`tlsKeyFile`，相对 `dataDir` 或绝对）或都是 null 时自动生成自签 PEM（`<dataDir>/tls/self-signed.crt|key`，SAN `localhost/127.0.0.1/::1`）；管理入口、实例 `proxyPort`、`tunnelPort` 三面共用；rustls
+   L47: | K-06 | 一个实例几个客户端？ | **多个已认证客户端同时在线**；轮询分发；每个请求只交一个客户端、失败不自动重发；断连不影响实例；零客户端时入口 503。 | 支持灰度/滚动重启与断连续接；不重发保证非幂等语义。 | R-62、R-80、R-81 |
+   L112: 1. 解析 CLI/环境变量（`--data-dir`、`--admin-bind`、`--admin-port`、`--static-dir`、`--help`、`--version`；env `HTTPPROXY_DATA_DIR`）。解析失败 → stderr 说明 + 退出码 2（参数错误；非零即可）。
+-- RSC: 1 hits
+   L496: - **Next RSC 点分路径约定（Next 16.5.3 静态导出实测；FE-1/t31 发现，2026-12-21 t38/t42 落档）**：客户端 `<Link>` 导航可能请求 `/__next.<seg>.<rest>.txt` 形式（如 `/__next.!KGFwcCk.__PAGE__.txt`、`/instances/__next.!KGFwcCk.instances.__PAGE__.txt
+===== docs/api-contract.md =====
+-- RequestCtx: 0 hits
+-- written: 2 hits
+   L490: "storage": {"queueSize": 0, "written": 42, "dropped": 0, "lastWriteMs": 3, "writeFailures": 0, "dbPath": "D:\\proxy\\new\\data\\metrics\\metrics.db"}
+   L507: - `process`：`{uptimeSeconds>0, cpuPercent≥0, rssBytes>0, threads≥1}`；进程级，不随 `instanceId` 改变。`storage`：`{queueSize≥0, written≥0, dropped≥0, lastWriteMs≥0, writeFailures≥0, dbPath}`；`written` 只统计成功写入数据库的**真实实例快照*
+-- lastWriteMs: 2 hits
+   L490: "storage": {"queueSize": 0, "written": 42, "dropped": 0, "lastWriteMs": 3, "writeFailures": 0, "dbPath": "D:\\proxy\\new\\data\\metrics\\metrics.db"}
+   L507: - `process`：`{uptimeSeconds>0, cpuPercent≥0, rssBytes>0, threads≥1}`；进程级，不随 `instanceId` 改变。`storage`：`{queueSize≥0, written≥0, dropped≥0, lastWriteMs≥0, writeFailures≥0, dbPath}`；`written` 只统计成功写入数据库的**真实实例快照*
+-- ipsFromPreviousPeriod: 2 hits
+   L480: "ipsFromPreviousPeriod": false,
+   L505: - `ips[]`：`{ip, requests, blocked, requestBytes, responseBytes, errors, inFlight}`；排序 `requests` 降序、同值 ip 升序；`__overflow__` 行（若存在）排在最后；每周期最多 `metricsStoreTopIps` 个普通行 + overflow。`paths[]`：`{path, requests, requ
+-- pathsFromPreviousPeriod: 2 hits
+   L484: "pathsFromPreviousPeriod": false,
+   L505: - `ips[]`：`{ip, requests, blocked, requestBytes, responseBytes, errors, inFlight}`；排序 `requests` 降序、同值 ip 升序；`__overflow__` 行（若存在）排在最后；每周期最多 `metricsStoreTopIps` 个普通行 + overflow。`paths[]`：`{path, requests, requ
+-- 禁用: 2 hits
+   L494: - 顶层字段全部必须出现（除禁用态的简化）；数值类型：`totals/deltas/trends/gauges/gaugePeaks/methods/statusClasses/errorsByCategory/buckets/requestSeries/sseSeries` 中为整数；`rates` 为 number（可小数）；`ts/uptimeSeconds/intervalSeconds` 整数。
+   L509: - **禁用态**：`metricsEnabled=false`（≤2s 生效）→ 200：
+-- RSC: 0 hits
+===== docs/wbs-wave2.md =====
+-- WP-04: 14 hits
+   L33: - **当前状态（2026-12-20）**：M0（WP-00）t6 round 1 = `needs_revision`（F-01 high/F-02 medium/F-03 low，详见 `reviews/t6-wp00-r1.md`）；t15（backend-control 修复）→ t16（SE 复审）→ TSE 验证 M0 → PM 签署；M0 三签完成前 WP-01…WP-04 不得按 PM 依赖放行。t
+   L43: | WP-04 | `httpx-metrics` 注册表/快照/SQLite/历史 | backend-control | WP-00（+WP-01 可选） | 1 |
+   L44: | WP-05 | `httpx-tunnel` 隧道会话/客户端连接/zstd/流控/目标转发 | backend-core | WP-02、WP-03、WP-04（接口） | 2 |
+   L45: | WP-06 | `httpx-proxy` 实例代理入口/客户端池/限额/SSE 桥接 | backend-core | WP-01、WP-03、WP-04、WP-05（接口） | 2–3 |
+-- RequestCtx: 2 hits
+   L177: - **接口/口径同步（2026-12-21 t41/t42，最终）**：`request_admitted(instance, &RequestMeta) -> RequestCtx`，新增 `request_body_read_ctx/request_completed_ctx/request_failed_ctx/sse_event_ctx/sse_completed_ctx/sse_aborted_ctx/t
+   L200: - **接口同步（2026-12-21 t41/t42；WP-05/06 强制）**：Metrics 埋点必须使用 `request_admitted` 返回的 `RequestCtx` 与 `*_ctx` 方法（`request_body_read_ctx/request_completed_ctx/request_failed_ctx/sse_event_ctx/sse_completed_ctx/sse_abo
+-- lastWriteMs: 2 hits
+   L166: 4. SQLite store：DDL/索引/视图（architecture §10.3 精确 DDL）、独立写线程 + `sync_channel(64)` 有界队列（满则 dropped）、批量事务（≤16 快照）、WAL、`writeFailures/lastWriteMs`、保留期清理（按 `metricsRetentionDays`，每小时至少一次，四表）、`history(metric, range, i
+   L177: - **接口/口径同步（2026-12-21 t41/t42，最终）**：`request_admitted(instance, &RequestMeta) -> RequestCtx`，新增 `request_body_read_ctx/request_completed_ctx/request_failed_ctx/sse_event_ctx/sse_completed_ctx/sse_aborted_ctx/t
+-- RSC: 1 hits
+   L336: - **静态托管约定（2026-12-21 t38/t42 落档；WP-11 强制）**：Next 16.5.3 静态导出 RSC 点分路径需真实文件优先 + 嵌套映射：客户端导航会请求 `/__next.<seg>.<rest>.txt`（如 `/__next.!KGFwcCk.__PAGE__.txt`、`/instances/__next.!KGFwcCk.instances.__PAGE__.txt`），实际
+-- 禁: 35 hits
+   L6: | 版本 | v1.2（2026-12-21；v1.1 三签门禁 + 用户新增验收要求：Java 差分 E2E 强制最终门禁与 WP-TSE-JAVADIFF，见 requirements.md §9.1 R-161/JD-01…JD-05） |
+   L7: | 作者 | SE（t2；v1.1 质量门禁更新：SE） |
+   L13: ## 0.0 质量门禁（三签）与统一质量检查（2026-12-20 起立即生效，用户硬性要求）
+   L15: > 规范全文：[`quality-gate.md`](./quality-gate.md) v1.0（Code Quality Bar + 三签门禁）；记录目录：[`reviews/`](./reviews/README.md)（索引 `review-log.md`）。本节纳入 WBS/DoD，任何 WP、修复任务、review 任务、里程碑 M0–M4、最终验收均按此执行。

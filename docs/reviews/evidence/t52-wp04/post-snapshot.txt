@@ -1,0 +1,12 @@
+# attempt 2 post snapshot 2026-12-21T08:22:14+08:00
+checked=10 changed=[] missing=[]
+dcf4bfd8c0d1bed940be782cec2ee5eb0bd39998fec501587003b841f02d9512      998  crates/httpx-metrics/Cargo.toml
+a3f0203a85f5d70755b59f5fac0c9c43a8ab323635ba5de8795a7ebcf4e52fb5     1545  crates/httpx-metrics/src/lib.rs
+53397b8a7c665cac214e4809f8ff768950107cbb9895d3ec02dfe9a0859f2a19   121734  crates/httpx-metrics/src/registry.rs
+6917a9de2c3aaacc714c36403f88463f71f509251912a41c2fe9eec3139238ea    17950  crates/httpx-metrics/src/service.rs
+d6bbc425d80ffe67106cd9a75868f6dad3e3b698eca244a0015ba4d9fb4d933f    13139  crates/httpx-metrics/src/snapshot.rs
+55cc5891615ce03037f602d2b91df8d0df6abdc24d801b5ca06b47c47ca9dfe1    40817  crates/httpx-metrics/src/store.rs
+1db35f2df65d44a45988abd487728be7ab11fff0bedf6f28ac9beda634d9e757    39191  crates/httpx-metrics/tests/registry_attribution.rs
+678a3f2136daa29dd3fcfcd82da1d3209a2f3c5b9f71c96d4fd16198c54232d0    46411  crates/httpx-metrics/tests/registry_contract.rs
+320d938b859ce594ee5a4b9663983a040d39de39b85bd993c692d383adefe2cf    17067  crates/httpx-metrics/tests/service_contract.rs
+f7a0069d2e46294cfe2be71eaf6b84eb6802f01bee629b5e61c665b27d2dc539    40080  crates/httpx-metrics/tests/store_contract.rs

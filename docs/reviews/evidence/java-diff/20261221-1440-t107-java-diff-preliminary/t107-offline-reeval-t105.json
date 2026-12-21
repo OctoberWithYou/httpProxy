@@ -1,0 +1,95 @@
+{
+  "note": "Offline supplemental re-evaluation of OLD t105 saved facts under revised matrix; NOT a new run; old t105 results unchanged",
+  "matrixRevision": "r161-echo-oracle-plan-a-20261221",
+  "oracleRulingSha256": "8818419d2630546b897830b98091d568750295f7f0425ce32e073b9bd0bf8cdc",
+  "t105ResultsSha256": "054403aaf219e99741f4366a0d90dc10d3eadf55d23d571ee6396742f386cd58",
+  "cases": [
+    {
+      "id": "JD-M-02",
+      "status": "CONSISTENT",
+      "differences": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "compare": [
+        "status",
+        "echo_method",
+        "echo_body_len",
+        "echo_body_sha256",
+        "target_raw_target",
+        "echo_host_matches_target",
+        "resp_content_type_value"
+      ],
+      "rust_expect": {
+        "status": 200,
+        "echo_method": "POST",
+        "echo_body_len": 15,
+        "echo_body_sha256": "779d2f8e2ea4509fb0a0b0be9bb7068d500f41216c8563658a8495c6803a5bbc",
+        "target_raw_target": "/echo?case=jd-m-02",
+        "echo_host_matches_target": true,
+        "resp_content_type_value": "application/json"
+      },
+      "raw_body_sha256": {
+        "java": "5c4574bad639a6dc62ea8cafaa091bce2f99df0e94d00a732a1e06262d487238",
+        "rust": "c46937f30e0f186c3b2bc44c28795fd533d2e91f4d81da12562fe3c2cd35d8b7"
+      }
+    },
+    {
+      "id": "JD-B-02",
+      "status": "CONSISTENT",
+      "differences": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "compare": [
+        "status",
+        "echo_method",
+        "echo_body_len",
+        "echo_body_sha256",
+        "target_raw_target",
+        "echo_host_matches_target",
+        "resp_content_type_value"
+      ],
+      "rust_expect": {
+        "status": 200,
+        "echo_method": "POST",
+        "echo_body_len": 0,
+        "echo_body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "target_raw_target": "/echo?case=jd-b-03",
+        "echo_host_matches_target": true,
+        "resp_content_type_value": "application/json"
+      },
+      "raw_body_sha256": {
+        "java": "cad1913f9e19fc2c25cb46189bdef46f42bdc5f8b2631480a23c34347e1d559c",
+        "rust": "a444c0c3a440fb73a13513e7194dfbe58071abeb189cc74da1f7105220a809d2"
+      }
+    },
+    {
+      "id": "JD-B-05",
+      "status": "CONSISTENT",
+      "differences": [],
+      "rust_violations": [],
+      "missing_facts": [],
+      "compare": [
+        "status",
+        "echo_method",
+        "echo_body_len",
+        "echo_body_sha256",
+        "target_raw_target",
+        "echo_host_matches_target",
+        "resp_content_type_value"
+      ],
+      "rust_expect": {
+        "status": 200,
+        "echo_method": "POST",
+        "echo_body_len": 8388608,
+        "echo_body_sha256": "b1fd002ae7e8cc46eb2fd4253f102e93f711e0b22b94ee4f4f80fd3e27a94acb",
+        "target_raw_target": "/echo?case=jd-b-05",
+        "echo_host_matches_target": true,
+        "resp_content_type_value": "application/json"
+      },
+      "raw_body_sha256": {
+        "java": "d94c4e7bcfdabef0c8a983c4e890872684b1f1781ba595bb37b9475d48acc415",
+        "rust": "4a6aeed2e72348a9d80c932db90fbd85d6fb187c3740ba20ebb53f437203d269"
+      }
+    }
+  ]
+}

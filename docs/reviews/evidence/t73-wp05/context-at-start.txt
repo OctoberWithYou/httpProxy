@@ -1,0 +1,9 @@
+# captured 2026-12-21T09:33:51+08:00
+t40 status=completed assignee=backend-core subject=WP-05 httpx-tunnel：隧道传输、多路复用、流控、压缩与目标转发
+t62 status=failed assignee=se subject=WP-05 httpx-tunnel SE 评审（round 1）
+t63 status=completed assignee=backend-core subject=repair-round-2
+t64 status=completed assignee=se subject=review-round-2
+t70 status=in_progress assignee=backend-core subject=WP-06 httpx-proxy：实例代理入口、客户端池、并发限额与 SSE 桥接
+t71 status=in_progress assignee=backend-control subject=WP-08 httpx-server 基础：CLI/bootstrap、管理 TLS/静态托管（含 RSC）、日志、优雅关闭
+t72 status=pending assignee=backend-core subject=WP-07 httpx-client 二进制：无界面 CLI、TLS 认证重连、退避、退出码
+t73 status=in_progress assignee=tse subject=WP-05 httpx-tunnel TSE 独立验证（三签之签 2）

@@ -1,0 +1,55 @@
+{
+  "id": "JD-S-05",
+  "side": "java",
+  "preliminary": false,
+  "observation": {
+    "facts": {
+      "status": 302,
+      "body_len": 8,
+      "body_sha256": "093452239d0e2e43b06b9d5cd8ac735c26449e340e001f87904765bb30e2293e",
+      "x_target": null,
+      "location": "/ok",
+      "content_encoding": null,
+      "set_cookie_pairs": [],
+      "x_keep": null,
+      "x_remove_present": false,
+      "connection_present": false,
+      "resp_x_resp_value": null,
+      "resp_content_type_value": null
+    },
+    "raw": {
+      "driver": "http",
+      "status": 302,
+      "reason": "Temporary Redirect",
+      "headers": [
+        [
+          "Date",
+          "Mon, 21 Dec 2026 08:46:04 GMT"
+        ],
+        [
+          "Content-length",
+          "8"
+        ],
+        [
+          "Location",
+          "/ok"
+        ]
+      ],
+      "body_len": 8,
+      "body_sha256": "093452239d0e2e43b06b9d5cd8ac735c26449e340e001f87904765bb30e2293e",
+      "body_preview": "redirect",
+      "elapsed_ms": 282.3,
+      "error": null,
+      "request_body_len": 0
+    },
+    "elapsed_ms": 282.6,
+    "stack": {
+      "side": "java",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\final-20261221-1648-t112\\java-diff\\cases\\JD-S-05",
+      "target_port": 2066,
+      "httpsPort": 2504,
+      "tcpPort": 2505
+    },
+    "error": null
+  }
+}

@@ -1,0 +1,17 @@
+﻿CARGO 01-test exit=0 seconds=16.3 argv=[test -p httpx-server]
+CARGO 02-build exit=0 seconds=1.1 argv=[build -p httpx-server]
+CARGO 03-check-all-targets exit=0 seconds=0.8 argv=[check -p httpx-server --all-targets]
+CARGO 04-fmt-all exit=0 seconds=1.4 argv=[fmt --all -- --check]
+CARGO 05-clippy exit=0 seconds=1 argv=[clippy -p httpx-server --all-targets -- -D warnings]
+CARGO 06-doc exit=0 seconds=0.9 argv=[doc --no-deps -p httpx-server]
+CARGO 07-tree-normal exit=0 seconds=0.7 argv=[tree -p httpx-server -e normal --prefix none]
+EXE_AFTER_BUILD target/debug/httpx-server.exe size=13954560 mtime=2026-12-21 12:16:08 sha256=49c52b3baa28113a22989eb685010d5ae720b3323cbb2bf06b93a8b0ee114d90
+EVIDENCE HARNESS build -p httpx-server --example t99_f01_evidence in harness-copy (independent CARGO_TARGET_DIR) exit=101 seconds=187.1
+EVIDENCE HARNESS build retry exit=0 seconds=22.3
+EVIDENCE F01 harness run exit=1 seconds=5.9
+EVIDENCE HARNESS rebuild after assertion fix exit=0 seconds=7.5
+EVIDENCE F01 harness final run exit=0 seconds=4.7
+EVIDENCE HARNESS build t99_f02_f03_evidence exit=0 seconds=8.5
+EVIDENCE F02/F03 concurrency harness final exit=0 seconds=78.1
+EVIDENCE official concurrency tests 5 rounds each x3 all_ok=True
+EVIDENCE F02/F03 concurrency harness alternating-winner rerun exit=0 seconds=79

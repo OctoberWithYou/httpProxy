@@ -1,0 +1,280 @@
+{
+  "suite": "t55-fe2-selfcheck-browser",
+  "node": "v24.13.0",
+  "generatedAt": "2026-12-21T01:04:45.372Z",
+  "total": 24,
+  "passed": 24,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "F02-01",
+      "name": "配置首屏 loading：GET /api/config 挂起时首帧即显示「正在加载服务端配置…」Spinner，不显示误导的「配置暂不可用」",
+      "ok": true,
+      "detail": {
+        "loadingSeen": 232,
+        "heldConfigCalls": 1
+      }
+    },
+    {
+      "id": "F02-02",
+      "name": "配置加载成功后：加载态消失、表单显示且 15 个控件与 GET 值正确（TLS a.crt/a.key、adminPort 9443）",
+      "ok": true,
+      "detail": {
+        "adminBind": "0.0.0.0",
+        "adminPort": "9443",
+        "tlsCertFile": "certs/a.crt",
+        "tlsKeyFile": "certs/a.key",
+        "logLevel": "info"
+      }
+    },
+    {
+      "id": "F02-03",
+      "name": "配置首载失败：显示「配置加载失败」错误条（含可读服务端错误）+「重试加载」+ 暂不可用引导，不显示表单/加载态",
+      "ok": true,
+      "detail": "配置加载失败 模拟的配置读取失败 重试加载"
+    },
+    {
+      "id": "F02-04",
+      "name": "配置首载失败后点击「重试加载」成功：错误条消失、表单出现且值正确",
+      "ok": true
+    },
+    {
+      "id": "F01-I1",
+      "name": "保存集成①：初始 cert=a.crt/key=a.key 只改 cert→a2.crt → PATCH 成对 {tlsCertFile:'certs/a2.crt', tlsKeyFile:'certs/a.key'}，服务端 200 接受（零单字段 TLS 违规）",
+      "ok": true,
+      "detail": {
+        "body": {
+          "tlsCertFile": "certs/a2.crt",
+          "tlsKeyFile": "certs/a.key"
+        },
+        "keys": [
+          "tlsCertFile",
+          "tlsKeyFile"
+        ],
+        "hasCert": true,
+        "hasKey": true,
+        "csrf": "csrf-test",
+        "status": 200,
+        "accepted": true
+      }
+    },
+    {
+      "id": "F01-I1b",
+      "name": "保存集成①：成功后表单刷新为 cert=a2.crt/key=a.key，出现「待重启生效」+ Toast「配置已保存」，后端值已更新",
+      "ok": true
+    },
+    {
+      "id": "F01-I2",
+      "name": "保存集成②：只改 key→b2.key → PATCH 成对 {tlsCertFile:'certs/a2.crt'(未变也携带), tlsKeyFile:'certs/b2.key'}，服务端接受",
+      "ok": true,
+      "detail": {
+        "body": {
+          "tlsCertFile": "certs/a2.crt",
+          "tlsKeyFile": "certs/b2.key"
+        },
+        "keys": [
+          "tlsCertFile",
+          "tlsKeyFile"
+        ],
+        "hasCert": true,
+        "hasKey": true,
+        "csrf": "csrf-test",
+        "status": 200,
+        "accepted": true
+      }
+    },
+    {
+      "id": "F01-I3",
+      "name": "保存集成⑤：只改 logLevel→debug → PATCH 精确 {logLevel:'debug'}（不含 TLS 字段；非 TLS 最小 PATCH 保持）",
+      "ok": true,
+      "detail": {
+        "body": {
+          "logLevel": "debug"
+        },
+        "keys": [
+          "logLevel"
+        ],
+        "hasCert": false,
+        "hasKey": false,
+        "csrf": "csrf-test",
+        "status": 200,
+        "accepted": true
+      }
+    },
+    {
+      "id": "F01-I4",
+      "name": "保存集成③：同时清空 TLS → PATCH 显式 {tlsCertFile:null, tlsKeyFile:null}（两键均存在、值为 null），服务端接受且后端清为 null",
+      "ok": true,
+      "detail": {
+        "body": {
+          "tlsCertFile": null,
+          "tlsKeyFile": null
+        },
+        "keys": [
+          "tlsCertFile",
+          "tlsKeyFile"
+        ],
+        "hasCert": true,
+        "hasKey": true,
+        "csrf": "csrf-test",
+        "status": 200,
+        "accepted": true
+      }
+    },
+    {
+      "id": "F01-I5",
+      "name": "保存集成④：初始 null,null 只填 cert → 前端成对错误阻断，不发送 PATCH（请求数仍 4、后端仍 null），输入保留",
+      "ok": true,
+      "detail": {
+        "count": 4,
+        "pairError": "证书文件与私钥文件必须同时填写或同时留空（自动自签）"
+      }
+    },
+    {
+      "id": "F03-M0",
+      "name": "指标初始：全部实例快照 请求总数=128；历史 http.requests/1h 图 12 点最新 120；请求均不带 instanceId",
+      "ok": true,
+      "detail": {
+        "initialLabel": "请求总数历史趋势图（最近 1 小时）：12 个数据点，最新 120，峰值 120",
+        "snapshots": [
+          {
+            "instanceId": ""
+          },
+          {
+            "instanceId": "11111111-1111-4111-8111-111111111111"
+          },
+          {
+            "instanceId": "22222222-2222-4222-8222-222222222222"
+          },
+          {
+            "instanceId": "22222222-2222-4222-8222-222222222222"
+          },
+          {
+            "instanceId": ""
+          },
+          {
+            "instanceId": ""
+          },
+          {
+            "instanceId": ""
+          }
+        ],
+        "histories": [
+          {
+            "metric": "http.requests",
+            "range": "1h",
+            "instanceId": "",
+            "key": "|http.requests|1h"
+          }
+        ]
+      }
+    },
+    {
+      "id": "F03-M1a",
+      "name": "切换实例 api-a 且新快照挂起：显示「正在加载指标快照…」，旧「全部实例」分区/128/历史图全部隐藏，头部更新时间/周期为 —",
+      "ok": true,
+      "detail": {
+        "reqStarted": 0,
+        "loadingShown": 9,
+        "meta": "更新时间：— · 汇总周期：—\n实例筛选\n全部实例\napi-a\napi-b\n自动刷新（5 秒）\n刷新中…"
+      }
+    },
+    {
+      "id": "F03-M1b",
+      "name": "释放 api-a 快照后：显示 api-a 数据（请求总数=5、历史最新 37=12×3+1/12 点），快照+历史请求均带 instanceId=api-a；周期恢复 10 秒",
+      "ok": true,
+      "detail": {
+        "aLabel": "请求总数历史趋势图（最近 1 小时）：12 个数据点，最新 37，峰值 37",
+        "meta": "更新时间：2026-12-21 09:04:39 · 汇总周期：10 秒\n实例筛选\n全部实例\napi-a\napi-b\n自动刷新（5 秒）\n刷新"
+      }
+    },
+    {
+      "id": "F03-M2a",
+      "name": "切换 api-b 且快照失败：显示当前错误条（含 INTERNAL_ERROR+重试），不展示 api-a 旧数据/历史图，显示暂不可用占位，头部 —，不为 api-b 发历史请求",
+      "ok": true,
+      "detail": {
+        "banner": "指标快照加载失败 模拟的指标快照读取失败（错误码：INTERNAL_ERROR） 重试",
+        "bHistoryCalls": []
+      }
+    },
+    {
+      "id": "F03-M2b",
+      "name": "api-b 失败后重试成功：错误条消失、显示 api-b 数据（请求总数=9、历史最新 62=12×5+2）、11 分区恢复",
+      "ok": true,
+      "detail": {
+        "bLabel": "请求总数历史趋势图（最近 1 小时）：12 个数据点，最新 62，峰值 62"
+      }
+    },
+    {
+      "id": "F03-M3a",
+      "name": "切换趋势指标 errors 且历史请求挂起：旧「请求总数」历史图被隐藏，趋势区显示「正在加载历史趋势…」；快照分区保持",
+      "ok": true,
+      "detail": {
+        "histReqStarted": 0,
+        "histLoading": 7
+      }
+    },
+    {
+      "id": "F03-M3b",
+      "name": "释放后显示 errors 历史图（12 点、最新 62=12×5+2），加载占位消失",
+      "ok": true,
+      "detail": "错误数历史趋势图（最近 1 小时）：12 个数据点，最新 62，峰值 62"
+    },
+    {
+      "id": "F03-M4a",
+      "name": "切换趋势范围 24h 且历史请求失败：显示「历史趋势加载失败」+ INTERNAL_ERROR + 重试；旧 errors/1h 图不显示，显示历史数据暂不可用占位",
+      "ok": true,
+      "detail": "历史趋势加载失败 模拟的历史趋势读取失败（错误码：INTERNAL_ERROR） 重试"
+    },
+    {
+      "id": "F03-M4b",
+      "name": "历史重试成功：错误条消失，显示 errors/24h 图（24 点、最新 122=24×5+2）",
+      "ok": true,
+      "detail": "错误数历史趋势图（最近 24 小时）：24 个数据点，最新 122，峰值 122"
+    },
+    {
+      "id": "F03-M5",
+      "name": "切换回全部实例后：快照 128、历史 sse.events/24h（最新 480）正常显示；稍后迟到释放的 api-b 旧历史响应被丢弃，当前图与错误条不受影响",
+      "ok": true,
+      "detail": {
+        "before": "SSE 事件数历史趋势图（最近 24 小时）：24 个数据点，最新 480，峰值 480",
+        "after": "SSE 事件数历史趋势图（最近 24 小时）：24 个数据点，最新 480，峰值 480"
+      }
+    },
+    {
+      "id": "F03-M6a",
+      "name": "同一筛选（全部实例）刷新失败：保留同筛选旧数据（请求总数=128、11 分区、SSE 图）+ 当前错误条（允许同筛选旧数据配错误提示）",
+      "ok": true,
+      "detail": {
+        "banner": "指标快照加载失败 模拟的指标快照读取失败（错误码：INTERNAL_ERROR） 重试"
+      }
+    },
+    {
+      "id": "F03-M6b",
+      "name": "同筛选失败后重试成功：错误条消失，当前数据保持",
+      "ok": true
+    },
+    {
+      "id": "GLOBAL-01",
+      "name": "浏览器全程无未捕获 pageerror",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "GLOBAL-02",
+      "name": "浏览器全程无外部请求（仅同源页面与 /api）",
+      "ok": true,
+      "detail": []
+    }
+  ],
+  "info": {
+    "strictTlsViolations": 0,
+    "patchCount": 0,
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ]
+  }
+}

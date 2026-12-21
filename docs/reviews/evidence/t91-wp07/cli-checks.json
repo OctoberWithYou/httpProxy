@@ -1,0 +1,180 @@
+[
+  {
+    "name": "help",
+    "args": [
+      "--help"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "ok": true,
+    "secret_absent": true,
+    "stdout_head": "httpProxy 无界面隧道客户端：TLS 认证、自动重连、脱敏日志（目标由服务端下发）\n\nUsage: httpx-client.exe [OPTIONS] --server-host <HOST> --server-port <PORT>\n\nOptions:\n      --server-host <HOST>\n          服务端主机名或 IP（用于 TCP 连接、TLS SNI 与证书主机名校验）\n\n      --server-port <PORT>\n          实例 tunnelPort（1-65535）\n\n      --token <TOKEN>\n          实例 tunnelToken（未提供时回退环境变量 HTTPPROXY_TUNNEL_TOKEN；建议使用环境变量，CLI 优先）\n\n      --tls-ca <PEM>\n          自定义信任锚 CA PEM 文件路径（替换系统根，仍校验主机名与证书有效期）\n\n      --insecure\n          跳过服务端证书链与主机名校验（仅测试/自签便利；启动时输出明确警告）\n\n      --client-id <ID>\n          客户端诊断 ID（0-64 字节可打印 ASCII；仅用于日志/排障，不要求唯一）\n\n      --log-level <L",
+    "stderr_head": ""
+  },
+  {
+    "name": "version",
+    "args": [
+      "--version"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "ok": true,
+    "secret_absent": true,
+    "stdout_head": "httpx-client 0.1.0\n",
+    "stderr_head": ""
+  },
+  {
+    "name": "no_args",
+    "args": [],
+    "exit": 4,
+    "expected": 4,
+    "ok": true,
+    "secret_absent": true,
+    "stdout_head": "",
+    "stderr_head": "error: the following required arguments were not provided:\n  --server-host <HOST>\n  --server-port <PORT>\n\nUsage: httpx-client.exe --server-host <HOST> --server-port <PORT>\n\nFor more information, try '--help'.\n"
+  },
+  {
+    "name": "unknown_target",
+    "args": [
+      "--server-host",
+      "127.0.0.1",
+      "--server-port",
+      "1",
+      "--token",
+      "<VALID_TOKEN>",
+      "--target",
+      "http://evil.example"
+    ],
+    "exit": 4,
+    "expected": 4,
+    "ok": true,
+    "secret_absent": true,
+    "stdout_head": "",
+    "stderr_head": "error: unexpected argument '--target' found\n\nUsage: httpx-client.exe --server-host <HOST> --server-port <PORT> --token <TOKEN>\n\nFor more information, try '--help'.\n"
+  },
+  {
+    "name": "port_zero",
+    "args": [
+      "--server-host",
+      "127.0.0.1",
+      "--server-port",
+      "0",
+      "--token",
+      "<VALID_TOKEN>"
+    ],
+    "exit": 4,
+    "expected": 4,
+    "ok": true,
+    "secret_absent": true,
+    "stdout_head": "",
+    "stderr_head": "error: invalid value '0' for '--server-port <PORT>': 端口必须在 1-65535 之间\n\nFor more information, try '--help'.\n"
+  },
+  {
+    "name": "log_level_verbose",
+    "args": [
+      "--server-host",
+      "127.0.0.1",
+      "--server-port",
+      "1",
+      "--token",
+      "<VALID_TOKEN>",
+      "--log-level",
+      "verbose"
+    ],
+    "exit": 4,
+    "expected": 4,
+    "ok": true,
+    "secret_absent": true,
+    "stdout_head": "",
+    "stderr_head": "error: invalid value 'verbose' for '--log-level <LEVEL>'\n  [possible values: trace, debug, info, warn, error]\n\nFor more information, try '--help'.\n"
+  },
+  {
+    "name": "short_token",
+    "args": [
+      "--server-host",
+      "127.0.0.1",
+      "--server-port",
+      "1",
+      "--token",
+      "short_secret_12"
+    ],
+    "exit": 2,
+    "expected": 2,
+    "ok": true,
+    "secret_absent": true,
+    "stdout_head": "2026-12-21T03:07:59.809Z ERROR 令牌被拒绝：令牌格式无效（长度须为 16-128 字节） exit_code=2\n",
+    "stderr_head": ""
+  },
+  {
+    "name": "overlong_token",
+    "args": [
+      "--server-host",
+      "127.0.0.1",
+      "--server-port",
+      "1",
+      "--token",
+      "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+    ],
+    "exit": 2,
+    "expected": 2,
+    "ok": true,
+    "secret_absent": true,
+    "stdout_head": "2026-12-21T03:07:59.841Z ERROR 令牌被拒绝：令牌格式无效（长度须为 16-128 字节） exit_code=2\n",
+    "stderr_head": ""
+  },
+  {
+    "name": "missing_ca",
+    "args": [
+      "--server-host",
+      "localhost",
+      "--server-port",
+      "1",
+      "--token",
+      "<VALID_TOKEN>",
+      "--tls-ca",
+      "D:\\proxy\\new\\docs\\reviews\\evidence\\t91-wp07\\e2e\\no-such-ca.pem"
+    ],
+    "exit": 4,
+    "expected": 4,
+    "ok": true,
+    "secret_absent": true,
+    "stdout_head": "2026-12-21T03:07:59.871Z ERROR 初始化失败，客户端退出 exit_code=4 reason=TLS 客户端初始化失败: 无法读取自定义 CA 文件 D:\\proxy\\new\\docs\\reviews\\evidence\\t91-wp07\\e2e\\no-such-ca.pem: 系统找不到指定的路径。 (os error 3)\n",
+    "stderr_head": "Usage: httpx-client [OPTIONS] --server-host <HOST> --server-port <PORT>\n"
+  },
+  {
+    "name": "bad_host",
+    "args": [
+      "--server-host",
+      "bad host!",
+      "--server-port",
+      "1",
+      "--token",
+      "<VALID_TOKEN>"
+    ],
+    "exit": 4,
+    "expected": 4,
+    "ok": true,
+    "secret_absent": true,
+    "stdout_head": "",
+    "stderr_head": "参数错误：非法 --server-host: 主机名 \"bad host!\" 不能用作 TLS 服务器名（既不是合法 DNS 名也不是 IP 地址）: invalid dns name\n\nUsage: httpx-client [OPTIONS] --server-host <HOST> --server-port <PORT>\n"
+  },
+  {
+    "name": "client_id_65",
+    "args": [
+      "--server-host",
+      "127.0.0.1",
+      "--server-port",
+      "1",
+      "--token",
+      "<VALID_TOKEN>",
+      "--client-id",
+      "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    ],
+    "exit": 4,
+    "expected": 4,
+    "ok": true,
+    "secret_absent": true,
+    "stdout_head": "",
+    "stderr_head": "参数错误：--client-id 超过 64 字节上限（实际 65 字节）\n\nUsage: httpx-client [OPTIONS] --server-host <HOST> --server-port <PORT>\n"
+  }
+]

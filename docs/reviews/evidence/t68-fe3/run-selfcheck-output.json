@@ -1,0 +1,92 @@
+{
+  "suite": "t60-fe3-selfcheck-pure",
+  "focus": "F-01 tail pagination (logs + audit) — deterministic regressions ①–④",
+  "node": "v24.13.0",
+  "typescript": "5.9.3",
+  "generatedAt": "2026-12-21T01:15:45.996Z",
+  "total": 16,
+  "passed": 16,
+  "failed": 0,
+  "results": [
+    {
+      "id": "LOG-01",
+      "name": "初始第一页 L1..L50、无 tail：渲染 L1..L50，nextCursor 取第一页 C1",
+      "ok": true
+    },
+    {
+      "id": "LOG-02",
+      "name": "首次 loadMore(L51..L100, C2)：tail = 当时第一页快照 L1..L50 + cursor 页 L51..L100（去重），nextCursor 存 C2",
+      "ok": true
+    },
+    {
+      "id": "LOG-03",
+      "name": "夹具确认：旧实现（older 仅 cursor 页 L51..L100）在自动刷新后缺少 L46..L50（证明回归场景有效）",
+      "ok": true
+    },
+    {
+      "id": "LOG-04",
+      "name": "回归①：自动刷新第一页变为 N1..N5,L1..L45 后，merge(liveFirst, tail) 含 N1..N5 + L1..L100 全量 105 条，无重复/缺口（L46..L50 保留）",
+      "ok": true
+    },
+    {
+      "id": "LOG-05",
+      "name": "回归②：自动刷新后 tail 已存在，nextCursor 用 tail 的 C2（不是新的 first.nextCursor C1'）；loadMore 用 C2 拉 L101..L150 正确追加，tail 不会重新混入 N 条目",
+      "ok": true
+    },
+    {
+      "id": "LOG-06",
+      "name": "回归③（多轮自动刷新 + 多次 loadMore）：第二轮自动刷新后仍含全部旧集合；再用 C3 拉 L151..L200（nextCursor=null）；第三轮自动刷新后含 P1..P2 + M1..M3 + N1..N5 + L1..L200 共 210 条且 tail 单调不丢",
+      "ok": true
+    },
+    {
+      "id": "LOG-07",
+      "name": "去重：后续 cursor 页与 tail 有重叠条目时按内容键去重；自动刷新与 tail 重叠（L1..L45）只保留一次",
+      "ok": true
+    },
+    {
+      "id": "LOG-08",
+      "name": "回归④：手动刷新成功 → tail 清空（仅显示最新第一页 50 条，cursor 回归第一页的 C1'''）；手动刷新失败 → tail 原样保留（210 条全部历史不丢，nextCursor 仍为 null）",
+      "ok": true
+    },
+    {
+      "id": "AUD-01",
+      "name": "审计初始第一页 L1..L50（按 id）无 tail：渲染 L1..L50，nextCursor 取第一页 C1",
+      "ok": true
+    },
+    {
+      "id": "AUD-02",
+      "name": "审计首次 loadMore(L51..L100, C2)：tail = 第一页快照 L1..L50 + cursor 页 L51..L100（按 id 去重），nextCursor=C2",
+      "ok": true
+    },
+    {
+      "id": "AUD-03",
+      "name": "审计夹具确认：旧实现（older 仅 cursor 页）在自动刷新后缺少 L46..L50（回归场景有效）",
+      "ok": true
+    },
+    {
+      "id": "AUD-04",
+      "name": "审计回归①：自动刷新第一页 N1..N5,L1..L45 后，merge(liveFirst, tail) 含 N1..N5 + L1..L100 共 105 条，按 id 无重复/缺口（L46..L50 保留）",
+      "ok": true
+    },
+    {
+      "id": "AUD-05",
+      "name": "审计回归②：tail 已存在时 loadMore 用 tail 的 C2（不是 first.nextCursor C1'）；用 C2 拉 L101..L150 追加，tail 不混入 N 条目",
+      "ok": true
+    },
+    {
+      "id": "AUD-06",
+      "name": "审计回归③：多轮自动刷新/多次 loadMore 后已加载集合单调不丢；C3 拉 L151..L200（nextCursor=null）；第三轮后为 P1..P2 + M1..M3 + N1..N5 + L1..L200 共 210 条",
+      "ok": true
+    },
+    {
+      "id": "AUD-07",
+      "name": "审计去重：cursor 页与 tail 重叠条目按 id 去重；自动刷新与 tail 重叠的 L1..L45 只保留一次",
+      "ok": true
+    },
+    {
+      "id": "AUD-08",
+      "name": "审计回归④：手动刷新成功清空 tail（仅最新第一页 50 条，cursor 取新 first.nextCursor）；失败保留旧 tail（210 条历史不丢，nextCursor 仍为 null）",
+      "ok": true
+    }
+  ]
+}

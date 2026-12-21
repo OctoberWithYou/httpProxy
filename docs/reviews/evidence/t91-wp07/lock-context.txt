@@ -1,0 +1,5 @@
+# at 2026-12-21T11:10:32+08:00
+SE t89/t72 record: Cargo.lock 56,635B/239/5bf4805269f343a17757f9250e0682c1a9674a3d97f40a3aadddbb8885fa877b (mtime 10:45:18; includes httpx-client dependency edges to httpx-tls/httpx-tunnel and parallel WP-09 server deps; cargo automatic, not hand-edited).
+TSE snapshot 11:06:21 and final: Cargo.lock=56635B / 239 packages / 5bf4805269f343a17757f9250e0682c1a9674a3d97f40a3aadddbb8885fa877b / mtime 2026-12-21T10:45:18
+root Cargo.toml 4,757B/1918f5735c84569399377948486dd2aebb565ccf4a8b08a731f8661dad6a2ce7 (mtime 22:40:03) unchanged; crates/httpx-client/Cargo.toml 957B/d860af9def1985d02f39f4132e18516f72acb5ddef9c7f97229e86b7aced3b31 (mtime 10:45:00) unchanged.
+TSE did not edit manifests or Cargo.lock.

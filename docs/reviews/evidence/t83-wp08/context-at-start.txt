@@ -1,0 +1,11 @@
+# captured 2026-12-21T10:27:27+08:00
+t71 status=completed assignee=backend-control subject=WP-08 httpx-server 基础：CLI/bootstrap、管理 TLS/静态托管（含 RSC）、日志、优雅关闭
+t74 status=failed assignee=se subject=WP-08 httpx-server 基础 SE 评审（round 1）
+t76 status=completed assignee=backend-control subject=repair-round-2
+t77 status=completed assignee=se subject=review-round-2
+t78 status=failed assignee=se subject=WP-06 httpx-proxy SE 评审（round 1）
+t79 status=completed assignee=backend-core subject=修复 WP-05 httpx-tunnel 在途 request_with_ctx 于客户端断连时挂起
+t80 status=in_progress assignee=backend-core subject=repair-round-2
+t81 status=pending assignee=se subject=review-round-2
+t82 status=in_progress assignee=se subject=WP-05 httpx-tunnel 断连挂起缺陷修复 SE 复审
+t83 status=in_progress assignee=tse subject=WP-08 httpx-server 基础 TSE 独立验证（三签之签 2）

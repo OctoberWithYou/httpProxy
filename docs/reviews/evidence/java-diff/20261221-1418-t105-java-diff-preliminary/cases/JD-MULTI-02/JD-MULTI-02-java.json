@@ -1,0 +1,46 @@
+{
+  "id": "JD-MULTI-02",
+  "side": "java",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "after_disconnect_status": null,
+      "reconnect_recovers": false,
+      "requests_ok": true
+    },
+    "raw": {
+      "driver": "multi_client",
+      "scenario": "disconnect_all_then_reconnect",
+      "side": "java",
+      "sequence": [
+        {
+          "label": "before_disconnect",
+          "status": 200,
+          "body": "0123456789",
+          "error": null,
+          "elapsed_ms": 200.3
+        },
+        {
+          "label": "after_disconnect",
+          "status": null,
+          "body": "",
+          "error": "no HTTP response: EOFError: connection closed before complete response headers",
+          "elapsed_ms": 33.7
+        },
+        {
+          "label": "reconnect_exception",
+          "error": "StackError('extra java client reconnect handshake failed: 2026-12-21 14:24:07.896 [main] INFO  com.httpproxy.CompressionConfig - 压缩级别已更新: 12 -> 3, 窗口=512KB, 活动连接=0\\n2026-12-21 14:24:07.899 [main] INFO  com.httpproxy.CompressionConfig - 压缩配置热更新已启动: 文件=compression-level.txt, 轮询=10000ms\\n2026-12-21 14:24:07.901 [main] INFO  com.httpproxy.HttpProxyApplication - Starting client...\\n2026-12-21 14:24:08.280 [main] INFO  com.httpproxy.monitor.Monitor - 指标监控已启动: 角色=client, 周期=10s, 文件=D:\\\\proxy\\\\new\\\\tests\\\\artifacts\\\\20261221-1418-t105-java-diff-preliminary\\\\java-diff\\\\work\\\\java-work\\\\metrics.log, 数据库=D:\\\\proxy\\\\new\\\\tests\\\\artifacts\\\\20261221-1418-t105-java-diff-preliminary\\\\java-diff\\\\work\\\\java-work\\\\metrics\\\\metrics.db\\n2026-12-21 14:24:08.282 [main] INFO  com.httpproxy.Client - Starting SSL Client (SSLSocket mode)\\n2026-12-21 14:24:08.283 [main] INFO  com.httpproxy.Client - Connecting to 127.0.0.1:11935...\\n')"
+        }
+      ]
+    },
+    "elapsed_ms": 3863.2,
+    "stack": {
+      "side": "java",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1418-t105-java-diff-preliminary\\java-diff\\cases\\JD-MULTI-02",
+      "target_port": 11098,
+      "httpsPort": 11934,
+      "tcpPort": 11935
+    },
+    "error": null
+  }
+}

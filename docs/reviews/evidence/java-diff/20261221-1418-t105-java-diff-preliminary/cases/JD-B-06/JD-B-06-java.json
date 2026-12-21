@@ -1,0 +1,60 @@
+{
+  "id": "JD-B-06",
+  "side": "java",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "status": 200,
+      "body_len": 50,
+      "body_sha256": "bd8b06c0a63cb671dda80e54c6c6911d7789e844b5892fffae7ad79b202ccf95",
+      "x_target": null,
+      "location": null,
+      "content_encoding": "gzip",
+      "set_cookie_pairs": [],
+      "x_keep": null,
+      "x_remove_present": false,
+      "connection_present": false,
+      "resp_x_resp_value": null,
+      "resp_content_type_value": "text/plain",
+      "decoded_body_sha256": "198b3986eac00a8bde29dc3e85ba5d05b37196f8fbcc94c8cc1439525fcd4f9f"
+    },
+    "raw": {
+      "driver": "http",
+      "status": 200,
+      "reason": "OK",
+      "headers": [
+        [
+          "Content-encoding",
+          "gzip"
+        ],
+        [
+          "Date",
+          "Mon, 21 Dec 2026 06:21:59 GMT"
+        ],
+        [
+          "Content-type",
+          "text/plain"
+        ],
+        [
+          "Content-length",
+          "50"
+        ]
+      ],
+      "body_len": 50,
+      "body_sha256": "bd8b06c0a63cb671dda80e54c6c6911d7789e844b5892fffae7ad79b202ccf95",
+      "body_preview": "\u001f�\b\u0000\u0000\u0000\u0000\u0000\u0000��())��M��,�-H���OL��\u0018\u0015\u001a\u0015\u001a\u0015\u001a\u0015\u001a\nB\u0000\u0001w�:�\u0004\u0000\u0000",
+      "elapsed_ms": 229.0,
+      "error": null,
+      "request_body_len": 0
+    },
+    "elapsed_ms": 229.4,
+    "stack": {
+      "side": "java",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1418-t105-java-diff-preliminary\\java-diff\\cases\\JD-B-06",
+      "target_port": 11098,
+      "httpsPort": 13743,
+      "tcpPort": 13744
+    },
+    "error": null
+  }
+}

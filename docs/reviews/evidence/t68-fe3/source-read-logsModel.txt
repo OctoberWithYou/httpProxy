@@ -1,0 +1,71 @@
+===== web/src/components/logs/logsModel.ts 50-150 (total 119) =====
+50:  * 合并「最新第一页」与已加载的更早分页条目，保持顺序（第一页在前、更早页在后）并按内容键去重。
+51:  * 当自动刷新使第一页变化时，仍保留用户已展开的更早日志；与第一页重叠的边界条目只保留一次。
+52:  */
+53: export function mergeLogItems(firstPage: readonly LogItem[], olderPages: readonly LogItem[]): LogItem[] {
+54:   const seen = new Set<string>();
+55:   const merged: LogItem[] = [];
+56:   for (const item of [...firstPage, ...olderPages]) {
+57:     const key = logItemKey(item);
+58:     if (seen.has(key)) continue;
+59:     seen.add(key);
+60:     merged.push(item);
+61:   }
+62:   return merged;
+63: }
+64: 
+65: // ---------------------------------------------------------------------------
+66: // 已加载尾部集合（t60 F-01）：
+67: // 自动刷新会移动第一页窗口（例如 N1..N5,L1..L45），若只保存 cursor 返回的更早页（L51..L100），
+68: // 旧第一页滑出的 L46..L50 会永久缺失。因此把「首次 loadMore 时的第一页快照 + 各 cursor 页」
+69: // 累计为 tail 集合，并把最近 cursor 页的 nextCursor 单独保存，不随自动刷新重置。
+70: // ---------------------------------------------------------------------------
+71: 
+72: /** 已加载尾部集合：累计的第一页快照 + 更早 cursor 页；nextCursor 只取最近一次 cursor 页的 nextCursor。 */
+73: export interface LogTail {
+74:   items: LogItem[];
+75:   nextCursor: string | null;
+76: }
+77: 
+78: /**
+79:  * 追加一次 loadMore 的结果：
+80:  * - previous=null（首次 loadMore）：以「发起请求时的第一页快照」为尾部起点，与 cursor 页合并去重；
+81:  * - previous!=null（后续 loadMore）：只向已有 tail 追加 cursor 页（不再重复加入第一页快照）；
+82:  * - nextCursor 只取本次 cursor 页返回的 nextCursor。
+83:  */
+84: export function appendLoadedLogTail(
+85:   previous: LogTail | null,
+86:   firstPageSnapshot: readonly LogItem[],
+87:   cursorPage: LogsResponse,
+88: ): LogTail {
+89:   const base = previous !== null ? previous.items : firstPageSnapshot;
+90:   return { items: mergeLogItems(base, cursorPage.items), nextCursor: cursorPage.nextCursor };
+91: }
+92: 
+93: /** 渲染视图：实时第一页 + 已加载尾部集合去重合并（第一页优先；自动刷新只替换第一页，不丢 tail）。 */
+94: export function buildLogViewItems(firstPage: readonly LogItem[], tail: LogTail | null): LogItem[] {
+95:   return mergeLogItems(firstPage, tail !== null ? tail.items : []);
+96: }
+97: 
+98: /** 下一次 loadMore 使用的 cursor：tail 已存在时用 tail 自己的 nextCursor（不受自动刷新后的 first.nextCursor 影响）。 */
+99: export function resolveLogNextCursor(tail: LogTail | null, firstNextCursor: string | null): string | null {
+100:   return tail !== null ? tail.nextCursor : firstNextCursor;
+101: }
+102: 
+103: /** 手动刷新后的 tail 处理：仅当第一页刷新成功才清空 tail；失败保留旧 tail（已加载历史不丢失）。 */
+104: export function resolveLogTailAfterManualRefresh(tail: LogTail | null, succeeded: boolean): LogTail | null {
+105:   return succeeded ? null : tail;
+106: }
+107: 
+108: /** 是否应用了任一筛选条件（用于空态提示与「清空筛选」按钮状态）。 */
+109: export function hasActiveLogFilters(level: LogLevel | "", keyword: string, instanceId: string): boolean {
+110:   return level !== "" || keyword !== "" || instanceId !== "";
+111: }
+112: 
+113: /** 日志接口错误的消息格式化：附带错误码（如 INTERNAL_ERROR / INVALID_CURSOR），其余异常回退 getErrorMessage。 */
+114: export function describeLogsError(error: unknown, fallback: string): string {
+115:   if (error instanceof ApiClientError) {
+116:     return `${error.message || fallback}（错误码：${error.code}）`;
+117:   }
+118:   return getErrorMessage(error, fallback);
+119: }

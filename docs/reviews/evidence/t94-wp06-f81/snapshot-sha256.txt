@@ -1,0 +1,9 @@
+# t94 WP-06 F-81-01 snapshot captured 2026-12-21T11:31:44+08:00
+# t92 record mtime 2026-12-21T11:16:35; recursive files=7; baseline=t85 snapshot-sha256.txt (7 entries)
+625b47e81fa9a7b5f24549368b40eadbfe79310e457262dc00e999158633b53f     1347  2026-12-21T09:46:13  lines=42  newer_than_t92=False  crates/httpx-proxy/Cargo.toml vs_t85_unchanged=True
+00d968791b574caa300dd1a077ca71ae09c2ac474d27229d3c596fd229d639e7    13832  2026-12-21T09:47:00  lines=355  newer_than_t92=False  crates/httpx-proxy/src/headers.rs vs_t85_unchanged=True
+36d84ccb2f522e3d015950cfc9a908e746775f254245bebd39d2fe772d7459c6     4524  2026-12-21T10:28:13  lines=63  newer_than_t92=False  crates/httpx-proxy/src/lib.rs vs_t85_unchanged=True
+a561c03217e2f2ab2ca7757d77bb498109d0c420c8b62a11122a3d6d67820dc2    30022  2026-12-21T11:04:10  lines=719  newer_than_t92=False  crates/httpx-proxy/src/listener.rs t90_changed_match=True (t85: 2847c1b15d42ef28…/28602B -> changed=True)
+03bc230b72b386a5d5158aa57a254741968fc9b1b0fe25c9b856d5c5d169d4eb    35544  2026-12-21T10:29:21  lines=882  newer_than_t92=False  crates/httpx-proxy/src/runtime.rs vs_t85_unchanged=True
+def0b516c74324fb54d2eb80f1e67c4d9455b667d04b8dce92424768592ce918    25896  2026-12-21T10:04:10  lines=654  newer_than_t92=False  crates/httpx-proxy/src/service.rs vs_t85_unchanged=True
+b92ac60088359044954ebe6375e285b1f4b8c2f12f9cde8dad6beae9e131d469   139879  2026-12-21T11:09:39  lines=3723  newer_than_t92=False  crates/httpx-proxy/tests/proxy_e2e.rs t90_changed_match=True (t85: 7f772c27cca0b20a…/122225B -> changed=True)

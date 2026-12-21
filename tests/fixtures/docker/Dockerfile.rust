@@ -1,0 +1,20 @@
+# syntax=docker/dockerfile:1
+# Builds the Rust server and CLI client for the optional Docker isolated-network E2E.
+# Build context is the `new/` repository root (see docker-compose.yml: context ../../..).
+# NOTE: authored for the Docker enhancement; it could not be executed on the
+# acceptance machine while Docker was unavailable (recorded in test-plan 4.10).
+FROM rust:1-slim-bookworm AS build
+WORKDIR /src
+COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+COPY crates ./crates
+RUN cargo build --release --locked --bin httpx-server --bin httpx-client
+
+FROM debian:bookworm-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /src/target/release/httpx-server /usr/local/bin/httpx-server
+COPY --from=build /src/target/release/httpx-client /usr/local/bin/httpx-client
+WORKDIR /opt/httpx
+# Default command is the server; client containers override `command`.
+CMD ["httpx-server", "--help"]

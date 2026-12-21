@@ -1,0 +1,13 @@
+# syntax=docker/dockerfile:1
+# Small stdlib-only Python tools image for the Docker isolated-network E2E:
+#   - mock_target.py  controllable upstream target (standalone mode)
+#   - probe_tool.py   in-container HTTP(S)/TCP probe used by tests/acceptance/docker_e2e.py
+#   - pki.py          imported lazily by mock_target only when TLS is requested
+# Build context is the `new/` repository root.
+FROM python:3.12-slim
+WORKDIR /opt/tools
+COPY tests/fixtures/mock_target.py /opt/tools/mock_target.py
+COPY tests/common/pki.py /opt/tools/pki.py
+COPY tests/fixtures/docker/probe_tool.py /opt/tools/probe_tool.py
+ENV PYTHONUNBUFFERED=1
+CMD ["sleep", "infinity"]

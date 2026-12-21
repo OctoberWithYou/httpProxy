@@ -1,0 +1,71 @@
+# new/.dockerignore - Docker build-context filter for the optional isolated-network E2E.
+#
+# Why (SE t17 F-02 / task t20):
+#   Both images in tests/fixtures/docker/docker-compose.yml build with context = new/
+#   (`context: ../../..`). Dockerfile.rust COPYs only Cargo.toml, Cargo.lock,
+#   rust-toolchain.toml and crates/**; Dockerfile.tools COPYs only
+#   tests/fixtures/mock_target.py, tests/common/pki.py and
+#   tests/fixtures/docker/probe_tool.py. Without this file the daemon receives the
+#   whole tree: Rust target/, web/node_modules, web/.next, web/out, runtime data/
+#   (server.json, instances.json, bans.json, logs, metrics DB), test evidence under
+#   tests/artifacts/ and Python caches. None of it is a build input; excluding it
+#   keeps the context transfer small and avoids handing runtime/evidence data to
+#   the Docker daemon.
+#
+# Syntax notes (Docker .dockerignore):
+#   - Patterns are relative to the context root (new/); blank lines and '#' comments
+#     are ignored; the last matching pattern wins.
+#   - A pattern without '/' is anchored to the context root (e.g. `*.log` matches
+#     only new/*.log). Recursive file/dir rules below therefore use a `**/` prefix,
+#     which matches at the root and at any depth.
+#   - There are no `!` re-include lines: the build inputs listed above and every
+#     file under crates/**, tests/common/pki.py, tests/fixtures/mock_target.py and
+#     tests/fixtures/docker/probe_tool.py must stay in the context. If a new
+#     runtime/cache/evidence directory is added to the repo, add it here too.
+
+# Rust build output (workspace root and any nested target directory)
+target/
+**/target/
+
+# VCS metadata and team/agent state (not build inputs; never send to the daemon)
+.git/
+.agent-teams/
+
+# Runtime data directory (server.json, instances.json, bans.json, metrics DB, TLS keys)
+data/
+
+# Frontend dependencies and build output - not copied by either Dockerfile
+web/node_modules/
+web/.next/
+web/out/
+
+# Test evidence and generated artifacts
+tests/artifacts/
+artifacts/
+
+# Python caches and bytecode (any depth)
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+
+# Logs, SQLite/metrics databases (incl. -wal/-shm/-journal side files) and other data files
+**/*.log
+**/*.db*
+**/*.sqlite*
+
+# Local environment files (secrets / per-machine settings; not build inputs)
+**/.env
+**/.env.*
+
+# Local virtualenvs, tool caches and reports
+**/.venv/
+**/venv/
+**/*.tsbuildinfo
+**/playwright-report/
+**/test-results/
+
+# OS / editor noise
+**/.DS_Store
+**/Thumbs.db

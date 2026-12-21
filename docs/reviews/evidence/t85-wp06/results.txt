@@ -1,0 +1,7 @@
+﻿CARGO 01-test exit=0 seconds=86.6 argv=[test -p httpx-proxy]
+CARGO 02-check-all-targets exit=0 seconds=7.7 argv=[check -p httpx-proxy --all-targets]
+CARGO 03-fmt-crate exit=0 seconds=0.9 argv=[fmt -p httpx-proxy -- --check]
+CARGO 03b-fmt-all exit=0 seconds=1.9 argv=[fmt --all -- --check]
+CARGO 04-clippy exit=0 seconds=6.3 argv=[clippy -p httpx-proxy --all-targets -- -D warnings]
+CARGO 05-doc exit=0 seconds=3.7 argv=[doc --no-deps -p httpx-proxy]
+CARGO 06-tree-normal exit=0 seconds=0.8 argv=[tree -p httpx-proxy -e normal --prefix none]

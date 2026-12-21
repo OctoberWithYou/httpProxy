@@ -1,0 +1,5 @@
+members=9 packages=9
+all_deps_empty=True
+target_kinds_ok=True
+targets={"httpx-client": ["bin", "lib"], "httpx-metrics": ["lib"], "httpx-proto": ["lib"], "httpx-proxy": ["lib"], "httpx-server": ["bin", "lib"], "httpx-testkit": ["lib"], "httpx-tls": ["lib"], "httpx-tunnel": ["lib"], "httpx-types": ["lib"]}
+RESULT=OK

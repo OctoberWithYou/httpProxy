@@ -1,0 +1,40 @@
+t55 · WP-FE-2 repair-round-2 — final verification record
+==========================================================
+Date: 2026-12-21 (Asia/Shanghai)
+Environment: Windows, Node v24.13.0, npm 11.6.2, Next.js 16.5.3 (Turbopack), TypeScript 5.9.3, ESLint 9.39.5
+Evidence dir: new/docs/reviews/evidence/t55-fe2-selfcheck/
+
+1) Contract verify command (executed in new/web):
+   powershell -NoProfile -ExecutionPolicy Bypass -Command "Set-Location 'D:\proxy\new\web'; npm run typecheck; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run build; exit $LASTEXITCODE"
+   Result: exit 0 (CONTRACT_VERIFY_EXIT=0)
+   - npm run typecheck -> tsc --noEmit: no diagnostics, exit 0   (typecheck.stdout.log)
+   - npm run lint -> eslint . --max-warnings=0: 0 errors / 0 warnings, exit 0   (lint.stdout.log)
+   - npm run build -> Next.js 16.5.3 (Turbopack) compiled successfully; static pages 10/10; routes /, /_not-found, /audit, /bans, /config, /instances, /login, /logs, /metrics all Static; exit 0   (build.stdout.log)
+   Combined output: contract-verify.log
+
+2) Post-build verification:
+   - out/index.html, out/config.html, out/metrics.html exist
+   - out: 65 files, 1,087,270 bytes; out/_next/static: 28 files
+   - out full-text scan for "Liang12123": 0 hits
+   - exit 0 (VERIFY2_EXIT=0)
+
+3) Reproducible self-check (both run after final build, on final sources):
+   - node docs/reviews/evidence/t55-fe2-selfcheck/run-selfcheck.mjs
+     exit 0; total 39 / passed 39 / failed 0  (F-01 20, F-03 19)   -> selfcheck-output.json, selfcheck-stderr.txt
+   - node docs/reviews/evidence/t55-fe2-selfcheck/browser-selfcheck.mjs
+     exit 0; total 24 / passed 24 / failed 0; strictTlsViolations=0; pageErrors=0; externalRequests=0 (4 expected console errors from intentional 500 mock responses)
+     -> browser-output.json, browser-stderr.log
+
+4) Scope / dependency check:
+   - Source files modified (4):
+       web/src/components/config/configModel.ts   (F-01)
+       web/src/components/config/ConfigForm.tsx   (F-02)
+       web/src/components/metrics/metricsModel.ts (F-03)
+       web/src/app/(app)/metrics/page.tsx         (F-03)
+   - Evidence files added (this directory only, under allowed evidence/t55-fe2-selfcheck/).
+   - No web/src files outside t55 inScope modified after 08:30 local.
+   - Not modified: web/src/lib/, web/src/app/globals.css, web/package.json, web/package-lock.json, FE-1/FE-3 pages/components, StatCard, docs/reviews other than evidence/t55-fe2-selfcheck/, origin/, crates/.
+   - package.json 673 B (mtime 2026-12-20 22:38:48) and package-lock.json 219,808 B (mtime 22:36:45) unchanged; no new dependencies installed.
+   - Temporary mock/browser processes cleaned up; no background servers left running.
+
+5) Changed source hashes: see changed-files.sha256

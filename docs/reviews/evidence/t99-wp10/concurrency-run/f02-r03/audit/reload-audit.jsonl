@@ -1,0 +1,2 @@
+{"id":1,"ts":"2026-12-21T04:43:42.938Z","actor":"admin","sourceIp":"127.0.0.1","action":"instance.start","target":"instance:333d2c94-2bfb-43cb-8f64-99507e785f00","result":"success","detail":{"name":"gamma"}}
+{"id":2,"ts":"2026-12-21T04:43:43.085Z","actor":"admin","sourceIp":"127.0.0.1","action":"instance.stop","target":"instance:333d2c94-2bfb-43cb-8f64-99507e785f00","result":"success","detail":{"name":"gamma"}}

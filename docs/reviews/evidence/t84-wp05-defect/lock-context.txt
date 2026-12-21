@@ -1,0 +1,7 @@
+# Cargo.lock context at 2026-12-21T10:46:47+08:00
+snapshot 10:41:19 / initial cargo runs: root Cargo.lock 56,488 B / 239 packages / 4cc3f2ee4c55856fe5cb74bc5b5b59a9829e60c08726de80a907fbe3601585ef / mtime 10:28:13 (matches SE t82 report; includes parallel WP-09 auth deps argon2/rand/sha2 etc; NOT part of WP-05 10-file snapshot, NOT attributable to t79).
+later/final root Cargo.lock: 56635 B / 239 packages / 5bf4805269f343a17757f9250e0682c1a9674a3d97f40a3aadddbb8885fa877b / mtime 2026-12-21T10:45:18
+root Cargo.toml: 4,757 B / 1918f5735c84569399377948486dd2aebb565ccf4a8b08a731f8661dad6a2ce7 / mtime 2026-12-20T22:40:03 (unchanged).
+crates/httpx-tunnel/Cargo.toml: 1,209 B / 50ef2d48088f11622c7fca1fb206bbe5b55dc5aa34c92d35d5188defc741bcd6 / mtime 2026-12-21T01:21:55 (unchanged).
+TSE did not edit any manifest or Cargo.lock; root lock changed during verification with parallel WP work (package count unchanged 239; likely workspace resolution alongside parallel manifest edits). Red-copy is an isolated workspace inside evidence with its own 40,223 B / 170-package Cargo.lock; its build does not change root lock.
+WP-05 10-file snapshot unchanged throughout (post-snapshot.txt).

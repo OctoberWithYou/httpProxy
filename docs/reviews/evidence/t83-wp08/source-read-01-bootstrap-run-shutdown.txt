@@ -1,0 +1,142 @@
+===== crates/httpx-server/src/bootstrap.rs 290-430 (total 787) =====
+290: 
+291: /// 运行服务端直到收到退出信号；正常优雅关闭返回 `Ok(())`，启动致命错误返回 [`BootstrapError`]。
+292: pub async fn run(cli: Cli) -> Result<(), BootstrapError> {
+293:     let options = ServerOptions::resolve(&cli)?;
+294:     ensure_data_directories(&options)?;
+295: 
+296:     // server.json：缺失 → 写默认；已有合法配置 → 不重写；未知键 warnings 在日志就绪后 warn。
+297:     let (config, config_warnings) = ConfigStore::load_or_initialize(
+298:         &options.data_dir,
+299:         options.static_dir.clone(),
+300:         options.admin_bind_override.clone(),
+301:         options.admin_port_override,
+302:     )?;
+303:     let values = config.values();
+304: 
+305:     // 日志：stdout fmt + JSONL 文件层 + reload Handle；启动日志只含版本/路径/地址，不含秘密。
+306:     let log_store = LogStore::open(options.data_dir.join("logs"), DEFAULT_LOG_BUFFER_CAPACITY);
+307:     let log_level_handle =
+308:         init_logging(log_level_from_config(values.log_level), log_store.clone())?;
+309:     for warning in &config_warnings {
+310:         tracing::warn!("{warning}");
+311:     }
+312:     let removed = cleanup_logs_with_config(&log_store, &config, SystemTime::now());
+313:     if removed > 0 {
+314:         tracing::info!(removed, "日志保留期清理：已删除过期轮转文件");
+315:     }
+316:     tracing::info!(
+317:         version = SERVER_VERSION,
+318:         data_dir = %options.data_dir.display(),
+319:         static_dir = %options.static_dir.display(),
+320:         admin_bind = %config.effective_admin_bind(),
+321:         admin_port = config.effective_admin_port(),
+322:         "httpx-server 启动"
+323:     );
+324: 
+325:     // TLS：配置 PEM 校验加载或自签生成/复用；失败即启动失败，不回退不覆盖。
+326:     let loaded_tls = tls_glue::load_server_tls(&values, &options.data_dir)?;
+327:     tracing::info!(
+328:         configured_cert = loaded_tls.cert_file.is_some(),
+329:         configured_key = loaded_tls.key_file.is_some(),
+330:         "TLS 材料已就绪"
+331:     );
+332: 
+333:     // 指标服务：建库/建表/零快照 + 采集/汇总任务；配置 provider 读取当前 values（WP-10 热更新复用）。
+334:     let metrics_cancel = CancellationToken::new();
+335:     let metrics_config = config.clone();
+336:     let metrics = Arc::new(MetricsService::start(
+337:         move || metrics_config.metrics_settings(),
+338:         config.metrics_db_path(),
+339:         metrics_cancel.child_token(),
+340:     ));
+341: 
+342:     let state = AppState {
+343:         config: config.clone(),
+344:         static_files: StaticFiles::new(config.static_dir()),
+345:         logs: log_store.clone(),
+346:         log_level: Some(log_level_handle),
+347:         metrics: Some(metrics.clone()),
+348:         tls: Some(loaded_tls.material.clone()),
+349:         started_at: Utc::now(),
+350:         version: SERVER_VERSION,
+351:     };
+352:     let router: Router = build_router(state);
+353: 
+354:     // 绑定管理入口（步骤 8）：端口占用/冲突/非法 → 启动失败退出 1。
+355:     let bound = bind_admin_listeners(
+356:         &config.effective_admin_bind(),
+357:         config.effective_admin_port(),
+358:     )?;
+359:     for warning in &bound.warnings {
+360:         tracing::warn!("{warning}");
+361:     }
+362:     let listener_cancel = CancellationToken::new();
+363:     let mut listener_tasks: Vec<JoinHandle<()>> = Vec::new();
+364:     for listener in bound.listeners {
+365:         let local_addr = listener.local_addr().map_err(BootstrapError::LocalAddr)?;
+366:         tracing::info!(%local_addr, "管理入口 HTTPS 监听已绑定");
+367:         listener_tasks.push(tokio::spawn(tls_glue::serve_admin_listener(
+368:             listener,
+369:             loaded_tls.material.clone(),
+370:             router.clone(),
+371:             listener_cancel.child_token(),
+372:         )));
+373:     }
+374: 
+375:     // 日志保留期每小时清理（启动首清已按配置执行）；每轮重新读取当前 ConfigStore。
+376:     let retention_cancel = CancellationToken::new();
+377:     let retention_task = spawn_log_retention_task(
+378:         config.clone(),
+379:         log_store.clone(),
+380:         retention_cancel.clone(),
+381:         Duration::from_secs(3600),
+382:     );
+383: 
+384:     tracing::info!("httpx-server 就绪");
+385:     shutdown_signal().await;
+386:     tracing::info!("收到退出信号，开始优雅关闭");
+387: 
+388:     // 优雅关闭顺序（architecture §2.4）：先独立取消 listener 并 drain（metrics 仍运行）→ 再停止
+389:     // metrics（最终 report 入队 + store 排空）→ 取消 retention → 最后 flush/关闭日志 writer。
+390:     shutdown_ordered(
+391:         listener_cancel,
+392:         listener_tasks,
+393:         metrics_cancel,
+394:         metrics,
+395:         retention_cancel,
+396:         retention_task,
+397:         log_store,
+398:     )
+399:     .await;
+400:     Ok(())
+401: }
+402: 
+403: async fn shutdown_signal() {
+404:     #[cfg(unix)]
+405:     {
+406:         use tokio::signal::unix::{signal, SignalKind};
+407:         let mut terminate = signal(SignalKind::terminate()).ok();
+408:         tokio::select! {
+409:             _ = tokio::signal::ctrl_c() => {}
+410:             _ = async {
+411:                 match terminate.as_mut() {
+412:                     Some(stream) => { stream.recv().await; }
+413:                     None => { std::future::pending::<()>().await; }
+414:                 }
+415:             } => {}
+416:         }
+417:     }
+418:     #[cfg(not(unix))]
+419:     {
+420:         let _ = tokio::signal::ctrl_c().await;
+421:     }
+422: }
+423: 
+424: #[cfg(test)]
+425: mod tests {
+426:     use super::*;
+427:     use crate::logging::LogRotationConfig;
+428:     use axum::routing::get;
+429:     use axum::Json;
+430:     use httpx_metrics::{MetricsSettings, MetricsStore, RequestMeta};

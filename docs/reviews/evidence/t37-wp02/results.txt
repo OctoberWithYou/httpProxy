@@ -1,0 +1,6 @@
+﻿CARGO 01-test exit=0 seconds=1.4 argv=[test -p httpx-tls]
+CARGO 02-fmt exit=0 seconds=0.8 argv=[fmt -p httpx-tls -- --check]
+CARGO 03-clippy exit=0 seconds=0.9 argv=[clippy -p httpx-tls --all-targets -- -D warnings]
+CARGO 04-doc exit=0 seconds=1.1 argv=[doc --no-deps -p httpx-tls]
+CARGO 05-tree exit=0 seconds=0.8 argv=[tree -p httpx-tls --prefix none]
+CARGO 05b-tree-normal exit=0 seconds=1.5 argv=[tree -p httpx-tls -e normal --prefix none]

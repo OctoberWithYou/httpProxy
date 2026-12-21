@@ -1,0 +1,42 @@
+[package]
+name = "httpx-proxy"
+description = "Per-instance proxy entry: HTTPS listener, whitelist, limits, header policy, SSE bridge, client pool (WP-06)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "httpx_proxy"
+path = "src/lib.rs"
+
+# 依赖方向（architecture §4.1）：httpx-proxy 可依赖 tunnel/metrics/types；不得依赖 httpx-server。
+# 外部依赖全部经根 [workspace.dependencies] 继承；不使用 reqwest / aws-lc-rs。
+[dependencies]
+arc-swap.workspace = true
+# 仅使用 axum::body::Body / HttpBody（http-body 的具体擦除实现）；沿用 workspace 默认特性。
+axum.workspace = true
+bytes.workspace = true
+futures-util.workspace = true
+http.workspace = true
+http-body-util.workspace = true
+httpx-metrics = { path = "../httpx-metrics" }
+httpx-tunnel = { path = "../httpx-tunnel" }
+httpx-types = { path = "../httpx-types" }
+hyper.workspace = true
+hyper-util.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+httpx-proto = { path = "../httpx-proto" }
+httpx-tls = { path = "../httpx-tls" }
+
+# 继承根 [workspace.lints]（WP-00/t15；见根 Cargo.toml）
+[lints]
+workspace = true

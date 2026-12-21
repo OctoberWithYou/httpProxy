@@ -1,0 +1,13 @@
+# post snapshot 2026-12-21T00:30:20+08:00
+checked=11 changed=[] missing=[]
+73786bfa96da9def07503806716eafaeb12096a1d99dbdd380519ec01ae14e58      668  crates/httpx-proto/Cargo.toml
+5bf072c7cde0cef8f4afc1cfebc3f6e48da995a498e25f925934bc06267240a4    15460  crates/httpx-proto/src/codec.rs
+06b07506fe986bf9d5d5184c2d38ad557a777e974867d238f4c28d9a51f2c68e     4866  crates/httpx-proto/src/error.rs
+8b2aa27b0f58dc7f1f6cec8e10f79ed087319d8ed93ea5a0c219f0b48b95cd67    26338  crates/httpx-proto/src/frame.rs
+42d2c4de294b155ab6d2410997790e3e738f09372c427a1794294d71d153a244     4283  crates/httpx-proto/src/lib.rs
+540daa49d867e272abafecae7b0221fb7edcae0ab8605eb8fc48e6b76035aa7a    60585  crates/httpx-proto/src/messages.rs
+de5349f05d3c8658e55d43808607750fa154d86fa95fa1d89eda2f2a8fb91ee7    35110  crates/httpx-proto/tests/frame_codec.rs
+5e29662b6b3820bca0801797027ba66c29523ba9c9f5199aa821410d0229502b    17803  crates/httpx-proto/tests/golden_vectors.rs
+ff2a38b81a13296a32d5916501e7233605bee0d8c933f39cdf9a6aa53b508164    81477  crates/httpx-proto/tests/messages.rs
+02ca1b59cf892ca863d541baa314a4f33b2e36d7a2f60fe753b3f705560d7f20    36039  Cargo.lock
+1918f5735c84569399377948486dd2aebb565ccf4a8b08a731f8661dad6a2ce7     4757  Cargo.toml

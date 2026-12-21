@@ -1,0 +1,8 @@
+# at 2026-12-21T11:26:06+08:00
+t75 status=completed assignee=backend-control subject=WP-09 认证/会话/CSRF、登录递增封禁与 bans.json 热加载、审计存储
+t86 status=failed assignee=se subject=WP-09 认证/封禁/审计 SE 评审（round 1）
+t87 status=completed assignee=backend-control subject=repair-round-2
+t88 status=completed assignee=se subject=review-round-2
+t92 status=completed assignee=se subject=WP-06 F-81-01 low 修复 SE 快速复核
+t93 status=in_progress assignee=tse subject=WP-08 + WP-09 合并树 TSE 最终验证（httpx-server 基础 + 认证/会话/CSRF/封禁/审计）
+t94 status=pending assignee=tse subject=WP-06 F-81-01 low 修复 TSE 独立补验（代理入口取消/淘汰不误计错误）

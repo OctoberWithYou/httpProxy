@@ -1,0 +1,20 @@
+PASS C01 源码包含修正后的 PORT_CONFLICT 指引（proxyPort/tunnelPort/adminPort/targetPort 语义），不再包含旧误导文案
+PASS C02 describeInstanceError(PORT_CONFLICT) 输出 = 前缀 + 新指引（真实 ApiClientError 实例，错误码/消息格式不变）
+PASS C03 正向断言：本地监听端口 proxyPort 与 tunnelPort 必须互不相同
+PASS C04 正向断言：不能与管理端口 adminPort 或其他实例的 proxyPort/tunnelPort 冲突
+PASS C05 正向断言：targetPort 属于目标服务实际监听的端口（不要求与本地端口互异/不冲突）
+PASS C06 正向断言：targetPort 不参与本地端口冲突校验
+PASS C07 负向断言：不再出现「目标端口需互不相同/不冲突」等误导表述
+PASS C08 新指引以句号结束、不含旧文案残留，且未误写「代理端口/隧道端口」旧称
+PASS C09-PORT_IN_USE 其他错误码文案不变：PORT_IN_USE
+PASS C09-NAME_CONFLICT 其他错误码文案不变：NAME_CONFLICT
+PASS C09-INSTANCE_RUNNING 其他错误码文案不变：INSTANCE_RUNNING
+PASS C09-VALIDATION_FAILED 其他错误码文案不变：VALIDATION_FAILED
+PASS C09-NOT_FOUND 其他错误码文案不变：NOT_FOUND
+PASS C09-CSRF_INVALID 其他错误码文案不变：CSRF_INVALID
+PASS C09-PAYLOAD_TOO_LARGE 其他错误码文案不变：PAYLOAD_TOO_LARGE
+PASS C10 未知错误码不追加处置建议（行为不变）
+PASS C11 非 ApiClientError 回退 getErrorMessage（行为不变）
+PASS C12 formatInstanceTarget 行为不变（IPv4/IPv6 格式化）
+PASS C13 演示输出绑定：PORT_CONFLICT 文案不再引导修改 targetPort（错误码匹配时仍给出处置建议）
+PASS C14 构建产物 web/out/_next/static 含新文案、不含旧文案（若已存在构建产物）

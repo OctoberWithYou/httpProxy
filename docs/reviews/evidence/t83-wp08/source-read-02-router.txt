@@ -1,0 +1,131 @@
+===== crates/httpx-server/src/admin/router.rs 1-130 (total 246) =====
+1: //! 管理 Router 骨架（WP-08）：`GET /api/health` 公共健康检查；其余 `/api*` 暂返回 404 JSON 骨架
+2: //! （认证/会话/CSRF 与业务 API 由 WP-09/WP-11 在此 Router 上装配）；非 `/api` 路径交给
+3: //! [`super::static_files::StaticFiles`] 静态托管 + SPA/RSC 回退。最外层统一加 [`security_headers`] 安全头。
+4: //!
+5: //! 注意：本骨架**不**对 `/api/*` 提供认证；WP-08 验收仅要求 health 与未知 `/api/*` 404 骨架。
+6: 
+7: use axum::body::Body;
+8: use axum::extract::{Request, State};
+9: use axum::http::header::CONTENT_TYPE;
+10: use axum::http::StatusCode;
+11: use axum::response::{IntoResponse, Json, Response};
+12: use axum::routing::get;
+13: use axum::{middleware, Router};
+14: 
+15: use super::security_headers::security_headers;
+16: use crate::state::AppState;
+17: 
+18: /// 构造管理 Router（`Router<()>`，已带 AppState 与安全头中间件）。
+19: pub fn build_router(state: AppState) -> Router {
+20:     Router::new()
+21:         .route("/api/health", get(health))
+22:         .fallback(api_or_static_fallback)
+23:         .layer(middleware::from_fn(security_headers))
+24:         .with_state(state)
+25: }
+26: 
+27: async fn health() -> impl IntoResponse {
+28:     Json(serde_json::json!({
+29:         "status": "ok",
+30:         "version": crate::state::SERVER_VERSION,
+31:     }))
+32: }
+33: 
+34: async fn api_or_static_fallback(State(state): State<AppState>, request: Request) -> Response {
+35:     let path = request.uri().path().to_owned();
+36:     if path == "/api" || path.starts_with("/api/") {
+37:         return api_not_found();
+38:     }
+39:     state.static_files.serve(request.method(), &path).await
+40: }
+41: 
+42: /// 未知 `/api/*` 的 404 骨架（JSON 错误信封；WP-09/11 装配认证后未认证应返回 401 JSON）。
+43: fn api_not_found() -> Response {
+44:     let body = serde_json::json!({
+45:         "error": {
+46:             "code": "NOT_FOUND",
+47:             "message": "API 路由不存在"
+48:         }
+49:     })
+50:     .to_string();
+51:     match Response::builder()
+52:         .status(StatusCode::NOT_FOUND)
+53:         .header(CONTENT_TYPE, "application/json; charset=utf-8")
+54:         .body(Body::from(body))
+55:     {
+56:         Ok(response) => response,
+57:         Err(_) => Response::new(Body::empty()),
+58:     }
+59: }
+60: 
+61: #[cfg(test)]
+62: mod tests {
+63:     use super::*;
+64:     use crate::config_store::ConfigStore;
+65:     use crate::logging::LogStore;
+66:     use axum::http::header::COOKIE;
+67:     use axum::http::Request as HttpRequest;
+68:     use chrono::Utc;
+69:     use httpx_types::ServerConfig;
+70:     use std::fs;
+71:     use std::path::PathBuf;
+72:     use tower::ServiceExt;
+73: 
+74:     fn temp_dir(label: &str) -> PathBuf {
+75:         let dir = std::env::temp_dir().join(format!(
+76:             "httpx-server-router-{label}-{}",
+77:             uuid::Uuid::new_v4().simple()
+78:         ));
+79:         fs::create_dir_all(&dir).expect("create temp dir");
+80:         dir
+81:     }
+82: 
+83:     fn test_state(static_dir: PathBuf) -> AppState {
+84:         let data_dir = static_dir.join("data");
+85:         let config = ConfigStore::new_for_runtime(
+86:             ServerConfig::default(),
+87:             data_dir,
+88:             static_dir.clone(),
+89:             Some("127.0.0.1".to_owned()),
+90:             Some(19443),
+91:         );
+92:         AppState {
+93:             config,
+94:             static_files: crate::admin::static_files::StaticFiles::new(static_dir),
+95:             logs: LogStore::memory(64),
+96:             log_level: None,
+97:             metrics: None,
+98:             tls: None,
+99:             started_at: Utc::now(),
+100:             version: crate::state::SERVER_VERSION,
+101:         }
+102:     }
+103: 
+104:     fn request(method: &str, uri: &str) -> HttpRequest<Body> {
+105:         HttpRequest::builder()
+106:             .method(method)
+107:             .uri(uri)
+108:             .header(COOKIE.as_str(), "httpx_admin_session=not-a-real-session")
+109:             .body(Body::empty())
+110:             .expect("build request")
+111:     }
+112: 
+113:     fn assert_security_headers(response: &Response) {
+114:         let headers = response.headers();
+115:         assert_eq!(
+116:             headers
+117:                 .get("x-content-type-options")
+118:                 .and_then(|v| v.to_str().ok()),
+119:             Some("nosniff")
+120:         );
+121:         assert_eq!(
+122:             headers.get("x-frame-options").and_then(|v| v.to_str().ok()),
+123:             Some("DENY")
+124:         );
+125:         assert_eq!(
+126:             headers.get("referrer-policy").and_then(|v| v.to_str().ok()),
+127:             Some("no-referrer")
+128:         );
+129:         assert!(headers.get("access-control-allow-origin").is_none());
+130:         assert!(headers.get("access-control-allow-credentials").is_none());

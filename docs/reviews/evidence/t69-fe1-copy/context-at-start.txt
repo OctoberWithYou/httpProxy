@@ -1,0 +1,13 @@
+# captured 2026-12-21T09:24:08+08:00
+t43 status=completed assignee=se subject=WP-FE-1 总览与实例管理页 SE 评审（round 1）
+t45 status=completed assignee=tse subject=WP-FE-1 总览与实例管理页 TSE 独立验证（三签之签 2）
+t55 status=completed assignee=frontend subject=repair-round-2
+t60 status=completed assignee=frontend subject=repair-round-2
+t61 status=completed assignee=se subject=review-round-2
+t63 status=completed assignee=backend-core subject=repair-round-2
+t64 status=claimed assignee=se subject=review-round-2
+t65 status=completed assignee=frontend subject=关闭 WP-FE-1 F-01 low：修正 PORT_CONFLICT 指引文案并补断言
+t66 status=completed assignee=tse subject=WP-FE-2 配置页与指标页 TSE 独立验证（三签之签 2）
+t67 status=completed assignee=se subject=WP-FE-1 F-01 low 文案修正 SE 快速复核
+t68 status=completed assignee=tse subject=WP-FE-3 日志/审计/封禁页 TSE 独立验证（三签之签 2）
+t69 status=in_progress assignee=tse subject=WP-FE-1 F-01 low 文案修正 TSE 补验（关闭条件项）

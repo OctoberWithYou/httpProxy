@@ -1,0 +1,1 @@
+{"id":1,"ts":"2026-12-21T04:44:34.606Z","actor":"admin","sourceIp":"127.0.0.1","action":"config.update","target":"config","result":"success","detail":{"adminPort":6701,"changedFields":["adminPort"]}}

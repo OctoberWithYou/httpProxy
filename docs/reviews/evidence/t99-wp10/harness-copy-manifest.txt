@@ -1,0 +1,2 @@
+# harness-copy created 2026-12-21T12:31:26+08:00 from frozen production snapshot; crates files copied=90 identical=True; root Cargo.toml/Cargo.lock identical=True; evidence-only example added under crates/httpx-server/examples/.
+client exe sha256=8b17fb6d8826e0959bd1325d7e65f2761a8780f3288d99db79eb325ae208dc33

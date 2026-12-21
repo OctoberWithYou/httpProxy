@@ -1,0 +1,64 @@
+{
+  "id": "JD-ERR-04",
+  "side": "rust",
+  "preliminary": true,
+  "observation": {
+    "facts": {
+      "status": 504,
+      "body_len": 73,
+      "body_sha256": "bd9756ca939dbc510dedf84147656b22f1510b049e215f0b6fdb0f23f2b9b2eb",
+      "x_target": null,
+      "location": null,
+      "content_encoding": null,
+      "set_cookie_pairs": [],
+      "x_keep": null,
+      "x_remove_present": false,
+      "connection_present": false,
+      "resp_x_resp_value": null,
+      "resp_content_type_value": "application/json; charset=utf-8"
+    },
+    "raw": {
+      "driver": "target_error",
+      "status": 504,
+      "reason": "Gateway Timeout",
+      "headers": [
+        [
+          "content-type",
+          "application/json; charset=utf-8"
+        ],
+        [
+          "content-length",
+          "73"
+        ],
+        [
+          "date",
+          "Mon, 21 Dec 2026 06:23:43 GMT"
+        ]
+      ],
+      "body_len": 73,
+      "body_sha256": "bd9756ca939dbc510dedf84147656b22f1510b049e215f0b6fdb0f23f2b9b2eb",
+      "body_preview": "{\"error\":{\"code\":\"GATEWAY_TIMEOUT\",\"message\":\"等待目标响应超时\"}}",
+      "elapsed_ms": 1533.1,
+      "error": null,
+      "request_body_len": 0,
+      "rust_status": {
+        "connectedClients": 1,
+        "lastError": null,
+        "since": "2026-12-21T06:23:41.303Z",
+        "state": "running"
+      }
+    },
+    "elapsed_ms": 1533.5,
+    "stack": {
+      "side": "rust",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\20261221-1418-t105-java-diff-preliminary\\java-diff\\cases\\JD-ERR-04",
+      "target_port": 11098,
+      "adminPort": 9784,
+      "proxyPort": 9785,
+      "tunnelPort": 9786,
+      "targetResponseHeaderTimeoutMs": 1500,
+      "connectedClients": 1
+    },
+    "error": null
+  }
+}

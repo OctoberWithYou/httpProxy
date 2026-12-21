@@ -1,0 +1,14 @@
+{
+  "originAfter": {
+    "head": "d64ae14ab4fcba4422797012d37c149a50881614",
+    "status": "",
+    "diff": ""
+  },
+  "originGuardAfter": {
+    "exit": 0,
+    "output": "[origin_guard] origin=D:\\proxy\\origin head=d64ae14ab4fcba4422797012d37c149a50881614 manifest_files=64\nORIGIN_GUARD: CLEAN",
+    "json": "D:\\proxy\\new\\tests\\artifacts\\20261221-1536-t110-java-warmup-bench\\java-warmup-bench\\origin-guard-after.json"
+  },
+  "originClean": true,
+  "ownPidsTerminated": true
+}

@@ -1,0 +1,8 @@
+﻿WEB 00-node-version exit=0 seconds=0.1 argv=[node --version]
+WEB 00-npm-version exit=0 seconds=0.5 argv=[npm.cmd --version]
+WEB 00-npm-ls exit=0 seconds=18.1 argv=[npm.cmd ls --depth=0]
+WEB 01-typecheck exit=0 seconds=2.4 argv=[npm.cmd run typecheck]
+WEB 02-lint exit=0 seconds=9.4 argv=[npm.cmd run lint]
+WEB 03-build exit=0 seconds=7.3 argv=[npm.cmd run build]
+NODE run-selfcheck.mjs exit=0 seconds=0.7
+NODE browser-selfcheck.mjs exit=0 seconds=16.6

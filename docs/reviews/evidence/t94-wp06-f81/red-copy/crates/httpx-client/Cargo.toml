@@ -1,0 +1,32 @@
+[package]
+name = "httpx-client"
+description = "Headless httpx-client binary: CLI, TLS, reconnect loop and exit codes (WP-07)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+name = "httpx_client"
+path = "src/lib.rs"
+
+[[bin]]
+name = "httpx-client"
+path = "src/main.rs"
+
+# 依赖方向（architecture §4.1）：httpx-client 只依赖 httpx-tls / httpx-tunnel（+ tracing/clap 等外部依赖）；
+# 不得依赖 httpx-proxy / httpx-server / httpx-metrics。全部外部依赖经根 [workspace.dependencies] 继承。
+[dependencies]
+chrono.workspace = true
+clap.workspace = true
+httpx-tls = { path = "../httpx-tls" }
+httpx-tunnel = { path = "../httpx-tunnel" }
+tokio.workspace = true
+tokio-rustls.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+# 继承根 [workspace.lints]（WP-00/t15 脚手架；见根 Cargo.toml）
+[lints]
+workspace = true

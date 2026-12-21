@@ -1,0 +1,16 @@
+# WP-05 defect-fix TSE snapshot captured 2026-12-21T10:41:19+08:00
+# t82 record mtime 2026-12-21T10:29:45; 10/10 must match t82 record
+5cef7b1cb4fba4b10919e1ccb29562ec09f81fda371edbcc906a26e560e2e9d4    89284  2026-12-21T10:16:53  newer_than_t82=False  match_t82=True  crates/httpx-tunnel/src/server.rs
+cb9519490b757796bcd7ac15f826be0ac57cf7e6b9df09deb0ad8dbd4bfcf2ad   105137  2026-12-21T10:20:00  newer_than_t82=False  match_t82=True  crates/httpx-tunnel/tests/tunnel_e2e.rs
+50ef2d48088f11622c7fca1fb206bbe5b55dc5aa34c92d35d5188defc741bcd6     1209  2026-12-21T01:21:55  newer_than_t82=False  match_t82=True  crates/httpx-tunnel/Cargo.toml
+e272b1c0510e1969a326715deb44904d0ca0423abfb29f67c0c8bbb58ec42e45    47252  2026-12-21T09:19:17  newer_than_t82=False  match_t82=True  crates/httpx-tunnel/src/client.rs
+abe216eea095d85ec9fb698195c8f60ab61514f4d202f27e75e73bfea4d430fd     6865  2026-12-21T08:42:53  newer_than_t82=False  match_t82=True  crates/httpx-tunnel/src/error.rs
+46a78e2f4d73da28b7c6d3d246a2e6d57ff3d597bceb5412e575d7bb5b540d67    17708  2026-12-21T08:27:28  newer_than_t82=False  match_t82=True  crates/httpx-tunnel/src/forward.rs
+8a847f21c7b6d08aea4f92a0b12d82d2c01a9f0225d617878b9cf114eaabfdfa     2716  2026-12-21T01:25:30  newer_than_t82=False  match_t82=True  crates/httpx-tunnel/src/handshake.rs
+9cfffd5975c1ad9fa7b7ccdc5e65d17e0113bbbdd9986cb46049ff58a2743280     3824  2026-12-21T08:36:50  newer_than_t82=False  match_t82=True  crates/httpx-tunnel/src/lib.rs
+db5df58f17cb5d47312519e791b5d741975774d6b348d6aa594d4fa0168ebee1     2716  2026-12-21T01:25:30  newer_than_t82=False  match_t82=True  crates/httpx-tunnel/src/types.rs
+b028439b3a3e0b1f0ef964ff8991d40b364c201ca64f3381592a2f3227979220    12407  2026-12-21T08:20:56  newer_than_t82=False  match_t82=True  crates/httpx-tunnel/src/zstd_stream.rs
+# httpx-tunnel recursive files=10: ['crates/httpx-tunnel/Cargo.toml', 'crates/httpx-tunnel/src/client.rs', 'crates/httpx-tunnel/src/error.rs', 'crates/httpx-tunnel/src/forward.rs', 'crates/httpx-tunnel/src/handshake.rs', 'crates/httpx-tunnel/src/lib.rs', 'crates/httpx-tunnel/src/server.rs', 'crates/httpx-tunnel/src/types.rs', 'crates/httpx-tunnel/src/zstd_stream.rs', 'crates/httpx-tunnel/tests/tunnel_e2e.rs']
+# context Cargo.lock 56488B 4cc3f2ee4c55856fe5cb74bc5b5b59a9829e60c08726de80a907fbe3601585ef packages=239 mtime=2026-12-21T10:28:13
+# context Cargo.toml 4757B 1918f5735c84569399377948486dd2aebb565ccf4a8b08a731f8661dad6a2ce7 packages=0 mtime=2026-12-20T22:40:03
+# context crates/httpx-tunnel/Cargo.toml 1209B 50ef2d48088f11622c7fca1fb206bbe5b55dc5aa34c92d35d5188defc741bcd6 packages=2 mtime=2026-12-21T01:21:55

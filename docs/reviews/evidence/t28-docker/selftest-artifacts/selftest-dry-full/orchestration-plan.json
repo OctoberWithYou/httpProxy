@@ -1,0 +1,55 @@
+{
+  "runId": "selftest-dry-full",
+  "profile": "full",
+  "description": "all E2E suites (ban_long excluded unless --run-ban-long) + UI + origin guard",
+  "dockerProbe": {
+    "available": true,
+    "level": "READY",
+    "docker_bin": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe",
+    "docker_version": "29.10.2",
+    "compose_version": "Docker Compose version v5.8.1",
+    "detail": "client=29.10.2 server=29.10.2",
+    "degradation_hint": "",
+    "probed_at": "2026-12-20T16:04:49Z",
+    "checked": [
+      "docker CLI: C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe",
+      "docker version --format: rc=0",
+      "docker compose version: rc=0",
+      "docker network ls: rc=0"
+    ]
+  },
+  "steps": [
+    {
+      "name": "runner",
+      "command": [
+        "C:\\Users\\44380\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "D:\\proxy\\new\\tests\\common\\runner.py",
+        "--run-id",
+        "selftest-dry-full",
+        "--results-json",
+        "D:\\proxy\\new\\docs\\reviews\\evidence\\t28-docker\\selftest-artifacts\\selftest-dry-full\\runner-results.json"
+      ]
+    },
+    {
+      "name": "playwright",
+      "command": "npx playwright test (cwd tests/e2e/ui/playwright; skipped if not present)"
+    },
+    {
+      "name": "origin_guard",
+      "command": [
+        "C:\\Users\\44380\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "D:\\proxy\\new\\tests\\acceptance\\origin_guard.py"
+      ]
+    },
+    {
+      "name": "summarize",
+      "command": [
+        "C:\\Users\\44380\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "D:\\proxy\\new\\tests\\acceptance\\summarize.py",
+        "--run-id",
+        "selftest-dry-full"
+      ]
+    }
+  ],
+  "note": "dry-run only; no tests executed and nothing is marked PASS"
+}

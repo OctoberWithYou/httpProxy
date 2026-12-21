@@ -1,0 +1,488 @@
+{
+  "checks": [
+    {
+      "detail": {
+        "elapsed_ms": 3389,
+        "gamma_start_on_reload": "running->stopped",
+        "instances": 3,
+        "memory_reload_equal": true,
+        "old_tokens_resurrected": false,
+        "ports_unique": true,
+        "round": 1,
+        "tokens_unique": true
+      },
+      "name": "F02_mixed_concurrent_writes_round_01",
+      "ok": true
+    },
+    {
+      "detail": {
+        "elapsed_ms": 2791,
+        "gamma_start_on_reload": "running->stopped",
+        "instances": 3,
+        "memory_reload_equal": true,
+        "old_tokens_resurrected": false,
+        "ports_unique": true,
+        "round": 2,
+        "tokens_unique": true
+      },
+      "name": "F02_mixed_concurrent_writes_round_02",
+      "ok": true
+    },
+    {
+      "detail": {
+        "elapsed_ms": 2405,
+        "gamma_start_on_reload": "running->stopped",
+        "instances": 3,
+        "memory_reload_equal": true,
+        "old_tokens_resurrected": false,
+        "ports_unique": true,
+        "round": 3,
+        "tokens_unique": true
+      },
+      "name": "F02_mixed_concurrent_writes_round_03",
+      "ok": true
+    },
+    {
+      "detail": {
+        "elapsed_ms": 2418,
+        "gamma_start_on_reload": "running->stopped",
+        "instances": 3,
+        "memory_reload_equal": true,
+        "old_tokens_resurrected": false,
+        "ports_unique": true,
+        "round": 4,
+        "tokens_unique": true
+      },
+      "name": "F02_mixed_concurrent_writes_round_04",
+      "ok": true
+    },
+    {
+      "detail": {
+        "elapsed_ms": 2214,
+        "gamma_start_on_reload": "running->stopped",
+        "instances": 3,
+        "memory_reload_equal": true,
+        "old_tokens_resurrected": false,
+        "ports_unique": true,
+        "round": 5,
+        "tokens_unique": true
+      },
+      "name": "F02_mixed_concurrent_writes_round_05",
+      "ok": true
+    },
+    {
+      "detail": {
+        "elapsed_ms": 2637,
+        "gamma_start_on_reload": "running->stopped",
+        "instances": 3,
+        "memory_reload_equal": true,
+        "old_tokens_resurrected": false,
+        "ports_unique": true,
+        "round": 6,
+        "tokens_unique": true
+      },
+      "name": "F02_mixed_concurrent_writes_round_06",
+      "ok": true
+    },
+    {
+      "detail": {
+        "elapsed_ms": 3013,
+        "gamma_start_on_reload": "running->stopped",
+        "instances": 3,
+        "memory_reload_equal": true,
+        "old_tokens_resurrected": false,
+        "ports_unique": true,
+        "round": 7,
+        "tokens_unique": true
+      },
+      "name": "F02_mixed_concurrent_writes_round_07",
+      "ok": true
+    },
+    {
+      "detail": {
+        "elapsed_ms": 2626,
+        "gamma_start_on_reload": "running->stopped",
+        "instances": 3,
+        "memory_reload_equal": true,
+        "old_tokens_resurrected": false,
+        "ports_unique": true,
+        "round": 8,
+        "tokens_unique": true
+      },
+      "name": "F02_mixed_concurrent_writes_round_08",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": true,
+        "create_won": false,
+        "elapsed_ms": 2076,
+        "instance_first": false,
+        "instances": 0,
+        "p": 6681,
+        "ports_unique": true,
+        "race": "adminPort vs create.proxyPort",
+        "round": 1,
+        "saved_admin_port": 6681
+      },
+      "name": "F03_admin-create-proxy_round_01",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": true,
+        "create_won": false,
+        "elapsed_ms": 1975,
+        "instance_first": false,
+        "instances": 0,
+        "p": 6683,
+        "ports_unique": true,
+        "race": "adminPort vs create.tunnelPort",
+        "round": 1,
+        "saved_admin_port": 6683
+      },
+      "name": "F03_admin-create-tunnel_round_01",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": true,
+        "elapsed_ms": 2353,
+        "instance_first": false,
+        "instance_proxy_port": 1987,
+        "p": 1992,
+        "patch_won": false,
+        "ports_unique": true,
+        "race": "adminPort vs instance patch proxyPort",
+        "round": 1,
+        "saved_admin_port": 1992
+      },
+      "name": "F03_admin-patch-proxy_round_01",
+      "ok": true
+    },
+    {
+      "detail": {
+        "both_ok": true,
+        "elapsed_ms": 419,
+        "instances": 2,
+        "ports_unique": true,
+        "race": "logLevel + create",
+        "round": 1,
+        "saved_log_level": "debug"
+      },
+      "name": "F03_non_port_logLevel_create_round_01",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": false,
+        "create_won": true,
+        "elapsed_ms": 2309,
+        "instance_first": true,
+        "instances": 1,
+        "p": 2011,
+        "ports_unique": true,
+        "race": "adminPort vs create.proxyPort",
+        "round": 2,
+        "saved_admin_port": 9443
+      },
+      "name": "F03_admin-create-proxy_round_02",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": false,
+        "create_won": true,
+        "elapsed_ms": 1884,
+        "instance_first": true,
+        "instances": 1,
+        "p": 2013,
+        "ports_unique": true,
+        "race": "adminPort vs create.tunnelPort",
+        "round": 2,
+        "saved_admin_port": 9443
+      },
+      "name": "F03_admin-create-tunnel_round_02",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": false,
+        "elapsed_ms": 2041,
+        "instance_first": true,
+        "instance_proxy_port": 11967,
+        "p": 11967,
+        "patch_won": true,
+        "ports_unique": true,
+        "race": "adminPort vs instance patch proxyPort",
+        "round": 2,
+        "saved_admin_port": 9443
+      },
+      "name": "F03_admin-patch-proxy_round_02",
+      "ok": true
+    },
+    {
+      "detail": {
+        "both_ok": true,
+        "elapsed_ms": 437,
+        "instances": 2,
+        "ports_unique": true,
+        "race": "logLevel + create",
+        "round": 2,
+        "saved_log_level": "debug"
+      },
+      "name": "F03_non_port_logLevel_create_round_02",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": true,
+        "create_won": false,
+        "elapsed_ms": 2064,
+        "instance_first": false,
+        "instances": 0,
+        "p": 4970,
+        "ports_unique": true,
+        "race": "adminPort vs create.proxyPort",
+        "round": 3,
+        "saved_admin_port": 4970
+      },
+      "name": "F03_admin-create-proxy_round_03",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": true,
+        "create_won": false,
+        "elapsed_ms": 1673,
+        "instance_first": false,
+        "instances": 0,
+        "p": 4973,
+        "ports_unique": true,
+        "race": "adminPort vs create.tunnelPort",
+        "round": 3,
+        "saved_admin_port": 4973
+      },
+      "name": "F03_admin-create-tunnel_round_03",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": true,
+        "elapsed_ms": 2330,
+        "instance_first": false,
+        "instance_proxy_port": 2845,
+        "p": 2847,
+        "patch_won": false,
+        "ports_unique": true,
+        "race": "adminPort vs instance patch proxyPort",
+        "round": 3,
+        "saved_admin_port": 2847
+      },
+      "name": "F03_admin-patch-proxy_round_03",
+      "ok": true
+    },
+    {
+      "detail": {
+        "both_ok": true,
+        "elapsed_ms": 276,
+        "instances": 2,
+        "ports_unique": true,
+        "race": "logLevel + create",
+        "round": 3,
+        "saved_log_level": "debug"
+      },
+      "name": "F03_non_port_logLevel_create_round_03",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": false,
+        "create_won": true,
+        "elapsed_ms": 2060,
+        "instance_first": true,
+        "instances": 1,
+        "p": 13688,
+        "ports_unique": true,
+        "race": "adminPort vs create.proxyPort",
+        "round": 4,
+        "saved_admin_port": 9443
+      },
+      "name": "F03_admin-create-proxy_round_04",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": false,
+        "create_won": true,
+        "elapsed_ms": 2242,
+        "instance_first": true,
+        "instances": 1,
+        "p": 13691,
+        "ports_unique": true,
+        "race": "adminPort vs create.tunnelPort",
+        "round": 4,
+        "saved_admin_port": 9443
+      },
+      "name": "F03_admin-create-tunnel_round_04",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": false,
+        "elapsed_ms": 2160,
+        "instance_first": true,
+        "instance_proxy_port": 9472,
+        "p": 9472,
+        "patch_won": true,
+        "ports_unique": true,
+        "race": "adminPort vs instance patch proxyPort",
+        "round": 4,
+        "saved_admin_port": 9443
+      },
+      "name": "F03_admin-patch-proxy_round_04",
+      "ok": true
+    },
+    {
+      "detail": {
+        "both_ok": true,
+        "elapsed_ms": 396,
+        "instances": 2,
+        "ports_unique": true,
+        "race": "logLevel + create",
+        "round": 4,
+        "saved_log_level": "debug"
+      },
+      "name": "F03_non_port_logLevel_create_round_04",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": true,
+        "create_won": false,
+        "elapsed_ms": 2451,
+        "instance_first": false,
+        "instances": 0,
+        "p": 6699,
+        "ports_unique": true,
+        "race": "adminPort vs create.proxyPort",
+        "round": 5,
+        "saved_admin_port": 6699
+      },
+      "name": "F03_admin-create-proxy_round_05",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": true,
+        "create_won": false,
+        "elapsed_ms": 2115,
+        "instance_first": false,
+        "instances": 0,
+        "p": 6701,
+        "ports_unique": true,
+        "race": "adminPort vs create.tunnelPort",
+        "round": 5,
+        "saved_admin_port": 6701
+      },
+      "name": "F03_admin-create-tunnel_round_05",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": true,
+        "elapsed_ms": 2759,
+        "instance_first": false,
+        "instance_proxy_port": 14577,
+        "p": 14579,
+        "patch_won": false,
+        "ports_unique": true,
+        "race": "adminPort vs instance patch proxyPort",
+        "round": 5,
+        "saved_admin_port": 14579
+      },
+      "name": "F03_admin-patch-proxy_round_05",
+      "ok": true
+    },
+    {
+      "detail": {
+        "both_ok": true,
+        "elapsed_ms": 647,
+        "instances": 2,
+        "ports_unique": true,
+        "race": "logLevel + create",
+        "round": 5,
+        "saved_log_level": "debug"
+      },
+      "name": "F03_non_port_logLevel_create_round_05",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": false,
+        "create_won": true,
+        "elapsed_ms": 2286,
+        "instance_first": true,
+        "instances": 1,
+        "p": 2796,
+        "ports_unique": true,
+        "race": "adminPort vs create.proxyPort",
+        "round": 6,
+        "saved_admin_port": 9443
+      },
+      "name": "F03_admin-create-proxy_round_06",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": false,
+        "create_won": true,
+        "elapsed_ms": 2448,
+        "instance_first": true,
+        "instances": 1,
+        "p": 2798,
+        "ports_unique": true,
+        "race": "adminPort vs create.tunnelPort",
+        "round": 6,
+        "saved_admin_port": 9443
+      },
+      "name": "F03_admin-create-tunnel_round_06",
+      "ok": true
+    },
+    {
+      "detail": {
+        "config_won": false,
+        "elapsed_ms": 2656,
+        "instance_first": true,
+        "instance_proxy_port": 7124,
+        "p": 7124,
+        "patch_won": true,
+        "ports_unique": true,
+        "race": "adminPort vs instance patch proxyPort",
+        "round": 6,
+        "saved_admin_port": 9443
+      },
+      "name": "F03_admin-patch-proxy_round_06",
+      "ok": true
+    },
+    {
+      "detail": {
+        "both_ok": true,
+        "elapsed_ms": 424,
+        "instances": 2,
+        "ports_unique": true,
+        "race": "logLevel + create",
+        "round": 6,
+        "saved_log_level": "debug"
+      },
+      "name": "F03_non_port_logLevel_create_round_06",
+      "ok": true
+    }
+  ],
+  "checks_failed": 0,
+  "checks_passed": 32,
+  "checks_total": 32,
+  "f02_rounds": 8,
+  "f03_rounds": 6,
+  "harness": "t99_f02_f03_evidence"
+}

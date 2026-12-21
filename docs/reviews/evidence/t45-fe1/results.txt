@@ -1,0 +1,3 @@
+﻿NPM typecheck exit=0 seconds=7.9 argv=[npm run typecheck]
+NPM lint exit=0 seconds=29.9 argv=[npm run lint]
+NPM build exit=0 seconds=15.9 argv=[npm run build]

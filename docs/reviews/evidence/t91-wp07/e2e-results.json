@@ -1,0 +1,276 @@
+{
+  "when": "2026-12-21T11:09:52+08:00",
+  "checks_total": 17,
+  "checks_passed": 17,
+  "checks_failed": 0,
+  "summary": {
+    "A": {
+      "rc": 3,
+      "stdout_lines": [
+        "2026-12-21T03:09:37.925Z  INFO httpx-client 启动 version=\"0.1.0\" server_host=localhost server_port=7536 client_id=tse-sysroot log_level=info insecure=false",
+        "2026-12-21T03:09:37.925Z  INFO 连接中 server_host=localhost server_port=7536 client_id=tse-sysroot",
+        "2026-12-21T03:09:40.000Z ERROR 不可重试错误，客户端退出 exit_code=3 reason=TLS 证书或主机名校验失败: invalid peer certificate: UnknownIssuer"
+      ],
+      "tls_ok": 0,
+      "tls_errors": 1
+    },
+    "B": {
+      "tls_log_s": 2.11,
+      "retry_s": 0.16,
+      "signal": {
+        "rc": 0,
+        "elapsed": 0.015
+      },
+      "lines": [
+        "2026-12-21T03:09:40.046Z  INFO httpx-client 启动 version=\"0.1.0\" server_host=localhost server_port=7540 client_id=tse-tlsca-01 log_level=info insecure=false",
+        "2026-12-21T03:09:40.047Z  INFO 连接中 server_host=localhost server_port=7540 client_id=tse-tlsca-01",
+        "2026-12-21T03:09:42.101Z  INFO TLS 握手完成 server_host=localhost server_port=7540",
+        "2026-12-21T03:09:42.253Z  WARN 第 1 次退避重试（1 秒后重连） reason=认证握手 I/O 错误: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof retry_attempt=1 delay_secs=1",
+        "2026-12-21T03:09:42.304Z  INFO 退避等待期间收到退出信号，正常退出 exit_code=0"
+      ]
+    },
+    "C": {
+      "retry1_s": 2.09,
+      "retry2_s": 2.97,
+      "signal_elapsed": 0.023,
+      "lines": [
+        "2026-12-21T03:09:42.864Z  WARN 已跳过服务端证书校验（不安全，仅用于测试）",
+        "2026-12-21T03:09:42.865Z  INFO httpx-client 启动 version=\"0.1.0\" server_host=127.0.0.1 server_port=1 client_id=tse-insecure-02 log_level=info insecure=true",
+        "2026-12-21T03:09:42.865Z  INFO 连接中 server_host=127.0.0.1 server_port=1 client_id=tse-insecure-02",
+        "2026-12-21T03:09:44.906Z  WARN 第 1 次退避重试（1 秒后重连） reason=TCP 连接失败: 由于目标计算机积极拒绝，无法连接。 (os error 10061) retry_attempt=1 delay_secs=1",
+        "2026-12-21T03:09:45.922Z  INFO 连接中 server_host=127.0.0.1 server_port=1 client_id=tse-insecure-02",
+        "2026-12-21T03:09:47.951Z  WARN 第 2 次退避重试（2 秒后重连） reason=TCP 连接失败: 由于目标计算机积极拒绝，无法连接。 (os error 10061) retry_attempt=2 delay_secs=2",
+        "2026-12-21T03:09:47.983Z  INFO 退避等待期间收到退出信号，正常退出 exit_code=0"
+      ]
+    },
+    "C2": {
+      "alive": true,
+      "stdout_before": "",
+      "rc": 0
+    },
+    "D": {
+      "short15": {
+        "rc": 2,
+        "accepted_tcp": 0,
+        "elapsed": 0.034,
+        "out": [
+          "2026-12-21T03:09:48.949Z ERROR 令牌被拒绝：令牌格式无效（长度须为 16-128 字节） exit_code=2"
+        ]
+      },
+      "long129": {
+        "rc": 2,
+        "accepted_tcp": 0,
+        "elapsed": 0.033,
+        "out": [
+          "2026-12-21T03:09:49.238Z ERROR 令牌被拒绝：令牌格式无效（长度须为 16-128 字节） exit_code=2"
+        ]
+      }
+    },
+    "E": {
+      "tls_log_s": 2.1,
+      "server_client_bytes": 62,
+      "signal_elapsed": 0.014,
+      "rc": 0,
+      "lines": [
+        "2026-12-21T03:09:49.540Z  INFO httpx-client 启动 version=\"0.1.0\" server_host=localhost server_port=2752 client_id=tse-authwait-03 log_level=info insecure=false",
+        "2026-12-21T03:09:49.541Z  INFO 连接中 server_host=localhost server_port=2752 client_id=tse-authwait-03",
+        "2026-12-21T03:09:51.605Z  INFO TLS 握手完成 server_host=localhost server_port=2752",
+        "2026-12-21T03:09:51.928Z  INFO 收到退出信号，正常退出 exit_code=0"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "A_system_root_self_signed_exit_3",
+      "ok": true,
+      "detail": {
+        "rc": 3,
+        "out": "2026-12-21T03:09:37.925Z  INFO httpx-client 启动 version=\"0.1.0\" server_host=localhost server_port=7536 client_id=tse-sysroot log_level=info insecure=false\n2026-12-21T03:09:37.925Z  INFO 连接中 server_host=localhost server_port=7536 client_id=tse-sysroot\n2026-12-21T03:09:40.000Z ERROR 不可重试错误，客户端退出 exit_code=3 reason=TLS 证书或主机名校验失败: invalid peer certificate: UnknownIssuer\n",
+        "err": "",
+        "server_tls_ok": 0,
+        "server_tls_errors": 1
+      }
+    },
+    {
+      "name": "A_no_token_and_no_files_and_line_format",
+      "ok": true,
+      "detail": {
+        "files": [],
+        "line_format_ok": true,
+        "bad_lines": [],
+        "token_in_out": false,
+        "token_in_err": false
+      }
+    },
+    {
+      "name": "B_tls_ca_localhost_handshake_completed",
+      "ok": true,
+      "detail": {
+        "tls_log_found": true,
+        "tls_log_s": 2.11,
+        "server_tls_ok": 1,
+        "tls_versions": [
+          "TLSv1.3"
+        ],
+        "server_bytes_received": 59,
+        "log": "2026-12-21T03:09:40.046Z  INFO httpx-client 启动 version=\"0.1.0\" server_host=localhost server_port=7540 client_id=tse-tlsca-01 log_level=info insecure=false\n2026-12-21T03:09:40.047Z  INFO 连接中 server_host=localhost server_port=7540 client_id=tse-tlsca-01\n2026-12-21T03:09:42.101Z  INFO TLS 握手完成 server_host=localhost server_port=7540\n"
+      }
+    },
+    {
+      "name": "B_eof_retry_then_ctrl_break_exit_0",
+      "ok": true,
+      "detail": {
+        "retry_found": true,
+        "retry_delay_s": 0.16,
+        "signal_elapsed_s": 0.015,
+        "rc": 0,
+        "err": ""
+      }
+    },
+    {
+      "name": "B_graceful_log_and_no_token_format",
+      "ok": true,
+      "detail": {
+        "has_graceful": true,
+        "files": [],
+        "fmt_ok": true,
+        "bad": [],
+        "tail": [
+          "2026-12-21T03:09:40.047Z  INFO 连接中 server_host=localhost server_port=7540 client_id=tse-tlsca-01",
+          "2026-12-21T03:09:42.101Z  INFO TLS 握手完成 server_host=localhost server_port=7540",
+          "2026-12-21T03:09:42.253Z  WARN 第 1 次退避重试（1 秒后重连） reason=认证握手 I/O 错误: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof retry_attempt=1 delay_secs=1",
+          "2026-12-21T03:09:42.304Z  INFO 退避等待期间收到退出信号，正常退出 exit_code=0"
+        ]
+      }
+    },
+    {
+      "name": "C_insecure_alive_through_1s_and_2s_backoffs",
+      "ok": true,
+      "detail": {
+        "port1_closed": true,
+        "retry1_s": 2.09,
+        "retry2_s": 2.97,
+        "alive_r1": true,
+        "alive_r2": true
+      }
+    },
+    {
+      "name": "C_first_line_warn_insecure_utc_format",
+      "ok": true,
+      "detail": {
+        "first_line": "2026-12-21T03:09:42.864Z  WARN 已跳过服务端证书校验（不安全，仅用于测试）",
+        "fmt_ok": true,
+        "bad": [],
+        "all_lines": 7
+      }
+    },
+    {
+      "name": "C_backoff_logs_1s_then_2s",
+      "ok": true,
+      "detail": {
+        "has_1s": true,
+        "has_2s": true
+      }
+    },
+    {
+      "name": "C_no_listen_socket_and_no_files_and_no_token",
+      "ok": true,
+      "detail": {
+        "netstat_pid_lines": [],
+        "files": [],
+        "token_in_out": false
+      }
+    },
+    {
+      "name": "C_ctrl_break_during_backoff_exit_0_timely",
+      "ok": true,
+      "detail": {
+        "rc": 0,
+        "elapsed": 0.023,
+        "tail": [
+          "2026-12-21T03:09:45.922Z  INFO 连接中 server_host=127.0.0.1 server_port=1 client_id=tse-insecure-02",
+          "2026-12-21T03:09:47.951Z  WARN 第 2 次退避重试（2 秒后重连） reason=TCP 连接失败: 由于目标计算机积极拒绝，无法连接。 (os error 10061) retry_attempt=2 delay_secs=2",
+          "2026-12-21T03:09:47.983Z  INFO 退避等待期间收到退出信号，正常退出 exit_code=0"
+        ]
+      }
+    },
+    {
+      "name": "C2_log_level_error_suppresses_warn_info_alive",
+      "ok": true,
+      "detail": {
+        "alive_0_9s": true,
+        "stdout_before_signal": "",
+        "after_signal": "",
+        "rc": 0
+      }
+    },
+    {
+      "name": "D_short15_exit_2_no_connect_no_token",
+      "ok": true,
+      "detail": {
+        "rc": 2,
+        "elapsed": 0.034,
+        "accepted_tcp": 0,
+        "token_in_out": false,
+        "out": "2026-12-21T03:09:48.949Z ERROR 令牌被拒绝：令牌格式无效（长度须为 16-128 字节） exit_code=2\n",
+        "files": []
+      }
+    },
+    {
+      "name": "D_long129_exit_2_no_connect_no_token",
+      "ok": true,
+      "detail": {
+        "rc": 2,
+        "elapsed": 0.033,
+        "accepted_tcp": 0,
+        "token_in_out": false,
+        "out": "2026-12-21T03:09:49.238Z ERROR 令牌被拒绝：令牌格式无效（长度须为 16-128 字节） exit_code=2\n",
+        "files": []
+      }
+    },
+    {
+      "name": "E_tls_done_client_hello_sent_waiting_auth",
+      "ok": true,
+      "detail": {
+        "tls_log": true,
+        "server_got_client_bytes": 62,
+        "alive": true,
+        "auth_not_yet": true,
+        "out": "2026-12-21T03:09:49.540Z  INFO httpx-client 启动 version=\"0.1.0\" server_host=localhost server_port=2752 client_id=tse-authwait-03 log_level=info insecure=false\n2026-12-21T03:09:49.541Z  INFO 连接中 server_host=localhost server_port=2752 client_id=tse-authwait-03\n2026-12-21T03:09:51.605Z  INFO TLS 握手完成 server_host=localhost server_port=2752\n"
+      }
+    },
+    {
+      "name": "E_ctrl_break_during_auth_exit_0_timely_no_token",
+      "ok": true,
+      "detail": {
+        "rc": 0,
+        "elapsed": 0.014,
+        "files": [],
+        "fmt_ok": true,
+        "tail": [
+          "2026-12-21T03:09:49.540Z  INFO httpx-client 启动 version=\"0.1.0\" server_host=localhost server_port=2752 client_id=tse-authwait-03 log_level=info insecure=false",
+          "2026-12-21T03:09:49.541Z  INFO 连接中 server_host=localhost server_port=2752 client_id=tse-authwait-03",
+          "2026-12-21T03:09:51.605Z  INFO TLS 握手完成 server_host=localhost server_port=2752",
+          "2026-12-21T03:09:51.928Z  INFO 收到退出信号，正常退出 exit_code=0"
+        ]
+      }
+    },
+    {
+      "name": "F_all_logs_no_token_authorization_cookie_body",
+      "ok": true,
+      "detail": {
+        "token_absent": true,
+        "short_absent": true,
+        "long_absent": true,
+        "forbidden_hits": []
+      }
+    },
+    {
+      "name": "G_no_residual_client_processes",
+      "ok": true,
+      "detail": {
+        "tasklist": "INFO: No tasks are running which match the specified criteria."
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+WP-FE-1 F-01 low copy fix — snapshot check (t65)
+=================================================
+Baseline record from t43/t45 (SE/TSE verified snapshot):
+  (app)/page.tsx                         20769 B  20f75d5d87ab651e8bf10337bcad340fd921191fb71c66fe4cfafe7353d19e91  mtime 00:13:37
+  (app)/instances/page.tsx               13185 B  a16c403b44de739f01f932d262ef232d402f9c16767c01b928bcbd3ed99c51b1  mtime 00:13:46
+  components/StatCard.tsx                 1623 B  6e6bf81c151cbbf6846cab0abfcf1d1836c8733fa4aaeccdb4fb60571b1927da  mtime 00:10:29
+  components/instance/InstanceForm.tsx   24044 B  f1f5024594c1e14b68653ab85e5af84f4f35012c63eed3d744f0f6a2b54af914  mtime 00:33:04
+  components/instance/InstanceTable.tsx   7688 B  69f1a48ecac60cfe86c5f7a688b628de1c8eb9dc33bbd1d4a8036abf7d8fb2f9  mtime 00:11:05
+  components/instance/TokenPanel.tsx     10232 B  c64a32c5465db139154b248bd8ec84cd64c794409179d514b6e76eb95f94df68  mtime 00:13:54
+  components/instance/instanceFormModel.ts 17372 B ac186718164e7ceb2a424e0ebcfb93d1478773424882a9bb54f504da7ec2aa6f  mtime 00:12:01
+  components/instance/instancePresentation.ts 2086 B d69dd68328e9d2a033e116813cfa6208649ba544451c9cc2a6356fd4a9d8dc0a  <-- file fixed by t65 (only this one)
+  components/instance/instance.module.css 10169 B 6efec90528fcd1bfee5432f8376a73c6044db2ee00ee71b96da8242f3d53bc1c  mtime 00:29:20
+  components/instance/statCard.module.css  1606 B 584fc5cf373886ea3e3bf89cfd7b311ea9ba0966e7b0f4f4765ba3577227669c  mtime 00:10:29
+
+After t65 (only instancePresentation.ts changed):
+  components/instance/instancePresentation.ts 2212 B 264d3b3622109ad4d09bc8fa9a9fbf87e4e744d222f194051f11af3af10592d1  mtime 09:00:25 (43 lines)
+  All other 9 files: exact same size + SHA-256 as baseline above; mtimes unchanged (00:10–00:33).
+  => 9/9 signed FE-1 files byte-identical; only the PORT_CONFLICT guidance constant string changed (plus line wrap).

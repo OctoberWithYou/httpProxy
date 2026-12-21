@@ -1,0 +1,23 @@
+# archived t110 evidence manifest 2026-12-21T15:40:19+08:00
+# full artifacts (pinned rust-bin/web-out/logs) remain at D:\proxy\new\tests\artifacts\20261221-1536-t110-java-warmup-bench\java-warmup-bench
+35095a36907ab13e549c1be0477f65ba47937841fb31a8b8653a5f92c22169d2       383  changed-files-sha256.txt
+e001d2eee9c87ada2e63e64bac019de5b56830d91251bd0f6599efefccc7e6bf     11446  full-run-console.log
+2623d84a908a709073d10bb8a569242ebbd8f607efd1e6d84ecc288199417d79     20901  HANDOFF.md
+7d1c3c1befdc0e8e4c21b5b6e31b903e31b4b8e18d0290947e2d15cb26b34d27     10659  java-warmup-bench-report.md
+3f0dbb9386198fb766165e3435ddfaf31227cd0d2f0617089fbf4014c7a45680    310937  java-warmup-bench-results.json
+79c3fcea4f5aca4b054207e5f0bf66d6869a044640f118bafe813cc3869308a2      1670  logs-java/java-client.log
+6d5ef5d342466746c63529a3cb55c215f4f2910549a53dc279fbde3b319b4245     75292  logs-java/java-server.log
+001ca725c41ee51d8d8f8bba6a965b07901a62c782e1f67d01682106ab53debb       782  logs-rust/rust-client.log
+25065e245a4f6a3325cfc3a2ad7253926346e6a5dd6d4bbdb7a04d5291c30cfc     89939  logs-rust/rust-server.log
+e7f2da5cbccbd2514ebdb1050d784acfa545aa672d9014d66bd4cb69a9180c13       497  origin-after.txt
+f020b2e3487988ee0739943e85dd03db6c95c9283ea20007727608b5ab3a2c17       446  origin-before.txt
+5f7cfe8b5ea5fdad467e4e7439014e4d9e543afb3714f8c651d77f7a53fe6f29       270  origin-guard-after.json
+d696b5f9b62bafcef13218a1e68074fc68a36aab2f0dfc6b9b3f98f921bd3b1b       270  origin-guard-before.json
+b77ed4a6f3a407bf2949944466b098259e97a0f2d5eeb0a102830f01d44da92a       270  origin-guard-final.json
+e5aa22e4e31299968f0ff930c80111c5539138219188ea77ce693a902cc1c947       250  origin-guard-final.log
+51ddd16f47f42be322d9b81842b6b2c9477e74c5bcd8605b3be9f8c41ac410d5      2005  provenance.txt
+579af73989640a8a5912ce41a6048032e76589f142faa7c59f7a71947c1c92e0      7714  t110-acceptance-selftest-final.log
+54d13242742d0873ddc8cb6fcec7c4383b9c6d2690e82df37aa2297784562595      1354  t110-check-matrix-final.log
+548b9b3f88866a7bcad5466b74bf06c7527cca5c0b85ed11313322f9e7dc36b4       332  t110-java-selftest-final.log
+7fae7702f7c6ec3da8c9ec5a5cc0b283c369a1bd5fc965ad22f40a11be1169fb        99  target.log
+4992ea9001ae275aa72de36809d2ecf7ab3b10688597059b126a5ab1e5e697b2      5687  transcript.log

@@ -1,0 +1,113 @@
+/* ==========================================================================
+   WP-FE-3：封禁记录页（BansPanel）组件级样式。
+   仅使用 globals.css 的 CSS 变量与本地资源。
+   ========================================================================== */
+
+.listActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.updatedAt {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.autoRefreshLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.autoRefreshCheckbox {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+
+.bannerGap {
+  margin-bottom: 12px;
+}
+
+.loadingBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+  padding: 24px;
+}
+
+.bansTable td {
+  vertical-align: middle;
+}
+
+.ipCell {
+  white-space: nowrap;
+}
+
+.ipRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ipRow code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.ipRow .btn {
+  height: 24px;
+  padding: 1px 6px;
+  font-size: 11.5px;
+}
+
+.numCell {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.expiryCell {
+  white-space: nowrap;
+}
+
+.expiresAt {
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.remainingActive {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-danger-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.remainingMuted {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.timeCell {
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}

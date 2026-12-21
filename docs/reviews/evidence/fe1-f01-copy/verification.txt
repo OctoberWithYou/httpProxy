@@ -1,0 +1,45 @@
+t65 · WP-FE-1 F-01 low copy fix — final verification record
+============================================================
+Date: 2026-12-21 (Asia/Shanghai)
+Environment: Windows, Node v24.13.0, npm 11.6.2, Next.js 16.5.3 (Turbopack), TypeScript 5.9.3, ESLint 9.39.5
+Evidence dir: new/docs/reviews/evidence/fe1-f01-copy/
+
+1) Change:
+   - File: web/src/components/instance/instancePresentation.ts (only source file changed)
+   - Changed constant: ERROR_GUIDANCE.PORT_CONFLICT
+     OLD: "端口冲突：代理端口、隧道端口与目标端口需互不相同，且不能与管理端口或其他实例的端口冲突。"
+     NEW: "端口冲突：本地监听端口 proxyPort 与 tunnelPort 必须互不相同，且不能与管理端口 adminPort 或其他实例的 proxyPort/tunnelPort 冲突；targetPort 属于目标服务实际监听的端口，不参与本地端口冲突校验。"
+   - Nothing else in the file changed: other 7 error-code guidance strings, prefix format `{action}失败：{message}（错误码：{code}）。{guidance}`, unknown-code handling, non-ApiClientError fallback and formatInstanceTarget are verified unchanged by C09*–C12.
+   - 9 other signed WP-FE-1 files are byte-identical to t43/t45 snapshot (see fe1-snapshot-check.txt).
+
+2) Contract verify command (executed in new/web):
+   powershell -NoProfile -ExecutionPolicy Bypass -Command "Set-Location 'D:\proxy\new\web'; npm run typecheck; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run lint; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; npm run build; exit $LASTEXITCODE"
+   Result: exit 0 (CONTRACT_VERIFY_EXIT=0)
+   - npm run typecheck -> tsc --noEmit: no diagnostics, exit 0   (typecheck.stdout.log)
+   - npm run lint -> eslint . --max-warnings=0: 0 errors / 0 warnings, exit 0   (lint.stdout.log)
+   - npm run build -> Next.js 16.5.3 (Turbopack) compiled successfully; static pages 10/10; routes /, /_not-found, /audit, /bans, /config, /instances, /login, /logs, /metrics all Static; exit 0   (build.stdout.log)
+   Combined output: contract-verify.log
+
+3) Post-build checks (VERIFY2_EXIT=0):
+   - out/index.html, out/instances.html exist
+   - out: 65 files, 1,087,962 bytes; out/_next/static: 28 files
+   - out full-text scan for "Liang12123": 0 hits
+   - out/_next/static scan for old wording "代理端口、隧道端口与目标端口需互不相同": 0 hits
+   - out/_next/static scan for new phrase "不参与本地端口冲突校验": 2 file hits
+
+4) Reproducible copy assertion script (run after final build):
+   node docs/reviews/evidence/fe1-f01-copy/run-copy-check.mjs
+   exit 0; total 20 / passed 20 / failed 0
+   -> copy-check-output.json, copy-check-stderr.txt
+   Loads the real instancePresentation.ts + lib/api.ts (transpiled via web/node_modules/typescript; no new dependencies), instantiates real ApiClientError, calls real describeInstanceError/formatInstanceTarget.
+   Covers: new wording positives (C01–C06), old wording negatives (C01, C07, C08, C13), other 7 error codes byte-for-byte unchanged (C09-*), unknown code (C10), fallback (C11), formatInstanceTarget (C12), built output new/old phrases (C14).
+
+5) Scope / dependency check:
+   - Source file modified (1): web/src/components/instance/instancePresentation.ts
+   - Evidence files added (this directory only, under allowed new/docs/reviews/evidence/fe1-f01-copy/).
+   - Not modified: other WP-FE-1 files (9/9 SHA-256 identical to t43/t45 snapshot), FE-2 (config/metrics), FE-3 (logs/audit/bans), web/src/lib/, web/src/app/globals.css, web/package.json, web/package-lock.json, new/package.json, crates/, origin/, other docs/reviews/.
+   - web/src files modified after 08:58 local: only web/src/components/instance/instancePresentation.ts (web/.next/package.json is Next build cache, ignored).
+   - package.json 673 B (mtime 2026-12-20 22:38:48) and package-lock.json 219,808 B (mtime 22:36:45) unchanged; no new dependencies installed.
+   - No browser/Node processes left running from this task (script is short-lived pure Node; exits 0).
+
+6) Changed source hash: see changed-files.sha256; FE-1 snapshot comparison: fe1-snapshot-check.txt

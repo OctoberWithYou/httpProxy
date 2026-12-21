@@ -1,0 +1,209 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/auth/session",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/instances",
+    "csrf": "mock-csrf-token-fe1-123",
+    "body": {
+      "name": "delta-新建",
+      "proxyPort": 18085,
+      "tunnelPort": 18448,
+      "targetScheme": "https",
+      "targetHost": "api.internal.test",
+      "targetPort": 19443,
+      "ipWhitelist": [
+        "127.0.0.1",
+        "10.0.0.0/8",
+        "192.168.1.0/24"
+      ],
+      "compressionLevel": 15,
+      "maxRequestBodyBytes": 134217728,
+      "maxConcurrentRequests": 2048,
+      "heartbeatIntervalSeconds": 45,
+      "targetConnectTimeoutMs": 12000,
+      "targetResponseHeaderTimeoutMs": 65000,
+      "targetTlsInsecure": true,
+      "tunnelToken": "delta_token_0123456789ABCDEF"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/instances/11111111-1111-4111-8111-111111111111",
+    "csrf": "mock-csrf-token-fe1-123",
+    "body": {
+      "name": "alpha-renamed",
+      "ipWhitelist": [
+        "127.0.0.1",
+        "192.168.0.0/16"
+      ],
+      "compressionLevel": 18
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/instances/22222222-2222-4222-8222-222222222222",
+    "csrf": "mock-csrf-token-fe1-123",
+    "body": {
+      "name": "ALPHA-RENAMED",
+      "compressionLevel": 13
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/instances/22222222-2222-4222-8222-222222222222",
+    "csrf": "mock-csrf-token-fe1-123",
+    "body": {
+      "name": "ALPHA-RENAMED",
+      "compressionLevel": 13
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/instances/22222222-2222-4222-8222-222222222222/start",
+    "csrf": "mock-csrf-token-fe1-123",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/instances/22222222-2222-4222-8222-222222222222/start",
+    "csrf": "mock-csrf-token-fe1-123",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/instances/22222222-2222-4222-8222-222222222222/stop",
+    "csrf": "mock-csrf-token-fe1-123",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/instances/22222222-2222-4222-8222-222222222222",
+    "csrf": "mock-csrf-token-fe1-123",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/instances/11111111-1111-4111-8111-111111111111/token/rotate",
+    "csrf": "mock-csrf-token-fe1-123",
+    "body": null
+  },
+  {
+    "method": "POST",
+    "path": "/api/instances/11111111-1111-4111-8111-111111111111/token/rotate",
+    "csrf": "mock-csrf-token-fe1-123",
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  },
+  {
+    "method": "GET",
+    "path": "/api/instances",
+    "csrf": null,
+    "body": null
+  }
+]

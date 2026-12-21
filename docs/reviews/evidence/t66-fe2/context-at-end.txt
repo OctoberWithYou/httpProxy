@@ -1,0 +1,6 @@
+# at 2026-12-21T09:06:29+08:00
+t61 status=in_progress assignee=se subject=review-round-2
+t63 status=in_progress assignee=backend-core subject=repair-round-2
+t64 status=pending assignee=se subject=review-round-2
+t65 status=completed assignee=frontend subject=关闭 WP-FE-1 F-01 low：修正 PORT_CONFLICT 指引文案并补断言
+t66 status=in_progress assignee=tse subject=WP-FE-2 配置页与指标页 TSE 独立验证（三签之签 2）

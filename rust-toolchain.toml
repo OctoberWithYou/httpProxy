@@ -1,0 +1,5 @@
+# Optional toolchain pin (WP-00): follow the installed stable channel, do not pin a patch version.
+# Verified on the acceptance machine: rustc/cargo 1.100.1, stable-x86_64-pc-windows-msvc.
+# Always invoke cargo through scripts/cargo.ps1 (see README.md).
+[toolchain]
+channel = "stable"

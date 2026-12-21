@@ -1,0 +1,53 @@
+=== runtime 77 ===
+pub(crate) struct ConnectionTaskGuard {
+=== runtime 82 ===
+impl Drop for ConnectionTaskGuard {
+=== runtime 85 ===
+            &self.runtime.active_tunnel_connections
+=== runtime 87 ===
+            &self.runtime.active_proxy_connections
+=== runtime 162 ===
+    active_proxy_connections: AtomicUsize,
+=== runtime 164 ===
+    active_tunnel_connections: AtomicUsize,
+=== runtime 242 ===
+            active_proxy_connections: AtomicUsize::new(0),
+=== runtime 243 ===
+            active_tunnel_connections: AtomicUsize::new(0),
+=== runtime 325 ===
+    pub fn active_proxy_connections(&self) -> usize {
+=== runtime 326 ===
+        self.active_proxy_connections.load(Ordering::Relaxed)
+=== runtime 332 ===
+    pub fn active_tunnel_connections(&self) -> usize {
+=== runtime 333 ===
+        self.active_tunnel_connections.load(Ordering::Relaxed)
+=== runtime 496 ===
+    pub(crate) fn track_proxy_connection(self: &Arc<Self>) -> ConnectionTaskGuard {
+=== runtime 497 ===
+        self.active_proxy_connections
+=== runtime 499 ===
+        ConnectionTaskGuard {
+=== runtime 506 ===
+    pub(crate) fn track_tunnel_connection(self: &Arc<Self>) -> ConnectionTaskGuard {
+=== runtime 507 ===
+        self.active_tunnel_connections
+=== runtime 509 ===
+        ConnectionTaskGuard {
+=== service session.closed vicinity ===
+579:     let outbound = OutboundRequest {
+580:         method: parts.method.clone(),
+581:         raw_target,
+582:         headers: filtered_request_headers,
+583:         body,
+584:     };
+585:     // 同时监听 `session.closed()`：隧道连接断开/心跳超时/被 close 时立即把在途请求收敛为
+586:     // ClientGone（502），不等待 request future 自行返回。`biased` 优先消费已就绪的真实结果，
+587:     // 避免请求恰好完成与会话关闭同时就绪时误报 502。丢弃 request future 会触发其 RequestGuard
+588:     // （ABORT/Drop 清理）；服务端 mark_closed/abort_downstream 保证 target_outcome(Cancelled) 恰一次。
+589:     let mut session_closed = session.closed();
+590:     let request_future = session.request_with_ctx(outbound, tunnel_ctx);
+591:     tokio::pin!(request_future);
+592:     let tunnel_result = tokio::select! {
+593:         biased;
+594:         result = &mut request_future => result,

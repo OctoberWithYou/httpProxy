@@ -1,0 +1,51 @@
+{
+  "id": "JD-MULTI-03",
+  "side": "rust",
+  "preliminary": false,
+  "observation": {
+    "facts": {
+      "reconnect_recovers": true,
+      "proxy_recovers": true,
+      "requests_ok": true
+    },
+    "raw": {
+      "driver": "multi_client",
+      "scenario": "kill_active_client_reconnect",
+      "side": "rust",
+      "sequence": [
+        {
+          "label": "before_kill",
+          "status": 200,
+          "body": "0123456789",
+          "error": null,
+          "elapsed_ms": 13.2
+        },
+        {
+          "label": "after_takeover",
+          "status": 200,
+          "body": "0123456789",
+          "error": null,
+          "elapsed_ms": 10.9
+        }
+      ],
+      "rust_status": {
+        "connectedClients": 1,
+        "lastError": null,
+        "since": "2026-12-21T08:49:34.781Z",
+        "state": "running"
+      }
+    },
+    "elapsed_ms": 1047.4,
+    "stack": {
+      "side": "rust",
+      "case_dir": "D:\\proxy\\new\\tests\\artifacts\\final-20261221-1648-t112\\java-diff\\cases\\JD-MULTI-03",
+      "target_port": 2066,
+      "adminPort": 9839,
+      "proxyPort": 9840,
+      "tunnelPort": 9841,
+      "targetResponseHeaderTimeoutMs": 60000,
+      "connectedClients": 1
+    },
+    "error": null
+  }
+}

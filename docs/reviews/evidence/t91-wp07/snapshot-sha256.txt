@@ -1,0 +1,11 @@
+# WP-07 httpx-client TSE snapshot captured 2026-12-21T11:06:21+08:00
+# t89 record mtime 2026-12-21T11:03:22; 5/5 must match t89 record
+d860af9def1985d02f39f4132e18516f72acb5ddef9c7f97229e86b7aced3b31     957  2026-12-21T10:45:00  newer_than_t89=False  match_t89=True  crates/httpx-client/Cargo.toml
+35693c386d627a88460f52bb21f6176cd09796980d034873ee7aa7c466211e33   22280  2026-12-21T10:49:47  newer_than_t89=False  match_t89=True  crates/httpx-client/src/cli.rs
+a0778641008cbfc86a00e1753cf5ce3ef5746c87850e653aa149770d11361874    7336  2026-12-21T10:46:27  newer_than_t89=False  match_t89=True  crates/httpx-client/src/logging.rs
+ba0a3816aafa0359edd6a0797d9479cde21bbdccc5a6136888313922bc53d8e0   29505  2026-12-21T10:50:50  newer_than_t89=False  match_t89=True  crates/httpx-client/src/lib.rs
+b88d5765b5b389d9cada06521c785ae7785b87e8267f8ee057e297570cfe339d    3432  2026-12-21T10:50:13  newer_than_t89=False  match_t89=True  crates/httpx-client/src/main.rs
+# httpx-client recursive files=5: ['crates/httpx-client/Cargo.toml', 'crates/httpx-client/src/cli.rs', 'crates/httpx-client/src/lib.rs', 'crates/httpx-client/src/logging.rs', 'crates/httpx-client/src/main.rs']
+# context Cargo.lock 56635B 5bf4805269f343a17757f9250e0682c1a9674a3d97f40a3aadddbb8885fa877b packages=239 mtime=2026-12-21T10:45:18
+# context Cargo.toml 4757B 1918f5735c84569399377948486dd2aebb565ccf4a8b08a731f8661dad6a2ce7 packages=0 mtime=2026-12-20T22:40:03
+# context crates/httpx-client/Cargo.toml 957B d860af9def1985d02f39f4132e18516f72acb5ddef9c7f97229e86b7aced3b31 packages=3 mtime=2026-12-21T10:45:00
