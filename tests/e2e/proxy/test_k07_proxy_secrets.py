@@ -38,6 +38,15 @@ class TestK07ProxySecretHygiene(S.ProxyCase):
         target = self.start_target()
         server = self.start_server()
         api = self.new_api(server)
+        # QA t149 calibration (R2 final RC; no product/test-assertion change): this probe takes a
+        # per-instance metrics snapshot immediately after the trace-level traffic.  The per-instance
+        # entry is created by the first aggregation period (helper snapshot() waits only 8s), while the
+        # default metricsIntervalSeconds=10 makes the first tick land ~10s after server start -> the
+        # existence wait is a timing race (unmodified reruns: FAIL/FAIL/PASS/FAIL).  Use the documented
+        # 1s cadence (config.md: metricsIntervalSeconds 1..3600, hot <=2s; same setup as the other
+        # per-instance-snapshot tests D09/D13/G02/G03/G05/G07/G09/E17) so the snapshot exists in time.
+        # All secret-scan / leak assertions below are unchanged.
+        self.enable_fast_metrics(api, 1)
         inst = self.make_instance(api, target, start=True)
         iid, token = inst["id"], inst["tunnelToken"]
         # Trace level on both sides is the worst case for accidental header/body logging.

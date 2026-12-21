@@ -106,3 +106,9 @@
 - 心跳半开/停止宽限等时间断言带实现/调度容差（4.4s、4.0s 等）；所有等待优先轮询，固定 sleep 仅用于 AC 明确要求的静默窗口（离线 10s、慢消费者 5s、R-111 对齐到 10s 周期）。
 - 这些测试资产为「先行编写」：当前阶段只验证 Python 编译通过与 unittest/runner 发现；真实执行与缺陷复测由 PM 另建的 WP-QA-PROXY 验证任务在联调后完成。
 
+## 5. 真实执行记录（追加；不改上矩阵与旧记录）
+
+- **t114 旧 RC**（`c280bff6…/7a05a699…`，121 方法）：118 PASS / 3 FAIL / 0 SKIP；失败为 TC-D14（D02 PATCH token 缺 rotate 审计）与 TC-E19 两方法（QA-PROXY-01/02）；详见 `docs/reports/qa-proxy-report.md` 与 `tests/artifacts/20261221-1819-t114-qa-proxy/`。
+- **t149 R2 新最终 RC**（2026-12-22，run-id `20261222-0245-t149-qa-proxy-r2`；server `6578fa3a…`/10,036,736B、client `bfea9af0…`/5,807,104B、web/out `d6ca7513…`、origin clean `d64ae14…`；快照 == t147 冻结 803 文件/`92a9bf9d…`）：**129 方法 / 62 类 / 58 TC → 129 PASS / 0 FAIL / 0 SKIP / 0 ERROR**，runner exit 0，830.1s（03:44:11→03:58:02 +08）；p0 44/44、p1 78/78、p2 5/5；旧 t114 的 3 个 FAIL 方法全部 PASS。
+- **t149 QA 自有校准（唯一测试改动）**：`test_k07_proxy_secrets.py` +9 行（注释 + 在 `make_instance` 前 `self.enable_fast_metrics(api, 1)`；未改/未删任何断言）。原因：K07 需 per-instance 指标快照，但默认 `metricsIntervalSeconds=10` 时首个聚合 tick 约在启动后 10.05–10.65s 才创建条目，而 `_proxy_support.snapshot(api, iid)` 只等 8s → 未改测试 4 次实测 FAIL/PASS/FAIL/FAIL 的时序竞态；校准 K07 3/3 PASS，干净全量 129/129 PASS。原失败证据在 `tests/artifacts/20261222-0245-t149-qa-proxy-r2/logs/run-01-pre-k07-calibration/`。详见 `docs/reports/qa-proxy-final-r2-retest-report.md`。
+
