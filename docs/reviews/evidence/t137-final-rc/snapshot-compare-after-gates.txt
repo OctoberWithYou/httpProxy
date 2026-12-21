@@ -1,0 +1,20 @@
+initial_captured=2026-12-22T01:14:47.893+08:00
+later_captured=2026-12-22T01:23:27.571+08:00
+files_compared=802 later=802
+changed=[]
+missing=[]
+added=[]
+mtimeChanged=[]
+group/crates initial=d27d8eaab522d744e4c628e465fc9370c6bb3bf178f05eca9716d57741317ce0 later=d27d8eaab522d744e4c628e465fc9370c6bb3bf178f05eca9716d57741317ce0 equal=True count=96/96 bytes=2383222/2383222
+group/root initial=ece7759581d0f92d877343d0d9bdf750d8344d2738e30c081c0befc8fef93b73 later=ece7759581d0f92d877343d0d9bdf750d8344d2738e30c081c0befc8fef93b73 equal=True count=6/6 bytes=107180/107180
+group/scripts initial=b9a741c42f0a61631c5ebcf17751cc77cad37b1eaafe5da32679b80a7010232d later=b9a741c42f0a61631c5ebcf17751cc77cad37b1eaafe5da32679b80a7010232d equal=True count=3/3 bytes=20881/20881
+group/web_src_config initial=9d9d37b083f37b5c8afe2665ddd272312a97d5b7f2e8fdb6dfd1619522ef7073 later=9d9d37b083f37b5c8afe2665ddd272312a97d5b7f2e8fdb6dfd1619522ef7073 equal=True count=59/59 bytes=706609/706609
+group/tests_src initial=6ae3ea8d8aede79ee23a7a4eff294b5a804935fd176706231711a7d54dc1001b later=6ae3ea8d8aede79ee23a7a4eff294b5a804935fd176706231711a7d54dc1001b equal=True count=573/573 bytes=51890660/51890660
+group/web_out initial=d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f later=d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f equal=True count=65/65 bytes=1087962/1087962
+group/all_snapshot_files initial=b6e0ea93200a07f71082ce18d08201cf7fee76f0fd2710f40e22cf56fe0114e2 later=b6e0ea93200a07f71082ce18d08201cf7fee76f0fd2710f40e22cf56fe0114e2 equal=True count=802/802 bytes=56196514/56196514
+release/server initial=6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881/10036736/2026-12-22T01:05:31.305+08:00 later=6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881/10036736/2026-12-22T01:05:31.305+08:00 equal=True
+release/client initial=1dd2ce4a66fa713054a2dcf250ffe60d14e621536bcf6188e05192a3bcb1a4ed/5802496/2026-12-22T01:05:19.509+08:00 later=1dd2ce4a66fa713054a2dcf250ffe60d14e621536bcf6188e05192a3bcb1a4ed/5802496/2026-12-22T01:05:19.509+08:00 equal=True
+git_head initial=4168bff779005d91861879d59e5e9c6839999088 later=4168bff779005d91861879d59e5e9c6839999088 equal=True
+git_status initial=['M crates/httpx-metrics/tests/service_contract.rs', ' M docs/reviews/review-log.md', '?? docs/reviews/evidence/t137-final-rc/', '?? docs/reviews/wp11-f129-01-flaky-test-se-review.md', '?? docs/reviews/wp11-f133-01-test-jitter-se-review.md'] later=['M crates/httpx-metrics/tests/service_contract.rs', ' M docs/reviews/review-log.md', '?? docs/reviews/evidence/t137-final-rc/', '?? docs/reviews/wp11-f129-01-flaky-test-se-review.md', '?? docs/reviews/wp11-f133-01-test-jitter-se-review.md'] equal=True
+origin_head initial=d64ae14ab4fcba4422797012d37c149a50881614 later=d64ae14ab4fcba4422797012d37c149a50881614 equal=True
+origin_clean initial=True later=True

@@ -1,0 +1,96 @@
+{"ts":"2026-12-21T17:36:26.969Z","level":"info","module":"startup","message":"httpx-server 启动","version":"0.1.0","data_dir":"D:\\proxy\\new\\docs\\reviews\\evidence\\t137-final-rc\\tmp\\A","static_dir":"D:\\proxy\\new\\web\\out","admin_bind":"127.0.0.1","admin_port":9469}
+{"ts":"2026-12-21T17:36:27.314Z","level":"info","module":"startup","message":"TLS 材料已就绪","configured_cert":false,"configured_key":false}
+{"ts":"2026-12-21T17:36:27.905Z","level":"info","module":"startup","message":"管理入口 HTTPS 监听已绑定","local_addr":"127.0.0.1:9469"}
+{"ts":"2026-12-21T17:36:27.905Z","level":"info","module":"startup","message":"httpx-server 就绪","version":"0.1.0","data_dir":"D:\\proxy\\new\\docs\\reviews\\evidence\\t137-final-rc\\tmp\\A","static_dir":"D:\\proxy\\new\\web\\out","admin_bind":"127.0.0.1","admin_port":9469,"local_addr":"127.0.0.1:9469"}
+{"ts":"2026-12-21T17:36:28.588Z","level":"info","module":"auth","message":"admin login success username=admin client_ip=127.0.0.1"}
+{"ts":"2026-12-21T17:36:29.573Z","level":"info","module":"instance","message":"instance event action=instance.create result=success","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:29.585Z","level":"info","module":"proxy","message":"proxy listener started","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","port":9882}
+{"ts":"2026-12-21T17:36:29.585Z","level":"info","module":"tunnel","message":"tunnel listener started","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","port":9883}
+{"ts":"2026-12-21T17:36:29.635Z","level":"info","module":"instance","message":"instance event action=instance.start result=success","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:29.883Z","level":"info","module":"proxy","message":"tunnel client added to pool","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","clientId":"a-main","connected_clients":1}
+{"ts":"2026-12-21T17:36:29.883Z","level":"info","module":"tunnel","message":"tunnel client authenticated","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","clientId":"a-main","remote_ip":"::ffff:127.0.0.1","connected_clients":1}
+{"ts":"2026-12-21T17:36:30.071Z","level":"info","module":"access","message":"proxy access method=GET path=/ok status=200 duration_ms=19 bytes=22 client_ip=127.0.0.1 blocked=false aborted=false","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","method":"GET","path":"/ok","status":200,"duration_ms":19,"bytes":22,"client_ip":"127.0.0.1","blocked":false,"aborted":false}
+{"ts":"2026-12-21T17:36:30.190Z","level":"info","module":"proxy","message":"instance proxy hot configuration updated","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:30.208Z","level":"info","module":"instance","message":"instance event action=instance.update result=success","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:30.208Z","level":"info","module":"instance","message":"instance updated changed_fields=ipWhitelist","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:30.682Z","level":"info","module":"access","message":"proxy access method=GET path=/blocked status=403 duration_ms=0 bytes=25 client_ip=127.0.0.1 blocked=true aborted=false","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","method":"GET","path":"/blocked","status":403,"duration_ms":0,"bytes":25,"client_ip":"127.0.0.1","blocked":true,"aborted":false}
+{"ts":"2026-12-21T17:36:30.773Z","level":"info","module":"proxy","message":"instance proxy hot configuration updated","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:30.791Z","level":"info","module":"instance","message":"instance event action=instance.update result=success","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:30.791Z","level":"info","module":"instance","message":"instance updated changed_fields=ipWhitelist","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:30.816Z","level":"info","module":"access","message":"proxy access method=GET path=/ok status=200 duration_ms=1 bytes=22 client_ip=127.0.0.1 blocked=false aborted=false","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","method":"GET","path":"/ok","status":200,"duration_ms":1,"bytes":22,"client_ip":"127.0.0.1","blocked":false,"aborted":false}
+{"ts":"2026-12-21T17:36:31.031Z","level":"warn","module":"auth","message":"admin login failed username=admin client_ip=127.0.0.2 failed_count=1 remaining=4 triggered=false locked_until=none permanent=false"}
+{"ts":"2026-12-21T17:36:31.203Z","level":"warn","module":"auth","message":"admin login failed username=admin client_ip=127.0.0.2 failed_count=2 remaining=3 triggered=false locked_until=none permanent=false"}
+{"ts":"2026-12-21T17:36:31.393Z","level":"warn","module":"auth","message":"admin login failed username=admin client_ip=127.0.0.2 failed_count=3 remaining=2 triggered=false locked_until=none permanent=false"}
+{"ts":"2026-12-21T17:36:31.574Z","level":"warn","module":"auth","message":"admin login failed username=admin client_ip=127.0.0.2 failed_count=4 remaining=1 triggered=false locked_until=none permanent=false"}
+{"ts":"2026-12-21T17:36:31.755Z","level":"warn","module":"auth","message":"admin login failed username=admin client_ip=127.0.0.2 failed_count=5 remaining=5 triggered=true locked_until=2026-12-21T17:37:31.584Z permanent=false"}
+{"ts":"2026-12-21T17:36:31.782Z","level":"warn","module":"auth","message":"admin login blocked username=admin client_ip=127.0.0.2 failed_count=5 locked_until=2026-12-21T17:37:31.584Z permanent=false retry_after=60"}
+{"ts":"2026-12-21T17:36:32.013Z","level":"info","module":"auth","message":"admin login success username=admin client_ip=127.0.0.1"}
+{"ts":"2026-12-21T17:36:32.065Z","level":"info","module":"auth","message":"admin logout username=admin client_ip=127.0.0.1"}
+{"ts":"2026-12-21T17:36:32.230Z","level":"info","module":"config","message":"config updated changed_fields=logLevel"}
+{"ts":"2026-12-21T17:36:32.230Z","level":"debug","module":"config","message":"config patch committed changed_fields=logLevel"}
+{"ts":"2026-12-21T17:36:32.274Z","level":"debug","module":"auth","message":"admin login attempt username=admin client_ip=127.0.0.1"}
+{"ts":"2026-12-21T17:36:32.452Z","level":"info","module":"auth","message":"admin login success username=admin client_ip=127.0.0.1"}
+{"ts":"2026-12-21T17:36:32.461Z","level":"debug","module":"admin","message":"admin request authenticated username=admin client_ip=127.0.0.1"}
+{"ts":"2026-12-21T17:36:32.492Z","level":"debug","module":"admin","message":"admin request authenticated username=admin client_ip=127.0.0.1"}
+{"ts":"2026-12-21T17:36:32.542Z","level":"debug","module":"admin","message":"admin request authenticated username=admin client_ip=127.0.0.1"}
+{"ts":"2026-12-21T17:36:32.634Z","level":"info","module":"config","message":"config updated changed_fields=logLevel"}
+{"ts":"2026-12-21T17:36:32.702Z","level":"info","module":"proxy","message":"instance proxy hot configuration updated","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:32.721Z","level":"info","module":"instance","message":"instance event action=instance.update result=success","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:32.721Z","level":"info","module":"instance","message":"instance updated changed_fields=compressionLevel","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:32.945Z","level":"info","module":"instance","message":"instance event action=instance.create result=success","instanceId":"ad65825b-b9b3-46ed-8ce4-da6e65226a9c"}
+{"ts":"2026-12-21T17:36:32.954Z","level":"info","module":"tunnel","message":"tunnel listener started","instanceId":"ad65825b-b9b3-46ed-8ce4-da6e65226a9c","port":9935}
+{"ts":"2026-12-21T17:36:32.954Z","level":"info","module":"proxy","message":"proxy listener started","instanceId":"ad65825b-b9b3-46ed-8ce4-da6e65226a9c","port":9934}
+{"ts":"2026-12-21T17:36:32.997Z","level":"info","module":"instance","message":"instance event action=instance.start result=success","instanceId":"ad65825b-b9b3-46ed-8ce4-da6e65226a9c"}
+{"ts":"2026-12-21T17:36:33.030Z","level":"info","module":"proxy","message":"instance proxy stop requested","instanceId":"ad65825b-b9b3-46ed-8ce4-da6e65226a9c"}
+{"ts":"2026-12-21T17:36:33.030Z","level":"info","module":"proxy","message":"instance proxy servers stopped","instanceId":"ad65825b-b9b3-46ed-8ce4-da6e65226a9c"}
+{"ts":"2026-12-21T17:36:33.068Z","level":"info","module":"instance","message":"instance event action=instance.stop result=success","instanceId":"ad65825b-b9b3-46ed-8ce4-da6e65226a9c"}
+{"ts":"2026-12-21T17:36:33.122Z","level":"info","module":"instance","message":"instance event action=instance.delete result=success","instanceId":"ad65825b-b9b3-46ed-8ce4-da6e65226a9c"}
+{"ts":"2026-12-21T17:36:33.185Z","level":"warn","module":"instance","message":"instance event action=instance.create result=failure errorCode=NAME_CONFLICT field=name name=t137-a-main reason=name_conflict (instance name already exists)"}
+{"ts":"2026-12-21T17:36:33.224Z","level":"warn","module":"instance","message":"instance event action=instance.create result=failure errorCode=BAD_REQUEST field=parse name=- reason=bad_request (malformed or structurally invalid request body)"}
+{"ts":"2026-12-21T17:36:33.269Z","level":"warn","module":"instance","message":"instance event action=instance.update result=failure errorCode=VALIDATION_FAILED field=proxyPort name=- reason=validation_failed (request validation error)","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:33.310Z","level":"warn","module":"instance","message":"instance event action=instance.delete result=failure errorCode=INSTANCE_RUNNING field=id name=- reason=instance_running (operation requires stopped instance)","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:33.393Z","level":"info","module":"instance","message":"instance event action=instance.create result=success","instanceId":"07d1d695-d0e6-441e-a1bd-6c6410225695"}
+{"ts":"2026-12-21T17:36:33.438Z","level":"warn","module":"instance","message":"instance event action=instance.start result=failure errorCode=PORT_IN_USE field=tunnelPort name=t137-a-portfail reason=port_in_use (listener bind failed or port occupied)","instanceId":"07d1d695-d0e6-441e-a1bd-6c6410225695"}
+{"ts":"2026-12-21T17:36:33.559Z","level":"info","module":"instance","message":"instance event action=instance.delete result=success","instanceId":"07d1d695-d0e6-441e-a1bd-6c6410225695"}
+{"ts":"2026-12-21T17:36:33.568Z","level":"warn","module":"instance","message":"instance event action=instance.stop result=failure errorCode=NOT_FOUND field=stop name=- reason=not_found (instance does not exist)","instanceId":"eed60cb2-6cb7-4bcc-83ee-490ac5bc14af"}
+{"ts":"2026-12-21T17:36:33.608Z","level":"warn","module":"instance","message":"instance event action=instance.delete result=failure errorCode=NOT_FOUND field=delete name=- reason=not_found (instance does not exist)","instanceId":"71241069-a60a-4748-812e-d18d8b8a0505"}
+{"ts":"2026-12-21T17:36:33.635Z","level":"warn","module":"instance","message":"instance event action=instance.update result=failure errorCode=NOT_FOUND field=update name=- reason=not_found (instance does not exist)","instanceId":"208da073-fa3d-4e5e-960e-493408885443"}
+{"ts":"2026-12-21T17:36:33.684Z","level":"info","module":"proxy","message":"tunnel client removed from pool","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","connected_clients":0}
+{"ts":"2026-12-21T17:36:33.684Z","level":"info","module":"tunnel","message":"tunnel client disconnected","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","clientId":"a-main","remote_ip":"::ffff:127.0.0.1","connected_clients":0,"reason":"read error"}
+{"ts":"2026-12-21T17:36:33.779Z","level":"info","module":"proxy","message":"tunnel client added to pool","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","clientId":"a-rot","connected_clients":1}
+{"ts":"2026-12-21T17:36:33.779Z","level":"info","module":"tunnel","message":"tunnel client authenticated","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","clientId":"a-rot","remote_ip":"::ffff:127.0.0.1","connected_clients":1}
+{"ts":"2026-12-21T17:36:33.974Z","level":"info","module":"proxy","message":"instance proxy hot configuration updated","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:33.974Z","level":"info","module":"proxy","message":"closed all tunnel clients","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:33.974Z","level":"info","module":"tunnel","message":"tunnel client disconnected","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","clientId":"a-rot","remote_ip":"::ffff:127.0.0.1","connected_clients":0,"reason":"closed by server"}
+{"ts":"2026-12-21T17:36:33.993Z","level":"info","module":"instance","message":"instance event action=instance.update result=success","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:34.011Z","level":"info","module":"instance","message":"instance event action=instance.token.rotate result=success","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:34.011Z","level":"info","module":"instance","message":"instance updated changed_fields=tunnelToken","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:35.010Z","level":"warn","module":"tunnel","message":"tunnel client rejected","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","remote_ip":"::ffff:127.0.0.1","reason":"tunnel authentication failed"}
+{"ts":"2026-12-21T17:36:35.109Z","level":"warn","module":"tunnel","message":"tunnel client rejected","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","remote_ip":"::ffff:127.0.0.1","reason":"tunnel authentication failed"}
+{"ts":"2026-12-21T17:36:35.191Z","level":"info","module":"proxy","message":"tunnel client added to pool","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","clientId":"a-new","connected_clients":1}
+{"ts":"2026-12-21T17:36:35.191Z","level":"info","module":"tunnel","message":"tunnel client authenticated","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","clientId":"a-new","remote_ip":"::ffff:127.0.0.1","connected_clients":1}
+{"ts":"2026-12-21T17:36:35.334Z","level":"info","module":"access","message":"proxy access method=GET path=/ok status=200 duration_ms=27 bytes=22 client_ip=127.0.0.1 blocked=false aborted=false","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","method":"GET","path":"/ok","status":200,"duration_ms":27,"bytes":22,"client_ip":"127.0.0.1","blocked":false,"aborted":false}
+{"ts":"2026-12-21T17:36:35.575Z","level":"info","module":"instance","message":"instance event action=instance.create result=success","instanceId":"8f8969e3-cc11-4d63-97b1-2d1e88112d29"}
+{"ts":"2026-12-21T17:36:35.596Z","level":"info","module":"proxy","message":"proxy listener started","instanceId":"8f8969e3-cc11-4d63-97b1-2d1e88112d29","port":8199}
+{"ts":"2026-12-21T17:36:35.596Z","level":"info","module":"tunnel","message":"tunnel listener started","instanceId":"8f8969e3-cc11-4d63-97b1-2d1e88112d29","port":8200}
+{"ts":"2026-12-21T17:36:35.638Z","level":"info","module":"instance","message":"instance event action=instance.start result=success","instanceId":"8f8969e3-cc11-4d63-97b1-2d1e88112d29"}
+{"ts":"2026-12-21T17:36:35.671Z","level":"info","module":"proxy","message":"tunnel client added to pool","instanceId":"8f8969e3-cc11-4d63-97b1-2d1e88112d29","clientId":"a-two","connected_clients":1}
+{"ts":"2026-12-21T17:36:35.671Z","level":"info","module":"tunnel","message":"tunnel client authenticated","instanceId":"8f8969e3-cc11-4d63-97b1-2d1e88112d29","clientId":"a-two","remote_ip":"::ffff:127.0.0.1","connected_clients":1}
+{"ts":"2026-12-21T17:36:35.789Z","level":"info","module":"access","message":"proxy access method=GET path=/ok status=200 duration_ms=19 bytes=22 client_ip=127.0.0.1 blocked=false aborted=false","instanceId":"8f8969e3-cc11-4d63-97b1-2d1e88112d29","method":"GET","path":"/ok","status":200,"duration_ms":19,"bytes":22,"client_ip":"127.0.0.1","blocked":false,"aborted":false}
+{"ts":"2026-12-21T17:36:35.847Z","level":"info","module":"auth","message":"bans.json 外部修改已热加载生效","record_count":1}
+{"ts":"2026-12-21T17:36:36.095Z","level":"warn","module":"auth","message":"bans.json 非法，保留最近有效状态且不覆盖坏文件","reason":"JSON 语法错误: key must be a string at line 1 column 2"}
+{"ts":"2026-12-21T17:36:36.471Z","level":"info","module":"auth","message":"bans.json 被删除，已清空记录并重建空文件","record_count":0}
+{"ts":"2026-12-21T17:36:37.090Z","level":"info","module":"startup","message":"收到退出信号，开始优雅关闭"}
+{"ts":"2026-12-21T17:36:37.090Z","level":"info","module":"proxy","message":"instance proxy stop requested","instanceId":"8f8969e3-cc11-4d63-97b1-2d1e88112d29"}
+{"ts":"2026-12-21T17:36:37.090Z","level":"info","module":"proxy","message":"instance proxy stop requested","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:37.090Z","level":"info","module":"proxy","message":"closed all tunnel clients","instanceId":"8f8969e3-cc11-4d63-97b1-2d1e88112d29"}
+{"ts":"2026-12-21T17:36:37.090Z","level":"info","module":"tunnel","message":"tunnel client disconnected","instanceId":"8f8969e3-cc11-4d63-97b1-2d1e88112d29","clientId":"a-two","remote_ip":"::ffff:127.0.0.1","connected_clients":0,"reason":"closed by server"}
+{"ts":"2026-12-21T17:36:37.090Z","level":"info","module":"proxy","message":"instance proxy servers stopped","instanceId":"8f8969e3-cc11-4d63-97b1-2d1e88112d29"}
+{"ts":"2026-12-21T17:36:37.152Z","level":"info","module":"instance","message":"instance event action=instance.stop result=success","instanceId":"8f8969e3-cc11-4d63-97b1-2d1e88112d29"}
+{"ts":"2026-12-21T17:36:38.148Z","level":"info","module":"access","message":"proxy access method=GET path=/slow status=200 duration_ms=1502 bytes=24 client_ip=127.0.0.1 blocked=false aborted=false","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","method":"GET","path":"/slow","status":200,"duration_ms":1502,"bytes":24,"client_ip":"127.0.0.1","blocked":false,"aborted":false}
+{"ts":"2026-12-21T17:36:38.148Z","level":"info","module":"proxy","message":"closed all tunnel clients","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:38.148Z","level":"info","module":"tunnel","message":"tunnel client disconnected","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7","clientId":"a-new","remote_ip":"::ffff:127.0.0.1","connected_clients":0,"reason":"closed by server"}
+{"ts":"2026-12-21T17:36:38.148Z","level":"info","module":"proxy","message":"instance proxy servers stopped","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:38.241Z","level":"info","module":"instance","message":"instance event action=instance.stop result=success","instanceId":"5d69ebd3-4906-4047-958a-3cc69b7ab8f7"}
+{"ts":"2026-12-21T17:36:38.241Z","level":"info","module":"startup","message":"实例并行关闭阶段完成"}
+{"ts":"2026-12-21T17:36:38.459Z","level":"info","module":"startup","message":"httpx-server 已关闭","version":"0.1.0","data_dir":"D:\\proxy\\new\\docs\\reviews\\evidence\\t137-final-rc\\tmp\\A","static_dir":"D:\\proxy\\new\\web\\out","admin_bind":"127.0.0.1","admin_port":9469,"local_addr":"127.0.0.1:9469"}

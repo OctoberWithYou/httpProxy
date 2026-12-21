@@ -1,0 +1,5 @@
+﻿test-workspace exit=0 seconds=147.39 out=D:\proxy\new\docs\reviews\evidence\t137-final-rc\logs\test-workspace.out.log err=D:\proxy\new\docs\reviews\evidence\t137-final-rc\logs\test-workspace.err.log
+build-release-locked exit=0 seconds=1.03 out=D:\proxy\new\docs\reviews\evidence\t137-final-rc\logs\build-release-locked.out.log err=D:\proxy\new\docs\reviews\evidence\t137-final-rc\logs\build-release-locked.err.log
+smoke-ps1 exit=0 seconds=4.06 out=D:\proxy\new\docs\reviews\evidence\t137-final-rc\logs\smoke-ps1.out.log err=D:\proxy\new\docs\reviews\evidence\t137-final-rc\logs\smoke-ps1.err.log
+verify-ps1 exit=0 seconds=238.27 out=D:\proxy\new\docs\reviews\evidence\t137-final-rc\logs\verify-ps1.out.log err=D:\proxy\new\docs\reviews\evidence\t137-final-rc\logs\verify-ps1.err.log
+doc-workspace exit=0 seconds=32.33 out=D:\proxy\new\docs\reviews\evidence\t137-final-rc\logs\doc-workspace.out.log err=D:\proxy\new\docs\reviews\evidence\t137-final-rc\logs\doc-workspace.err.log

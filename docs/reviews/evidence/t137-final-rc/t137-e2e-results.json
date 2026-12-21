@@ -1,0 +1,3144 @@
+{
+ "schema": "httpx.t137-final-rc-release-e2e.v1",
+ "finishedAt": "2026-12-22T01:37:15+08:00",
+ "frozen_bins": {
+  "httpx-server.exe": {
+   "source_sha256": "6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881",
+   "frozen_copy_sha256": "6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881",
+   "size": 10036736,
+   "expected": "6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881"
+  },
+  "httpx-client.exe": {
+   "source_sha256": "1dd2ce4a66fa713054a2dcf250ffe60d14e621536bcf6188e05192a3bcb1a4ed",
+   "frozen_copy_sha256": "1dd2ce4a66fa713054a2dcf250ffe60d14e621536bcf6188e05192a3bcb1a4ed",
+   "size": 5802496,
+   "expected": "1dd2ce4a66fa713054a2dcf250ffe60d14e621536bcf6188e05192a3bcb1a4ed"
+  }
+ },
+ "total": 343,
+ "passed": 343,
+ "failed": 0,
+ "checks": [
+  {
+   "name": "frozen-bin httpx-server.exe copy hash == target/release == initial snapshot identity (6578fa3a5b28...)",
+   "ok": true,
+   "detail": {
+    "source_sha256": "6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881",
+    "frozen_copy_sha256": "6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881",
+    "size": 10036736,
+    "expected": "6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881"
+   }
+  },
+  {
+   "name": "frozen-bin httpx-client.exe copy hash == target/release == initial snapshot identity (1dd2ce4a66fa...)",
+   "ok": true,
+   "detail": {
+    "source_sha256": "1dd2ce4a66fa713054a2dcf250ffe60d14e621536bcf6188e05192a3bcb1a4ed",
+    "frozen_copy_sha256": "1dd2ce4a66fa713054a2dcf250ffe60d14e621536bcf6188e05192a3bcb1a4ed",
+    "size": 5802496,
+    "expected": "1dd2ce4a66fa713054a2dcf250ffe60d14e621536bcf6188e05192a3bcb1a4ed"
+   }
+  },
+  {
+   "name": "A_admin login default 200 (cookie+csrf)",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "A_page / == web/out/index.html 200 html sec-headers no-cors",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "len": 9342,
+    "ct": "text/html; charset=utf-8",
+    "sec": true,
+    "no_cors": true
+   }
+  },
+  {
+   "name": "A_page /login == web/out/login.html 200 html sec-headers no-cors",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "len": 9122,
+    "ct": "text/html; charset=utf-8",
+    "sec": true,
+    "no_cors": true
+   }
+  },
+  {
+   "name": "A_page /instances == web/out/instances.html 200 html sec-headers no-cors",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "len": 10102,
+    "ct": "text/html; charset=utf-8",
+    "sec": true,
+    "no_cors": true
+   }
+  },
+  {
+   "name": "A_page /config == web/out/config.html 200 html sec-headers no-cors",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "len": 9848,
+    "ct": "text/html; charset=utf-8",
+    "sec": true,
+    "no_cors": true
+   }
+  },
+  {
+   "name": "A_page /metrics == web/out/metrics.html 200 html sec-headers no-cors",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "len": 10098,
+    "ct": "text/html; charset=utf-8",
+    "sec": true,
+    "no_cors": true
+   }
+  },
+  {
+   "name": "A_page /logs == web/out/logs.html 200 html sec-headers no-cors",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "len": 9844,
+    "ct": "text/html; charset=utf-8",
+    "sec": true,
+    "no_cors": true
+   }
+  },
+  {
+   "name": "A_page /audit == web/out/audit.html 200 html sec-headers no-cors",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "len": 9846,
+    "ct": "text/html; charset=utf-8",
+    "sec": true,
+    "no_cors": true
+   }
+  },
+  {
+   "name": "A_page /bans == web/out/bans.html 200 html sec-headers no-cors",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "len": 9844,
+    "ct": "text/html; charset=utf-8",
+    "sec": true,
+    "no_cors": true
+   }
+  },
+  {
+   "name": "A_rsc dotted existing 200 exact file",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "len": 5526
+   }
+  },
+  {
+   "name": "A_rsc missing -> 404 non-SPA",
+   "ok": true,
+   "detail": {
+    "status": 404,
+    "len": 22
+   }
+  },
+  {
+   "name": "A_rsc direct tree file 200 exact",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "len": 318
+   }
+  },
+  {
+   "name": "A_static js 200 exact MIME javascript immutable cache",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "ct": "text/javascript; charset=utf-8",
+    "cache": "public, max-age=31536000, immutable"
+   }
+  },
+  {
+   "name": "A_HEAD / 200 no body",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "len": 0
+   }
+  },
+  {
+   "name": "A_api health 200 no CORS access-control headers",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "A_OPTIONS preflight not 200 and no CORS headers",
+   "ok": true,
+   "detail": {
+    "status": 405
+   }
+  },
+  {
+   "name": "A_unauth GET config 401",
+   "ok": true,
+   "detail": {
+    "status": 401
+   }
+  },
+  {
+   "name": "A_unauth DELETE config 401 no Allow",
+   "ok": true,
+   "detail": {
+    "status": 401,
+    "allow": null
+   }
+  },
+  {
+   "name": "A_unauth unknown api 401",
+   "ok": true,
+   "detail": {
+    "status": 401
+   }
+  },
+  {
+   "name": "A_authenticated no CSRF -> 403",
+   "ok": true,
+   "detail": {
+    "status": 403
+   }
+  },
+  {
+   "name": "A_auth+CSRF unsupported method -> 405 JSON+Allow",
+   "ok": true,
+   "detail": {
+    "status": 405,
+    "allow": "GET,HEAD,PATCH",
+    "ct": "application/json; charset=utf-8"
+   }
+  },
+  {
+   "name": "A_auth unknown api 404 JSON",
+   "ok": true,
+   "detail": {
+    "status": 404
+   }
+  },
+  {
+   "name": "A_public POST health -> 405 Allow GET",
+   "ok": true,
+   "detail": {
+    "status": 405,
+    "allow": "GET,HEAD"
+   }
+  },
+  {
+   "name": "A_startup record: version=0.1.0 + actual data_dir/static_dir + admin_bind/admin_port (no local_addr/cert on this event)",
+   "ok": true,
+   "detail": {
+    "module": "startup",
+    "level": "info",
+    "version": "0.1.0",
+    "data_dir": "D:\\proxy\\new\\docs\\reviews\\evidence\\t137-final-rc\\tmp\\A",
+    "static_dir": "D:\\proxy\\new\\web\\out",
+    "admin_bind": "127.0.0.1",
+    "admin_port": 9469
+   }
+  },
+  {
+   "name": "A_startup: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_startup: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_TLS record: configured_cert=false configured_key=false (generated self-signed)",
+   "ok": true,
+   "detail": {
+    "configured_cert": false,
+    "configured_key": false
+   }
+  },
+  {
+   "name": "A_tls: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_tls: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_listener record: local_addr=127.0.0.1:<admin_port>",
+   "ok": true,
+   "detail": {
+    "local_addr": "127.0.0.1:9469"
+   }
+  },
+  {
+   "name": "A_listener: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_listener: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_ready record: version=0.1.0 data_dir/static_dir admin_bind/admin_port/local_addr",
+   "ok": true,
+   "detail": {
+    "version": "0.1.0",
+    "data_dir": "D:\\proxy\\new\\docs\\reviews\\evidence\\t137-final-rc\\tmp\\A",
+    "static_dir": "D:\\proxy\\new\\web\\out",
+    "admin_bind": "127.0.0.1",
+    "admin_port": 9469,
+    "local_addr": "127.0.0.1:9469"
+   }
+  },
+  {
+   "name": "A_ready: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_ready: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_create main instance 201",
+   "ok": true,
+   "detail": {
+    "status": 201,
+    "code": null
+   }
+  },
+  {
+   "name": "A_start main instance 200 running",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "state": {
+     "connectedClients": 0,
+     "lastError": null,
+     "since": "2026-12-21T17:36:29.585Z",
+     "state": "running"
+    }
+   }
+  },
+  {
+   "name": "A_tunnel listener started record port=<tunnelPort> instanceId",
+   "ok": true,
+   "detail": {
+    "instanceId": "5d69ebd3-4906-4047-958a-3cc69b7ab8f7",
+    "port": 9883
+   }
+  },
+  {
+   "name": "A_tunnel_listener: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_tunnel_listener: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_tunnel authenticated record: instanceId/clientId/remote_ip=loopback/connected_clients=1",
+   "ok": true,
+   "detail": {
+    "instanceId": "5d69ebd3-4906-4047-958a-3cc69b7ab8f7",
+    "clientId": "a-main",
+    "remote_ip": "::ffff:127.0.0.1",
+    "connected_clients": 1
+   }
+  },
+  {
+   "name": "A_tunnel_authenticated: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_tunnel_authenticated: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_tunnel_added_pool: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_tunnel_added_pool: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_D01 proxy /ok 200 via real client (query+Authorization+Cookie markers sent)",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "body": "T137-TARGET-OK:GET:/ok"
+   }
+  },
+  {
+   "name": "A_target received Authorization/Cookie forwarded (proxy is not stripping)",
+   "ok": true,
+   "detail": {
+    "method": "GET",
+    "path": "/ok",
+    "query": "token=SECRET_QUERY_ABC&x=1",
+    "had_auth": true,
+    "had_cookie": true
+   }
+  },
+  {
+   "name": "A_D01 access record canonical: module=access method=GET path=/ok(no query) status=200 duration_ms/bytes/client_ip/blocked=false/aborted=false",
+   "ok": true,
+   "detail": {
+    "module": "access",
+    "level": "info",
+    "method": "GET",
+    "path": "/ok",
+    "status": 200,
+    "duration_ms": 19,
+    "bytes": 22,
+    "client_ip": "127.0.0.1",
+    "blocked": false,
+    "aborted": false
+   }
+  },
+  {
+   "name": "A_D01 access message: method/path(no query) placed inline and no query/token markers",
+   "ok": true,
+   "detail": {
+    "message": "proxy access method=GET path=/ok status=200 duration_ms=19 bytes=22 client_ip=127.0.0.1 blocked=false aborted=false"
+   }
+  },
+  {
+   "name": "A_access_ok: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_access_ok: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_PATCH ipWhitelist ['10.0.0.0/8'] 200 (no reconnect field)",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "A_ipWhitelist change keeps existing tunnel connected (connectedClients stays 1, no close_all log)",
+   "ok": true,
+   "detail": {
+    "connectedClients": 1,
+    "closed_logs": 0,
+    "closed0": 0
+   }
+  },
+  {
+   "name": "A_D01 proxy /blocked 403 whitelist deny (body 'Forbidden: IP not allowed')",
+   "ok": true,
+   "detail": {
+    "status": 403,
+    "body": "Forbidden: IP not allowed",
+    "elapsed": 0.009
+   }
+  },
+  {
+   "name": "A_D01 access blocked record: module=access method=GET path=/blocked status=403 blocked=true aborted=false bytes/client_ip/duration_ms",
+   "ok": true,
+   "detail": {
+    "module": "access",
+    "method": "GET",
+    "path": "/blocked",
+    "status": 403,
+    "duration_ms": 0,
+    "bytes": 25,
+    "client_ip": "127.0.0.1",
+    "blocked": true,
+    "aborted": false
+   }
+  },
+  {
+   "name": "A_D01 blocked access message inline fields",
+   "ok": true,
+   "detail": {
+    "message": "proxy access method=GET path=/blocked status=403 duration_ms=0 bytes=25 client_ip=127.0.0.1 blocked=true aborted=false"
+   }
+  },
+  {
+   "name": "A_access_blocked: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_access_blocked: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_PATCH ipWhitelist back to ['127.0.0.1'] 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "A_hot whitelist restore allows 127.0.0.1 again within <=2.5s (same client, no reconnect)",
+   "ok": true,
+   "detail": {
+    "elapsed_s": 0.025
+   }
+  },
+  {
+   "name": "A_auth login success record: module=auth level=info canonical message",
+   "ok": true,
+   "detail": {
+    "module": "auth",
+    "level": "info",
+    "message": "admin login success username=admin client_ip=127.0.0.1"
+   }
+  },
+  {
+   "name": "A_auth_login_success: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_auth_login_success: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_auth 5 wrong-password attempts from 127.0.0.2 -> 401x4 then 429 IP_BANNED (first ban stage triggers at failed_count=5)",
+   "ok": true,
+   "detail": {
+    "statuses": [
+     [
+      401,
+      "INVALID_CREDENTIALS"
+     ],
+     [
+      401,
+      "INVALID_CREDENTIALS"
+     ],
+     [
+      401,
+      "INVALID_CREDENTIALS"
+     ],
+     [
+      401,
+      "INVALID_CREDENTIALS"
+     ],
+     [
+      429,
+      "IP_BANNED"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "A_auth 6th attempt from banned 127.0.0.2 (even correct password) -> 429 IP_BANNED",
+   "ok": true,
+   "detail": {
+    "status": 429,
+    "code": "IP_BANNED"
+   }
+  },
+  {
+   "name": "A_auth login failed record: module=auth level=warn failed_count=5 triggered=true permanent=false client_ip=127.0.0.2",
+   "ok": true,
+   "detail": {
+    "message": "admin login failed username=admin client_ip=127.0.0.2 failed_count=5 remaining=5 triggered=true locked_until=2026-12-21T17:37:31.584Z permanent=false"
+   }
+  },
+  {
+   "name": "A_auth_login_failed: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_auth_login_failed: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_auth login blocked record: module=auth level=warn failed_count=5 permanent=false retry_after",
+   "ok": true,
+   "detail": {
+    "message": "admin login blocked username=admin client_ip=127.0.0.2 failed_count=5 locked_until=2026-12-21T17:37:31.584Z permanent=false retry_after=60"
+   }
+  },
+  {
+   "name": "A_auth_login_blocked: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_auth_login_blocked: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_auth secondary login (for logout) 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "A_auth logout 204",
+   "ok": true,
+   "detail": {
+    "status": 204
+   }
+  },
+  {
+   "name": "A_auth logout record: module=auth level=info",
+   "ok": true,
+   "detail": {
+    "module": "auth",
+    "level": "info",
+    "message": "admin logout username=admin client_ip=127.0.0.1"
+   }
+  },
+  {
+   "name": "A_auth_logout: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_auth_logout: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_logout session no longer valid (GET config 401)",
+   "ok": true,
+   "detail": {
+    "status": 401
+   }
+  },
+  {
+   "name": "A_PATCH logLevel=debug 200",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "effective": "debug"
+   }
+  },
+  {
+   "name": "A_debug-mode fresh login 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "A_D01 debug record: API level=debug module=auth message 'admin login attempt ...'",
+   "ok": true,
+   "detail": {
+    "level": "debug",
+    "message": "admin login attempt username=admin client_ip=127.0.0.1"
+   }
+  },
+  {
+   "name": "A_D01 debug record: stdout DEBUG line canonical",
+   "ok": true,
+   "detail": {
+    "stdout_has_DEBUG": true
+   }
+  },
+  {
+   "name": "A_D01 debug record: server.log JSONL row level=debug module=auth",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_D01 debug mode produces debug entries in API, server.log and stdout (counts > 0)",
+   "ok": true,
+   "detail": {
+    "api": 4,
+    "file": 4,
+    "stdout": 4
+   }
+  },
+  {
+   "name": "A_PATCH logLevel back to info 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "A_PATCH compressionLevel 15 200 (no reconnect)",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "A_inst_create_success: record has instanceId (level info, canonical message)",
+   "ok": true,
+   "detail": {
+    "instanceId": "5d69ebd3-4906-4047-958a-3cc69b7ab8f7",
+    "level": "info"
+   }
+  },
+  {
+   "name": "A_inst_create_success: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_inst_create_success: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_inst_start_success: record has instanceId (level info, canonical message)",
+   "ok": true,
+   "detail": {
+    "instanceId": "5d69ebd3-4906-4047-958a-3cc69b7ab8f7",
+    "level": "info"
+   }
+  },
+  {
+   "name": "A_inst_start_success: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_inst_start_success: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_inst_update_success: record has instanceId (level info, canonical message)",
+   "ok": true,
+   "detail": {
+    "instanceId": "5d69ebd3-4906-4047-958a-3cc69b7ab8f7",
+    "level": "info"
+   }
+  },
+  {
+   "name": "A_inst_update_success: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_inst_update_success: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_create temp instance 201",
+   "ok": true,
+   "detail": {
+    "status": 201
+   }
+  },
+  {
+   "name": "A_start temp instance 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "A_stop temp instance 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "A_delete temp instance 204",
+   "ok": true,
+   "detail": {
+    "status": 204
+   }
+  },
+  {
+   "name": "A_inst_stop_success: record has instanceId",
+   "ok": true,
+   "detail": {
+    "instanceId": "ad65825b-b9b3-46ed-8ce4-da6e65226a9c"
+   }
+  },
+  {
+   "name": "A_inst_stop_success: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_inst_stop_success: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_inst_delete_success: record has instanceId",
+   "ok": true,
+   "detail": {
+    "instanceId": "ad65825b-b9b3-46ed-8ce4-da6e65226a9c"
+   }
+  },
+  {
+   "name": "A_inst_delete_success: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_inst_delete_success: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_fail create duplicate name -> 409 NAME_CONFLICT",
+   "ok": true,
+   "detail": {
+    "status": 409,
+    "code": "NAME_CONFLICT"
+   }
+  },
+  {
+   "name": "A_F120-02 create failure log: errorCode=NAME_CONFLICT + field + safe static reason, no instanceId",
+   "ok": true,
+   "detail": {
+    "message": "instance event action=instance.create result=failure errorCode=NAME_CONFLICT field=name name=t137-a-main reason=name_conflict (instance name already exists)"
+   }
+  },
+  {
+   "name": "A_inst_create_failure: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_inst_create_failure: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_fail create invalid JSON -> 400 BAD_REQUEST",
+   "ok": true,
+   "detail": {
+    "status": 400,
+    "code": "BAD_REQUEST"
+   }
+  },
+  {
+   "name": "A_F120-02 create parse failure log: errorCode=BAD_REQUEST + field=parse + reason=bad_request",
+   "ok": true,
+   "detail": {
+    "message": "instance event action=instance.create result=failure errorCode=BAD_REQUEST field=parse name=- reason=bad_request (malformed or structurally invalid request body)"
+   }
+  },
+  {
+   "name": "A_inst_create_parse_failure: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_inst_create_parse_failure: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_fail update bad type -> validation error 422/400 with error.code",
+   "ok": true,
+   "detail": {
+    "status": 422,
+    "code": "VALIDATION_FAILED"
+   }
+  },
+  {
+   "name": "A_F120-02 update failure log: instanceId + errorCode + field + static safe reason (no stack/path/secret)",
+   "ok": true,
+   "detail": {
+    "message": "instance event action=instance.update result=failure errorCode=VALIDATION_FAILED field=proxyPort name=- reason=validation_failed (request validation error)"
+   }
+  },
+  {
+   "name": "A_inst_update_failure: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_inst_update_failure: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_fail delete running -> 409 INSTANCE_RUNNING",
+   "ok": true,
+   "detail": {
+    "status": 409,
+    "code": "INSTANCE_RUNNING"
+   }
+  },
+  {
+   "name": "A_F120-02 delete failure log: instanceId + errorCode=INSTANCE_RUNNING + field + reason=instance_running",
+   "ok": true,
+   "detail": {
+    "message": "instance event action=instance.delete result=failure errorCode=INSTANCE_RUNNING field=id name=- reason=instance_running (operation requires stopped instance)"
+   }
+  },
+  {
+   "name": "A_inst_delete_failure: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_inst_delete_failure: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_create portfail instance 201",
+   "ok": true,
+   "detail": {
+    "status": 201,
+    "code": null
+   }
+  },
+  {
+   "name": "A_fail start port occupied -> 409 PORT_IN_USE",
+   "ok": true,
+   "detail": {
+    "status": 409,
+    "code": "PORT_IN_USE",
+    "body": "{\"error\":{\"code\":\"PORT_IN_USE\",\"message\":\"实例端口绑定失败\",\"details\":[{\"field\":\"tunnelPort\",\"message\":\"端口 9952 已被占用或无法绑定\"}]}}"
+   }
+  },
+  {
+   "name": "A_F120-02 start PORT_IN_USE log: instanceId + errorCode=PORT_IN_USE + field=tunnelPort + name + static safe reason",
+   "ok": true,
+   "detail": {
+    "message": "instance event action=instance.start result=failure errorCode=PORT_IN_USE field=tunnelPort name=t137-a-portfail reason=port_in_use (listener bind failed or port occupied)"
+   }
+  },
+  {
+   "name": "A_inst_start_PORT_IN_USE_failure: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_inst_start_PORT_IN_USE_failure: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_start failure leaves instance stopped with non-empty lastError, desiredState stopped",
+   "ok": true,
+   "detail": {
+    "state": "stopped",
+    "lastError": "PORT_IN_USE: tunnelPort 端口 9952 绑定失败: 通常每个套接字地址(协议/网络地址/端口)只允许使用一次。 (os error 10048)"
+   }
+  },
+  {
+   "name": "A_delete failed-start (stopped) instance 204",
+   "ok": true,
+   "detail": {
+    "status": 204
+   }
+  },
+  {
+   "name": "A_fail stop unknown id -> 404 NOT_FOUND",
+   "ok": true,
+   "detail": {
+    "status": 404,
+    "code": "NOT_FOUND"
+   }
+  },
+  {
+   "name": "A_F120-02 stop failure log: instanceId + errorCode=NOT_FOUND + field=stop + reason=not_found",
+   "ok": true,
+   "detail": {
+    "message": "instance event action=instance.stop result=failure errorCode=NOT_FOUND field=stop name=- reason=not_found (instance does not exist)"
+   }
+  },
+  {
+   "name": "A_inst_stop_NOT_FOUND_failure: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_inst_stop_NOT_FOUND_failure: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_fail delete unknown id -> 404 NOT_FOUND",
+   "ok": true,
+   "detail": {
+    "status": 404
+   }
+  },
+  {
+   "name": "A_F120-02 delete unknown failure log: instanceId + errorCode=NOT_FOUND + reason=not_found",
+   "ok": true,
+   "detail": {
+    "message": "instance event action=instance.delete result=failure errorCode=NOT_FOUND field=delete name=- reason=not_found (instance does not exist)"
+   }
+  },
+  {
+   "name": "A_fail update unknown id -> 404 NOT_FOUND",
+   "ok": true,
+   "detail": {
+    "status": 404
+   }
+  },
+  {
+   "name": "A_F120-02 update unknown failure log: instanceId + errorCode=NOT_FOUND + reason=not_found",
+   "ok": true,
+   "detail": {
+    "message": "instance event action=instance.update result=failure errorCode=NOT_FOUND field=update name=- reason=not_found (instance does not exist)"
+   }
+  },
+  {
+   "name": "A_F120-02 failure log (create): safe static errorCode/field/reason without stack/paths/secrets",
+   "ok": true,
+   "detail": {
+    "message": "instance event action=instance.create result=failure errorCode=NAME_CONFLICT field=name name=t137-a-main reason=name_conflict (instance name already exists)"
+   }
+  },
+  {
+   "name": "A_F120-02 failure log (create-parse): safe static errorCode/field/reason without stack/paths/secrets",
+   "ok": true,
+   "detail": {
+    "message": "instance event action=instance.create result=failure errorCode=BAD_REQUEST field=parse name=- reason=bad_request (malformed or structurally invalid request body)"
+   }
+  },
+  {
+   "name": "A_F120-02 failure log (update): safe static errorCode/field/reason without stack/paths/secrets",
+   "ok": true,
+   "detail": {
+    "message": "instance event action=instance.update result=failure errorCode=VALIDATION_FAILED field=proxyPort name=- reason=validation_failed (request validation error)"
+   }
+  },
+  {
+   "name": "A_F120-02 failure log (delete): safe static errorCode/field/reason without stack/paths/secrets",
+   "ok": true,
+   "detail": {
+    "message": "instance event action=instance.delete result=failure errorCode=INSTANCE_RUNNING field=id name=- reason=instance_running (operation requires stopped instance)"
+   }
+  },
+  {
+   "name": "A_F120-02 failure log (start): safe static errorCode/field/reason without stack/paths/secrets",
+   "ok": true,
+   "detail": {
+    "message": "instance event action=instance.start result=failure errorCode=PORT_IN_USE field=tunnelPort name=t137-a-portfail reason=port_in_use (listener bind failed or port occupied)"
+   }
+  },
+  {
+   "name": "A_F120-02 failure log (stop): safe static errorCode/field/reason without stack/paths/secrets",
+   "ok": true,
+   "detail": {
+    "message": "instance event action=instance.stop result=failure errorCode=NOT_FOUND field=stop name=- reason=not_found (instance does not exist)"
+   }
+  },
+  {
+   "name": "A_F120-02 failure log (delete-404): safe static errorCode/field/reason without stack/paths/secrets",
+   "ok": true,
+   "detail": {
+    "message": "instance event action=instance.delete result=failure errorCode=NOT_FOUND field=delete name=- reason=not_found (instance does not exist)"
+   }
+  },
+  {
+   "name": "A_F120-02 failure log (update-404): safe static errorCode/field/reason without stack/paths/secrets",
+   "ok": true,
+   "detail": {
+    "message": "instance event action=instance.update result=failure errorCode=NOT_FOUND field=update name=- reason=not_found (instance does not exist)"
+   }
+  },
+  {
+   "name": "A_tunnel EOF disconnected record: instanceId/clientId/remote_ip/reason in (client disconnected|read error)/connected_clients=0",
+   "ok": true,
+   "detail": {
+    "instanceId": "5d69ebd3-4906-4047-958a-3cc69b7ab8f7",
+    "clientId": "a-main",
+    "remote_ip": "::ffff:127.0.0.1",
+    "reason": "read error",
+    "connected_clients": 0
+   }
+  },
+  {
+   "name": "A_tunnel_disconnected_eof: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_tunnel_disconnected_eof: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_PATCH tunnelToken (rotate) 200, new token, running/since unchanged",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "A_rotate: existing client process exits and connectedClients->0 within <=2.2s (old token rejected on retry)",
+   "ok": true,
+   "detail": {
+    "exit": 2,
+    "exit_elapsed": 1.011,
+    "total_elapsed_s": 1.159
+   }
+  },
+  {
+   "name": "A_tunnel rotate disconnected record: reason='closed by server', connected_clients=0",
+   "ok": true,
+   "detail": {
+    "instanceId": "5d69ebd3-4906-4047-958a-3cc69b7ab8f7",
+    "clientId": "a-rot",
+    "reason": "closed by server",
+    "connected_clients": 0
+   }
+  },
+  {
+   "name": "A_tunnel_disconnected_rotate: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_tunnel_disconnected_rotate: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_tunnel rejected record: warn, instanceId/remote_ip/reason='tunnel authentication failed', no clientId/connected_clients",
+   "ok": true,
+   "detail": {
+    "level": "warn",
+    "module": "tunnel",
+    "instanceId": "5d69ebd3-4906-4047-958a-3cc69b7ab8f7",
+    "remote_ip": "::ffff:127.0.0.1",
+    "reason": "tunnel authentication failed",
+    "clientId": null,
+    "connected_clients": null
+   }
+  },
+  {
+   "name": "A_tunnel_rejected: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_tunnel_rejected: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_wrong-token client exits non-zero quickly (tunnel auth rejected)",
+   "ok": true,
+   "detail": {
+    "exit": 2,
+    "elapsed_s": 0.041
+   }
+  },
+  {
+   "name": "A_rotated token new client serves /ok 200 (same instance still running)",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "A_rotated token new client proxy /ok 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "A_create second instance 201",
+   "ok": true,
+   "detail": {
+    "status": 201
+   }
+  },
+  {
+   "name": "A_start second instance 200 running",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "A_second instance proxy /ok 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "A_bans reload success record: module=auth info record_count=1 no reason",
+   "ok": true,
+   "detail": {
+    "module": "auth",
+    "level": "info",
+    "message": "bans.json 外部修改已热加载生效",
+    "record_count": 1,
+    "reason": null
+   }
+  },
+  {
+   "name": "A_bans_reload_ok: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_bans_reload_ok: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_audit bans.reload success: actor=system sourceIp=system target=bans detail.recordCount=1",
+   "ok": true,
+   "detail": {
+    "actor": "system",
+    "sourceIp": "system",
+    "detail": {
+     "changed": true,
+     "recordCount": 1
+    }
+   }
+  },
+  {
+   "name": "A_bans invalid record: module=auth warn reason non-empty, no record_count",
+   "ok": true,
+   "detail": {
+    "module": "auth",
+    "level": "warn",
+    "message": "bans.json 非法，保留最近有效状态且不覆盖坏文件",
+    "reason": "JSON 语法错误: key must be a string at line 1 column 2",
+    "record_count": null
+   }
+  },
+  {
+   "name": "A_bans_reload_invalid: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_bans_reload_invalid: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_audit bans.reload failure: actor=system target=bans detail.reason non-empty",
+   "ok": true,
+   "detail": {
+    "detail": {
+     "reason": "JSON 语法错误: key must be a string at line 1 column 2"
+    }
+   }
+  },
+  {
+   "name": "A_bans deleted record: module=auth info record_count=0 no reason",
+   "ok": true,
+   "detail": {
+    "module": "auth",
+    "level": "info",
+    "message": "bans.json 被删除，已清空记录并重建空文件",
+    "record_count": 0,
+    "reason": null
+   }
+  },
+  {
+   "name": "A_bans_deleted: stdout canonical module/message/fields line",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_bans_deleted: server.log JSONL projection == API projection",
+   "ok": true,
+   "detail": null
+  },
+  {
+   "name": "A_instances.json before shutdown: main+two desiredState running",
+   "ok": true,
+   "detail": [
+    {
+     "name": "t137-a-main",
+     "desiredState": "running"
+    },
+    {
+     "name": "t137-a-two",
+     "desiredState": "running"
+    }
+   ]
+  },
+  {
+   "name": "A_connectedClients before shutdown: a-new on main, a-two on two",
+   "ok": true,
+   "detail": {
+    "main": 1,
+    "two": 1
+   }
+  },
+  {
+   "name": "A_graceful CTRL_C_EVENT: server exit 0 within budget (<=15s)",
+   "ok": true,
+   "detail": {
+    "signal": {
+     "rc": 0,
+     "stdout": "GENERATE_CTRL_C ok=True err=0 target_pid=10776",
+     "stderr": ""
+    },
+    "exit": 0,
+    "elapsed_s": 1.613
+   }
+  },
+  {
+   "name": "A_graceful in-flight /slow response completes 200 after CTRL_C",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "body": "T137-TARGET-OK:GET:/slow",
+    "elapsed_s": 1.511
+   }
+  },
+  {
+   "name": "A_graceful: instances.json desiredState all stopped for main+two",
+   "ok": true,
+   "detail": [
+    {
+     "name": "t137-a-main",
+     "desiredState": "stopped"
+    },
+    {
+     "name": "t137-a-two",
+     "desiredState": "stopped"
+    }
+   ]
+  },
+  {
+   "name": "A_graceful: audit instance.stop success rows persisted for both instances",
+   "ok": true,
+   "detail": {
+    "stop_targets": [
+     "instance:5d69ebd3-4906-4047-958a-3cc69b7ab8f7",
+     "instance:8f8969e3-cc11-4d63-97b1-2d1e88112d29"
+    ],
+    "count": 2
+   }
+  },
+  {
+   "name": "A_graceful: admin/proxy/tunnel ports released (bindable)",
+   "ok": true,
+   "detail": {
+    "admin": true,
+    "main_proxy": true,
+    "main_tunnel": true,
+    "two_proxy": true,
+    "two_tunnel": true
+   }
+  },
+  {
+   "name": "A_graceful: server process gone (no residual)",
+   "ok": true,
+   "detail": {
+    "poll": 0
+   }
+  },
+  {
+   "name": "A_shutdown log record exists in server.log (module=startup 'httpx-server 已关闭')",
+   "ok": true,
+   "detail": {
+    "found": true
+   }
+  },
+  {
+   "name": "A_shutdown log fields: version=0.1.0 + data_dir/static_dir/admin_bind/admin_port/local_addr",
+   "ok": true,
+   "detail": {
+    "module": "startup",
+    "level": "info",
+    "version": "0.1.0",
+    "data_dir": "D:\\proxy\\new\\docs\\reviews\\evidence\\t137-final-rc\\tmp\\A",
+    "static_dir": "D:\\proxy\\new\\web\\out",
+    "admin_bind": "127.0.0.1",
+    "admin_port": 9469,
+    "local_addr": "127.0.0.1:9469"
+   }
+  },
+  {
+   "name": "A_shutdown log stdout canonical line with same fields",
+   "ok": true,
+   "detail": {
+    "fragment": " startup: httpx-server 已关闭 version=0.1.0 data_dir=D:\\proxy\\new\\docs\\reviews\\evidence\\t137-final-rc\\tmp\\A static_dir=D:\\proxy\\new\\web\\out admin_bind=127.0.0.1 admin_port=9469 local_addr=127.0.0.1:9469"
+   }
+  },
+  {
+   "name": "A_shutdown stdout has signal + parallel shutdown completion lines",
+   "ok": true,
+   "detail": {
+    "signal_line": true,
+    "parallel_line": true
+   }
+  },
+  {
+   "name": "A_shutdown JSONL has '收到退出信号，开始优雅关闭' (module=startup)",
+   "ok": true,
+   "detail": {
+    "rows": 1
+   }
+  },
+  {
+   "name": "A_three-channel: no secrets/markers in stdout,server.log,api.logs(before shutdown)",
+   "ok": true,
+   "detail": {
+    "hits": []
+   }
+  },
+  {
+   "name": "A_audit: no secrets/markers in audit.jsonl,api.audit(before shutdown)",
+   "ok": true,
+   "detail": {
+    "hits": []
+   }
+  },
+  {
+   "name": "A_stdout canonical modules only (no raw target names like 'httpx_server::bootstrap:' or 'INFO proxy: proxy access')",
+   "ok": true,
+   "detail": {
+    "raw_bootstrap_target": false,
+    "raw_proxy_access": false
+   }
+  },
+  {
+   "name": "B_admin login 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "B_D03 create instance with occupied tunnelPort 201",
+   "ok": true,
+   "detail": {
+    "status": 201,
+    "code": null
+   }
+  },
+  {
+   "name": "B_D03 start occupied -> 409 PORT_IN_USE",
+   "ok": true,
+   "detail": {
+    "status": 409,
+    "code": "PORT_IN_USE"
+   }
+  },
+  {
+   "name": "B_D03 exactly one instance.start failure audit event",
+   "ok": true,
+   "detail": {
+    "events": [
+     {
+      "action": "instance.start",
+      "actor": "admin",
+      "detail": {
+       "errorCode": "PORT_IN_USE",
+       "field": "tunnelPort",
+       "name": "qa-d03-fail-start",
+       "reason": "port_in_use (listener bind failed or port occupied)"
+      },
+      "id": 3,
+      "result": "failure",
+      "sourceIp": "127.0.0.1",
+      "target": "instance:0bd4d8f6-878c-4618-b2df-8f16914846d4",
+      "ts": "2026-12-21T17:36:41.612Z"
+     }
+    ]
+   }
+  },
+  {
+   "name": "B_D03 audit failure detail: errorCode=PORT_IN_USE field=tunnelPort name=qa-d03-fail-start + readable reason",
+   "ok": true,
+   "detail": {
+    "detail": {
+     "errorCode": "PORT_IN_USE",
+     "field": "tunnelPort",
+     "name": "qa-d03-fail-start",
+     "reason": "port_in_use (listener bind failed or port occupied)"
+    }
+   }
+  },
+  {
+   "name": "B_D03 audit failure serialization free of stack/paths/password",
+   "ok": true,
+   "detail": {
+    "hits": []
+   }
+  },
+  {
+   "name": "B_D03 audit.jsonl row matches: result=failure errorCode=PORT_IN_USE field=tunnelPort same reason",
+   "ok": true,
+   "detail": {
+    "file_detail": {
+     "errorCode": "PORT_IN_USE",
+     "field": "tunnelPort",
+     "name": "qa-d03-fail-start",
+     "reason": "port_in_use (listener bind failed or port occupied)"
+    }
+   }
+  },
+  {
+   "name": "B_D03 after release: retry start 200 running",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "B_D03 success audit detail is exactly {name}; failure audit kept",
+   "ok": true,
+   "detail": {
+    "events": [
+     {
+      "action": "instance.start",
+      "actor": "admin",
+      "detail": {
+       "name": "qa-d03-fail-start"
+      },
+      "id": 4,
+      "result": "success",
+      "sourceIp": "127.0.0.1",
+      "target": "instance:0bd4d8f6-878c-4618-b2df-8f16914846d4",
+      "ts": "2026-12-21T17:36:41.700Z"
+     },
+     {
+      "action": "instance.start",
+      "actor": "admin",
+      "detail": {
+       "errorCode": "PORT_IN_USE",
+       "field": "tunnelPort",
+       "name": "qa-d03-fail-start",
+       "reason": "port_in_use (listener bind failed or port occupied)"
+      },
+      "id": 3,
+      "result": "failure",
+      "sourceIp": "127.0.0.1",
+      "target": "instance:0bd4d8f6-878c-4618-b2df-8f16914846d4",
+      "ts": "2026-12-21T17:36:41.612Z"
+     }
+    ]
+   }
+  },
+  {
+   "name": "B_D03 stop 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "B_D03 stop success audit detail exactly {name}",
+   "ok": true,
+   "detail": {
+    "events": [
+     {
+      "action": "instance.stop",
+      "actor": "admin",
+      "detail": {
+       "name": "qa-d03-fail-start"
+      },
+      "id": 5,
+      "result": "success",
+      "sourceIp": "127.0.0.1",
+      "target": "instance:0bd4d8f6-878c-4618-b2df-8f16914846d4",
+      "ts": "2026-12-21T17:36:41.771Z"
+     }
+    ]
+   }
+  },
+  {
+   "name": "B_D03 delete 204",
+   "ok": true,
+   "detail": {
+    "status": 204
+   }
+  },
+  {
+   "name": "B_D02 create main instance 201",
+   "ok": true,
+   "detail": {
+    "status": 201
+   }
+  },
+  {
+   "name": "B_D02 start 200 running",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "B_D02 PATCH tunnelToken 200 new token, state running/since unchanged",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "state": "running"
+   }
+  },
+  {
+   "name": "B_D02 old client disconnected by PATCH tunnelToken <=2.2s",
+   "ok": true,
+   "detail": {
+    "exit": 2,
+    "elapsed_s": 1.073
+   }
+  },
+  {
+   "name": "B_D02 PATCH tunnelToken produces exactly two audit events: instance.update then instance.token.rotate",
+   "ok": true,
+   "detail": {
+    "events": [
+     {
+      "id": 9,
+      "action": "instance.update",
+      "detail": {
+       "changedFields": [
+        "tunnelToken"
+       ],
+       "tunnelToken": "changed"
+      }
+     },
+     {
+      "id": 10,
+      "action": "instance.token.rotate",
+      "detail": {
+       "rotated": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "B_D02 update first: detail.changedFields == ['tunnelToken'] (no token value)",
+   "ok": true,
+   "detail": {
+    "detail": {
+     "changedFields": [
+      "tunnelToken"
+     ],
+     "tunnelToken": "changed"
+    }
+   }
+  },
+  {
+   "name": "B_D02 rotate second: detail.rotated is True (no token value)",
+   "ok": true,
+   "detail": {
+    "detail": {
+     "rotated": true
+    }
+   }
+  },
+  {
+   "name": "B_D02 audit ordering by id: update.id < rotate.id",
+   "ok": true,
+   "detail": {
+    "update_id": 9,
+    "rotate_id": 10
+   }
+  },
+  {
+   "name": "B_D02 audit API JSON + audit.jsonl contain NO plaintext old/new token",
+   "ok": true,
+   "detail": {
+    "old_in_api": false,
+    "new_in_api": false,
+    "old_in_file": false,
+    "new_in_file": false
+   }
+  },
+  {
+   "name": "B_D02 logs API/stdout/server.log contain NO plaintext old/new token",
+   "ok": true,
+   "detail": {
+    "new_in_api_logs": false
+   }
+  },
+  {
+   "name": "B_D02 old token rejected after PATCH (client exits non-zero)",
+   "ok": true,
+   "detail": {
+    "exit": 2,
+    "elapsed_s": 0.041
+   }
+  },
+  {
+   "name": "B_D02 new token works: real client connected + proxy /ok 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "B_D02 explicit POST token/rotate 200 new token != old",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "B_D02 explicit rotate: old client exits and connectedClients->0 <=2.2s",
+   "ok": true,
+   "detail": {
+    "exit": 2,
+    "elapsed_s": 1.098
+   }
+  },
+  {
+   "name": "B_D02 explicit rotate adds exactly ONE audit event: instance.token.rotate rotated:true (no update)",
+   "ok": true,
+   "detail": {
+    "events": [
+     {
+      "id": 11,
+      "action": "instance.token.rotate",
+      "detail": {
+       "rotated": true
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "B_D02 explicit rotate: audit API + audit.jsonl contain NO plaintext rotated token",
+   "ok": true,
+   "detail": {
+    "in_audit_api": false,
+    "in_audit_file": false
+   }
+  },
+  {
+   "name": "B_D04 /api/logs limit=500 non-empty",
+   "ok": true,
+   "detail": {
+    "count": 38
+   }
+  },
+  {
+   "name": "B_D04 logs [ts,ts] closed interval includes the boundary entry; all returned ts==T",
+   "ok": true,
+   "detail": {
+    "ts": "2026-12-21T17:36:44.768Z",
+    "returned": 2
+   }
+  },
+  {
+   "name": "B_D04 logs closed windows [ts-1ms,ts]/[ts,ts+1ms]/[ts-1ms,ts+1ms] include boundary and contain nothing outside",
+   "ok": true,
+   "detail": {
+    "2026-12-21T17:36:44.767Z..2026-12-21T17:36:44.768Z": {
+     "n": 2,
+     "ok": true
+    },
+    "2026-12-21T17:36:44.768Z..2026-12-21T17:36:44.769Z": {
+     "n": 2,
+     "ok": true
+    },
+    "2026-12-21T17:36:44.767Z..2026-12-21T17:36:44.769Z": {
+     "n": 2,
+     "ok": true
+    }
+   }
+  },
+  {
+   "name": "B_D04 logs ts-1ms and ts+1ms single-ms windows exclude the ts entry",
+   "ok": true,
+   "detail": {
+    "after_n": 0,
+    "before_n": 0
+   }
+  },
+  {
+   "name": "B_D04 logs single-sided from=T includes + >=T; to=T includes + <=T",
+   "ok": true,
+   "detail": {
+    "from_n": 2,
+    "to_n": 38
+   }
+  },
+  {
+   "name": "B_D04 logs future from and far-past to windows are empty",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "name": "B_D04 logs wide closed window returns all logs in identical descending order",
+   "ok": true,
+   "detail": {
+    "wide_n": 38,
+    "all_n": 38
+   }
+  },
+  {
+   "name": "B_D04 logs wide window + limit=2 keeps descending top-2",
+   "ok": true,
+   "detail": {
+    "n": 2
+   }
+  },
+  {
+   "name": "B_D04 /api/audit limit=500 non-empty",
+   "ok": true,
+   "detail": {
+    "count": 11
+   }
+  },
+  {
+   "name": "B_D04 audit [ts,ts] closed interval includes boundary event; all ts==T",
+   "ok": true,
+   "detail": {
+    "ts": "2026-12-21T17:36:43.605Z",
+    "id": 11,
+    "returned": 1
+   }
+  },
+  {
+   "name": "B_D04 audit closed windows include boundary and contain nothing outside",
+   "ok": true,
+   "detail": {
+    "2026-12-21T17:36:43.604Z..2026-12-21T17:36:43.605Z": {
+     "n": 1,
+     "ok": true
+    },
+    "2026-12-21T17:36:43.605Z..2026-12-21T17:36:43.606Z": {
+     "n": 1,
+     "ok": true
+    },
+    "2026-12-21T17:36:43.604Z..2026-12-21T17:36:43.606Z": {
+     "n": 1,
+     "ok": true
+    }
+   }
+  },
+  {
+   "name": "B_D04 audit ts-1ms and ts+1ms single-ms windows exclude the ts entry",
+   "ok": true,
+   "detail": {
+    "after_n": 0,
+    "before_n": 0
+   }
+  },
+  {
+   "name": "B_D04 audit single-sided from=T/to=T inclusive",
+   "ok": true,
+   "detail": {
+    "from_n": 1,
+    "to_n": 11
+   }
+  },
+  {
+   "name": "B_D04 audit future from and far-past to windows are empty",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "name": "B_D04 audit closed window + limit=2/cursor keeps descending order and paging (ids[:2], ids[2:4])",
+   "ok": true,
+   "detail": {
+    "p1": [
+     11,
+     10
+    ],
+    "p2": [
+     9,
+     8
+    ],
+    "all": [
+     11,
+     10,
+     9,
+     8
+    ]
+   }
+  },
+  {
+   "name": "B_D04 invalid from/to still 422 VALIDATION_FAILED on logs/audit",
+   "ok": true,
+   "detail": {
+    "logs": 422,
+    "audit": 422
+   }
+  },
+  {
+   "name": "B_D05 PATCH metricsIntervalSeconds=1 -> values/effective 1",
+   "ok": true,
+   "detail": {
+    "values": 1,
+    "effective": 1
+   }
+  },
+  {
+   "name": "B_D05 1s interval reported in snapshot within <=2s",
+   "ok": true,
+   "detail": {
+    "reported_s": 0.06
+   }
+  },
+  {
+   "name": "B_D05 1s cadence: 3 distinct ts values with 1<=step<=2s",
+   "ok": true,
+   "detail": {
+    "ts": [
+     1797874605,
+     1797874606,
+     1797874607
+    ],
+    "steps": [
+     1,
+     1
+    ]
+   }
+  },
+  {
+   "name": "B_D05 PATCH metricsIntervalSeconds=3 -> values/effective 3",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "name": "B_D05 1->3: snapshot intervalSeconds=3 within <=2s",
+   "ok": true,
+   "detail": {
+    "reported_s": 0.061
+   }
+  },
+  {
+   "name": "B_D05 1->3: next tick follows new ~3s cadence (2.4s..4.6s)",
+   "ok": true,
+   "detail": {
+    "next_tick_s": 2.987,
+    "interval_after_tick": 3
+   }
+  },
+  {
+   "name": "B_D05 3->1: snapshot intervalSeconds=1 within <=2s",
+   "ok": true,
+   "detail": {
+    "reported_s": 0.032
+   }
+  },
+  {
+   "name": "B_D05 3->1: next tick follows new ~1s cadence (0.5s..2.5s)",
+   "ok": true,
+   "detail": {
+    "next_tick_s": 0.982
+   }
+  },
+  {
+   "name": "B_D05 proxy traffic accounted in totals.http.requests before disable (>=3)",
+   "ok": true,
+   "detail": {
+    "http_requests": 4,
+    "totals_keys": [
+     "duration.sse.count",
+     "duration.sse.sumMs",
+     "duration.targetSse.count",
+     "duration.targetSse.sumMs",
+     "errors",
+     "http.blocked",
+     "http.requestBytes",
+     "http.requests",
+     "http.responseBytes",
+     "latency.server.count",
+     "latency.server.sumMs",
+     "latency.target.count"
+    ]
+   }
+  },
+  {
+   "name": "B_D05 metricsEnabled=false -> reduced {enabled:false, ts} snapshot within <=2s",
+   "ok": true,
+   "detail": {
+    "disable_s": 0.01
+   }
+  },
+  {
+   "name": "B_D05 metricsEnabled=true -> full snapshot with intervalSeconds=1 within <=2s and counters preserved (http.requests unchanged)",
+   "ok": true,
+   "detail": {
+    "enable_s": 0.009,
+    "before": 4,
+    "after": 4,
+    "intervalSeconds": 1
+   }
+  },
+  {
+   "name": "B_three-channel: no secrets/markers in stdout,server.log,api.logs",
+   "ok": true,
+   "detail": {
+    "hits": []
+   }
+  },
+  {
+   "name": "B_audit: no secrets/markers in audit.jsonl,api.audit",
+   "ok": true,
+   "detail": {
+    "hits": []
+   }
+  },
+  {
+   "name": "C_admin login 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "C_QA-PROXY-02 create plaintext-probe instance 201",
+   "ok": true,
+   "detail": {
+    "status": 201,
+    "code": null
+   }
+  },
+  {
+   "name": "C_QA-PROXY-02 start plaintext instance 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "C_QA-PROXY-02 https->silent plaintext: 502 BAD_GATEWAY (not 504) with ~1000ms budget",
+   "ok": true,
+   "detail": {
+    "status": 502,
+    "code": "BAD_GATEWAY",
+    "elapsed_s": 1.035,
+    "body": "{\"error\":{\"code\":\"BAD_GATEWAY\",\"message\":\"目标服务 TLS 握手失败\"}}"
+   }
+  },
+  {
+   "name": "C_QA-PROXY-02 plaintext target received 0 HTTP requests but observed TLS ClientHello bytes; instance still running/connected",
+   "ok": true,
+   "detail": {
+    "plain_state": {
+     "accepts": 1,
+     "bytes": 298,
+     "http_requests": 0
+    },
+    "view": {
+     "connectedClients": 1,
+     "lastError": null,
+     "since": "2026-12-21T17:36:57.784Z",
+     "state": "running"
+    }
+   }
+  },
+  {
+   "name": "C_QA-PROXY-02 stop plaintext instance 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "C_QA-PROXY-02 create refused instance 201",
+   "ok": true,
+   "detail": {
+    "status": 201
+   }
+  },
+  {
+   "name": "C_QA-PROXY-02 start refused instance 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "C_QA-PROXY-02 TCP refused: 502 BAD_GATEWAY quickly (before large connect budget)",
+   "ok": true,
+   "detail": {
+    "status": 502,
+    "code": "BAD_GATEWAY",
+    "elapsed_s": 2.066
+   }
+  },
+  {
+   "name": "C_QA-PROXY-02 stop refused instance 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "C_QA-PROXY-02 create blackhole instance 201",
+   "ok": true,
+   "detail": {
+    "status": 201,
+    "code": null
+   }
+  },
+  {
+   "name": "C_QA-PROXY-02 start blackhole instance 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "C_QA-PROXY-02 TCP blackhole 192.0.2.1:81 with 500ms connect timeout -> 504 GATEWAY_TIMEOUT ~0.5s",
+   "ok": true,
+   "detail": {
+    "status": 504,
+    "code": "GATEWAY_TIMEOUT",
+    "elapsed_s": 0.564
+   }
+  },
+  {
+   "name": "C_QA-PROXY-02 blackhole client still alive after 504/502",
+   "ok": true,
+   "detail": {
+    "poll": null
+   }
+  },
+  {
+   "name": "C_QA-PROXY-02 stop blackhole instance 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 create hot instance 201",
+   "ok": true,
+   "detail": {
+    "status": 201,
+    "code": null
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 start 200 running",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 running: desiredState running, token unchanged",
+   "ok": true,
+   "detail": {
+    "desiredState": "running"
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 strict self-signed target: same clients get 502 BAD_GATEWAY and stay connected (2)",
+   "ok": true,
+   "detail": {
+    "status": 502,
+    "code": "BAD_GATEWAY",
+    "elapsed_s": 0.031
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [targetTlsInsecure] PATCH 200: token/since/desiredState unchanged, state running",
+   "ok": true,
+   "detail": {
+    "label": "targetTlsInsecure",
+    "changedFields": {
+     "changedFields": [
+      "targetTlsInsecure"
+     ]
+    }
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [targetTlsInsecure] immediately closes existing tunnel clients (connectedClients==0 right after PATCH)",
+   "ok": true,
+   "detail": {
+    "label": "targetTlsInsecure",
+    "immediate_connected": 0
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [targetTlsInsecure] both existing client processes auto-reconnect within <=2.2s; state/since/token unchanged",
+   "ok": true,
+   "detail": {
+    "label": "targetTlsInsecure",
+    "reconnect_s": 1.19,
+    "clients_alive": true
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [targetTlsInsecure] audit: exactly one instance.update success with changedFields=['targetTlsInsecure']",
+   "ok": true,
+   "detail": {
+    "label": "targetTlsInsecure",
+    "events": [
+     [
+      "instance.update",
+      {
+       "changedFields": [
+        "targetTlsInsecure"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [targetTlsInsecure] exactly one close_all_clients log per trigger",
+   "ok": true,
+   "detail": {
+    "label": "targetTlsInsecure",
+    "closed_before": 3,
+    "closed_now": 4
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 same existing client after targetTlsInsecure=true -> 200 SELF-SIGNED-OK-0123456789",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "body": "SELF-SIGNED-OK-0123456789",
+    "request_s": 0.033
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [compressionLevel] PATCH 200: running/since/token/desiredState unchanged, connectedClients still 2",
+   "ok": true,
+   "detail": {
+    "label": "compressionLevel",
+    "status": {
+     "connectedClients": 2,
+     "lastError": null,
+     "since": "2026-12-21T17:37:02.652Z",
+     "state": "running"
+    }
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [compressionLevel] NO disconnect: connectedClients stays 2 across 5 samples (~0.3s)",
+   "ok": true,
+   "detail": {
+    "label": "compressionLevel",
+    "samples": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [compressionLevel] no close_all_clients log",
+   "ok": true,
+   "detail": {
+    "label": "compressionLevel"
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [compressionLevel] audit: exactly one instance.update changedFields=['compressionLevel']",
+   "ok": true,
+   "detail": {
+    "label": "compressionLevel",
+    "events": [
+     [
+      "instance.update",
+      {
+       "changedFields": [
+        "compressionLevel"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [compressionLevel] both client processes still alive",
+   "ok": true,
+   "detail": {
+    "label": "compressionLevel"
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [heartbeatIntervalSeconds] PATCH 200: running/since/token/desiredState unchanged, connectedClients still 2",
+   "ok": true,
+   "detail": {
+    "label": "heartbeatIntervalSeconds",
+    "status": {
+     "connectedClients": 2,
+     "lastError": null,
+     "since": "2026-12-21T17:37:02.652Z",
+     "state": "running"
+    }
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [heartbeatIntervalSeconds] NO disconnect: connectedClients stays 2 across 5 samples (~0.3s)",
+   "ok": true,
+   "detail": {
+    "label": "heartbeatIntervalSeconds",
+    "samples": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [heartbeatIntervalSeconds] no close_all_clients log",
+   "ok": true,
+   "detail": {
+    "label": "heartbeatIntervalSeconds"
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [heartbeatIntervalSeconds] audit: exactly one instance.update changedFields=['heartbeatIntervalSeconds']",
+   "ok": true,
+   "detail": {
+    "label": "heartbeatIntervalSeconds",
+    "events": [
+     [
+      "instance.update",
+      {
+       "changedFields": [
+        "heartbeatIntervalSeconds"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [heartbeatIntervalSeconds] both client processes still alive",
+   "ok": true,
+   "detail": {
+    "label": "heartbeatIntervalSeconds"
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [ipWhitelist] PATCH 200: running/since/token/desiredState unchanged, connectedClients still 2",
+   "ok": true,
+   "detail": {
+    "label": "ipWhitelist",
+    "status": {
+     "connectedClients": 2,
+     "lastError": null,
+     "since": "2026-12-21T17:37:02.652Z",
+     "state": "running"
+    }
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [ipWhitelist] NO disconnect: connectedClients stays 2 across 5 samples (~0.3s)",
+   "ok": true,
+   "detail": {
+    "label": "ipWhitelist",
+    "samples": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [ipWhitelist] no close_all_clients log",
+   "ok": true,
+   "detail": {
+    "label": "ipWhitelist"
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [ipWhitelist] audit: exactly one instance.update changedFields=['ipWhitelist']",
+   "ok": true,
+   "detail": {
+    "label": "ipWhitelist",
+    "events": [
+     [
+      "instance.update",
+      {
+       "changedFields": [
+        "ipWhitelist"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [ipWhitelist] both client processes still alive",
+   "ok": true,
+   "detail": {
+    "label": "ipWhitelist"
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [maxConcurrentRequests] PATCH 200: running/since/token/desiredState unchanged, connectedClients still 2",
+   "ok": true,
+   "detail": {
+    "label": "maxConcurrentRequests",
+    "status": {
+     "connectedClients": 2,
+     "lastError": null,
+     "since": "2026-12-21T17:37:02.652Z",
+     "state": "running"
+    }
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [maxConcurrentRequests] NO disconnect: connectedClients stays 2 across 5 samples (~0.3s)",
+   "ok": true,
+   "detail": {
+    "label": "maxConcurrentRequests",
+    "samples": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [maxConcurrentRequests] no close_all_clients log",
+   "ok": true,
+   "detail": {
+    "label": "maxConcurrentRequests"
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [maxConcurrentRequests] audit: exactly one instance.update changedFields=['maxConcurrentRequests']",
+   "ok": true,
+   "detail": {
+    "label": "maxConcurrentRequests",
+    "events": [
+     [
+      "instance.update",
+      {
+       "changedFields": [
+        "maxConcurrentRequests"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [maxConcurrentRequests] both client processes still alive",
+   "ok": true,
+   "detail": {
+    "label": "maxConcurrentRequests"
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [name] PATCH 200: running/since/token/desiredState unchanged, connectedClients still 2",
+   "ok": true,
+   "detail": {
+    "label": "name",
+    "status": {
+     "connectedClients": 2,
+     "lastError": null,
+     "since": "2026-12-21T17:37:02.652Z",
+     "state": "running"
+    }
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [name] NO disconnect: connectedClients stays 2 across 5 samples (~0.3s)",
+   "ok": true,
+   "detail": {
+    "label": "name",
+    "samples": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [name] no close_all_clients log",
+   "ok": true,
+   "detail": {
+    "label": "name"
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [name] audit: exactly one instance.update changedFields=['name']",
+   "ok": true,
+   "detail": {
+    "label": "name",
+    "events": [
+     [
+      "instance.update",
+      {
+       "changedFields": [
+        "name"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [name] both client processes still alive",
+   "ok": true,
+   "detail": {
+    "label": "name"
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 non-reconnect fields (compressionLevel/heartbeatIntervalSeconds/ipWhitelist/maxConcurrentRequests/name) do NOT disconnect existing clients",
+   "ok": true,
+   "detail": {
+    "fields": [
+     "compressionLevel",
+     "heartbeatIntervalSeconds",
+     "ipWhitelist",
+     "maxConcurrentRequests",
+     "name"
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [no-op-targetTlsInsecure] PATCH 200: running/since/token/desiredState unchanged, connectedClients still 2",
+   "ok": true,
+   "detail": {
+    "label": "no-op-targetTlsInsecure",
+    "status": {
+     "connectedClients": 2,
+     "lastError": null,
+     "since": "2026-12-21T17:37:02.652Z",
+     "state": "running"
+    }
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [no-op-targetTlsInsecure] NO disconnect: connectedClients stays 2 across 5 samples (~0.3s)",
+   "ok": true,
+   "detail": {
+    "label": "no-op-targetTlsInsecure",
+    "samples": [
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [no-op-targetTlsInsecure] no close_all_clients log",
+   "ok": true,
+   "detail": {
+    "label": "no-op-targetTlsInsecure"
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [no-op-targetTlsInsecure] no-op PATCH emits no audit",
+   "ok": true,
+   "detail": {
+    "label": "no-op-targetTlsInsecure",
+    "events": []
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 negative [no-op-targetTlsInsecure] both client processes still alive",
+   "ok": true,
+   "detail": {
+    "label": "no-op-targetTlsInsecure"
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 after negatives+noop: same clients still serve /ok 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [targetResponseHeaderTimeoutMs] PATCH 200: token/since/desiredState unchanged, state running",
+   "ok": true,
+   "detail": {
+    "label": "targetResponseHeaderTimeoutMs",
+    "changedFields": {
+     "changedFields": [
+      "targetResponseHeaderTimeoutMs"
+     ]
+    }
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [targetResponseHeaderTimeoutMs] immediately closes existing tunnel clients (connectedClients==0 right after PATCH)",
+   "ok": true,
+   "detail": {
+    "label": "targetResponseHeaderTimeoutMs",
+    "immediate_connected": 0
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [targetResponseHeaderTimeoutMs] both existing client processes auto-reconnect within <=2.2s; state/since/token unchanged",
+   "ok": true,
+   "detail": {
+    "label": "targetResponseHeaderTimeoutMs",
+    "reconnect_s": 1.276,
+    "clients_alive": true
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [targetResponseHeaderTimeoutMs] audit: exactly one instance.update success with changedFields=['targetResponseHeaderTimeoutMs']",
+   "ok": true,
+   "detail": {
+    "label": "targetResponseHeaderTimeoutMs",
+    "events": [
+     [
+      "instance.update",
+      {
+       "changedFields": [
+        "targetResponseHeaderTimeoutMs"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [targetResponseHeaderTimeoutMs] exactly one close_all_clients log per trigger",
+   "ok": true,
+   "detail": {
+    "label": "targetResponseHeaderTimeoutMs",
+    "closed_before": 4,
+    "closed_now": 5
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 targetResponseHeaderTimeoutMs 5000->300: same existing client /hang-headers -> 504 GATEWAY_TIMEOUT in 0.2..2.0s (new AUTH_OK, not old 5s)",
+   "ok": true,
+   "detail": {
+    "status": 504,
+    "code": "GATEWAY_TIMEOUT",
+    "elapsed_s": 0.355
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [maxRequestBodyBytes-up] PATCH 200: token/since/desiredState unchanged, state running",
+   "ok": true,
+   "detail": {
+    "label": "maxRequestBodyBytes-up",
+    "changedFields": {
+     "changedFields": [
+      "maxRequestBodyBytes"
+     ]
+    }
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [maxRequestBodyBytes-up] immediately closes existing tunnel clients (connectedClients==0 right after PATCH)",
+   "ok": true,
+   "detail": {
+    "label": "maxRequestBodyBytes-up",
+    "immediate_connected": 0
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [maxRequestBodyBytes-up] both existing client processes auto-reconnect within <=2.2s; state/since/token unchanged",
+   "ok": true,
+   "detail": {
+    "label": "maxRequestBodyBytes-up",
+    "reconnect_s": 1.201,
+    "clients_alive": true
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [maxRequestBodyBytes-up] audit: exactly one instance.update success with changedFields=['maxRequestBodyBytes']",
+   "ok": true,
+   "detail": {
+    "label": "maxRequestBodyBytes-up",
+    "events": [
+     [
+      "instance.update",
+      {
+       "changedFields": [
+        "maxRequestBodyBytes"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [maxRequestBodyBytes-up] exactly one close_all_clients log per trigger",
+   "ok": true,
+   "detail": {
+    "label": "maxRequestBodyBytes-up",
+    "closed_before": 5,
+    "closed_now": 6
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 maxRequestBodyBytes 1024->4096: same existing client POST 3000B -> 200 len=3000",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "body": "{\"len\": 3000}",
+    "elapsed_s": 0.052
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [maxRequestBodyBytes-down] PATCH 200: token/since/desiredState unchanged, state running",
+   "ok": true,
+   "detail": {
+    "label": "maxRequestBodyBytes-down",
+    "changedFields": {
+     "changedFields": [
+      "maxRequestBodyBytes"
+     ]
+    }
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [maxRequestBodyBytes-down] immediately closes existing tunnel clients (connectedClients==0 right after PATCH)",
+   "ok": true,
+   "detail": {
+    "label": "maxRequestBodyBytes-down",
+    "immediate_connected": 0
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [maxRequestBodyBytes-down] both existing client processes auto-reconnect within <=2.2s; state/since/token unchanged",
+   "ok": true,
+   "detail": {
+    "label": "maxRequestBodyBytes-down",
+    "reconnect_s": 1.119,
+    "clients_alive": true
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [maxRequestBodyBytes-down] audit: exactly one instance.update success with changedFields=['maxRequestBodyBytes']",
+   "ok": true,
+   "detail": {
+    "label": "maxRequestBodyBytes-down",
+    "events": [
+     [
+      "instance.update",
+      {
+       "changedFields": [
+        "maxRequestBodyBytes"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [maxRequestBodyBytes-down] exactly one close_all_clients log per trigger",
+   "ok": true,
+   "detail": {
+    "label": "maxRequestBodyBytes-down",
+    "closed_before": 6,
+    "closed_now": 7
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 maxRequestBodyBytes 4096->1024: same existing client POST 1025B -> 413 PAYLOAD_TOO_LARGE",
+   "ok": true,
+   "detail": {
+    "status": 413,
+    "code": "PAYLOAD_TOO_LARGE"
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [targetConnectTimeoutMs-mixed] PATCH 200: token/since/desiredState unchanged, state running",
+   "ok": true,
+   "detail": {
+    "label": "targetConnectTimeoutMs-mixed",
+    "changedFields": {
+     "changedFields": [
+      "compressionLevel",
+      "targetConnectTimeoutMs"
+     ]
+    }
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [targetConnectTimeoutMs-mixed] immediately closes existing tunnel clients (connectedClients==0 right after PATCH)",
+   "ok": true,
+   "detail": {
+    "label": "targetConnectTimeoutMs-mixed",
+    "immediate_connected": 0
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [targetConnectTimeoutMs-mixed] both existing client processes auto-reconnect within <=2.2s; state/since/token unchanged",
+   "ok": true,
+   "detail": {
+    "label": "targetConnectTimeoutMs-mixed",
+    "reconnect_s": 1.147,
+    "clients_alive": true
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [targetConnectTimeoutMs-mixed] audit: exactly one instance.update success with changedFields=['compressionLevel', 'targetConnectTimeoutMs']",
+   "ok": true,
+   "detail": {
+    "label": "targetConnectTimeoutMs-mixed",
+    "events": [
+     [
+      "instance.update",
+      {
+       "changedFields": [
+        "compressionLevel",
+        "targetConnectTimeoutMs"
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 trigger [targetConnectTimeoutMs-mixed] exactly one close_all_clients log per trigger",
+   "ok": true,
+   "detail": {
+    "label": "targetConnectTimeoutMs-mixed",
+    "closed_before": 7,
+    "closed_now": 8
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 targetConnectTimeoutMs 1000->1500 (+compressionLevel) reconnect; same existing client /ok 200",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 final invariants: state running, since unchanged, desired running, token unchanged, 2 clients connected",
+   "ok": true,
+   "detail": {
+    "status": {
+     "connectedClients": 2,
+     "lastError": null,
+     "since": "2026-12-21T17:37:02.652Z",
+     "state": "running"
+    },
+    "since0": "2026-12-21T17:37:02.652Z"
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 final audit: 0 token.rotate, exactly 10 instance.update (5 triggers + 5 negatives, no-op none)",
+   "ok": true,
+   "detail": {
+    "rotate": 0,
+    "updates": 10
+   }
+  },
+  {
+   "name": "C_QA-PROXY-01 final close_all_clients logs: exactly 5 new (one per trigger)",
+   "ok": true,
+   "detail": {
+    "closed_base": 3,
+    "closed_now": 8
+   }
+  },
+  {
+   "name": "C_whole ipWhitelist -> [] 200 (hot, no reconnect)",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "C_whole IPv4 127.0.0.1 HTTPS proxy -> 200 (real release server/client)",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "elapsed_s": 0.044,
+    "error": null
+   }
+  },
+  {
+   "name": "C_whole IPv6 ::1 HTTPS proxy -> 200 (real release server/client)",
+   "ok": true,
+   "detail": {
+    "status": 200,
+    "elapsed_s": 0.019,
+    "error": null
+   }
+  },
+  {
+   "name": "C_whole IPv6 access log record: module=access client_ip=::1 status=200 blocked=false",
+   "ok": true,
+   "detail": {
+    "client_ip": "::1",
+    "status": 200,
+    "blocked": false
+   }
+  },
+  {
+   "name": "C_whole POST token/rotate 200 (new token)",
+   "ok": true,
+   "detail": {
+    "status": 200
+   }
+  },
+  {
+   "name": "C_whole rotate: both existing clients exit and connectedClients->0 within <=2.2s (instance stays running, same since)",
+   "ok": true,
+   "detail": {
+    "exit1": 2,
+    "exit2": 2,
+    "elapsed_s": 1.084
+   }
+  },
+  {
+   "name": "C_whole old token rejected after rotate: client exits non-zero quickly",
+   "ok": true,
+   "detail": {
+    "exit": 2,
+    "elapsed_s": 0.02
+   }
+  },
+  {
+   "name": "C_whole new token: real client connects, IPv4+IPv6 proxy /ok 200 again",
+   "ok": true,
+   "detail": {
+    "ipv4": 200,
+    "ipv6": 200
+   }
+  },
+  {
+   "name": "C_whole tunnel disconnected reason='closed by server' for rotated client",
+   "ok": true,
+   "detail": {
+    "clientId": "c-hot-a",
+    "reason": "closed by server",
+    "connected_clients": 0
+   }
+  },
+  {
+   "name": "C_whole: no secrets/markers in stdout,server.log,api.logs",
+   "ok": true,
+   "detail": {
+    "hits": []
+   }
+  },
+  {
+   "name": "C_whole_audit: no secrets/markers in audit.jsonl,api.audit",
+   "ok": true,
+   "detail": {
+    "hits": []
+   }
+  },
+  {
+   "name": "C_shutdown clean exit 0 after CTRL_C_EVENT",
+   "ok": true,
+   "detail": {
+    "rc": 0,
+    "elapsed": 0.652,
+    "signal": {
+     "rc": 0,
+     "stdout": "GENERATE_CTRL_C ok=True err=0 target_pid=35080",
+     "stderr": ""
+    }
+   }
+  },
+  {
+   "name": "after-E2E: target/release binaries unchanged vs frozen identity (server/client)",
+   "ok": true,
+   "detail": {
+    "httpx-server.exe": {
+     "target_release_sha256": "6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881",
+     "frozen_copy_sha256": "6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881"
+    },
+    "httpx-client.exe": {
+     "target_release_sha256": "1dd2ce4a66fa713054a2dcf250ffe60d14e621536bcf6188e05192a3bcb1a4ed",
+     "frozen_copy_sha256": "1dd2ce4a66fa713054a2dcf250ffe60d14e621536bcf6188e05192a3bcb1a4ed"
+    }
+   }
+  }
+ ],
+ "observations": {
+  "frozen_bins": {
+   "httpx-server.exe": {
+    "source_sha256": "6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881",
+    "frozen_copy_sha256": "6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881",
+    "size": 10036736,
+    "expected": "6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881"
+   },
+   "httpx-client.exe": {
+    "source_sha256": "1dd2ce4a66fa713054a2dcf250ffe60d14e621536bcf6188e05192a3bcb1a4ed",
+    "frozen_copy_sha256": "1dd2ce4a66fa713054a2dcf250ffe60d14e621536bcf6188e05192a3bcb1a4ed",
+    "size": 5802496,
+    "expected": "1dd2ce4a66fa713054a2dcf250ffe60d14e621536bcf6188e05192a3bcb1a4ed"
+   }
+  },
+  "runs": {
+   "A": {
+    "ready_s": 1.625
+   },
+   "B": {
+    "ready_s": 1.622
+   },
+   "C": {
+    "ready_s": 1.617
+   }
+  },
+  "http_target_port": 9881,
+  "debug_counts": {
+   "api": 4,
+   "file": 4,
+   "stdout": 4
+  },
+  "eof_reason": "read error",
+  "rotate_reason": "closed by server",
+  "rotate_old_client_disconnect_s": 1.159,
+  "instances_json_before_shutdown": [
+   {
+    "name": "t137-a-main",
+    "desiredState": "running"
+   },
+   {
+    "name": "t137-a-two",
+    "desiredState": "running"
+   }
+  ],
+  "A_api_log_items_before_shutdown": 82,
+  "A_api_audit_items_before_shutdown": 31,
+  "shutdown": {
+   "signal": {
+    "rc": 0,
+    "stdout": "GENERATE_CTRL_C ok=True err=0 target_pid=10776",
+    "stderr": ""
+   },
+   "exit": 0,
+   "elapsed_s": 1.613
+  },
+  "instances_json_after_shutdown": [
+   {
+    "name": "t137-a-main",
+    "desiredState": "stopped"
+   },
+   {
+    "name": "t137-a-two",
+    "desiredState": "stopped"
+   }
+  ],
+  "A_stdout_bytes": 13989,
+  "A_file_rows": 96,
+  "D03": {
+   "id": 3,
+   "detail": {
+    "errorCode": "PORT_IN_USE",
+    "field": "tunnelPort",
+    "name": "qa-d03-fail-start",
+    "reason": "port_in_use (listener bind failed or port occupied)"
+   }
+  },
+  "D02": {
+   "patch_disconnect_s": 1.073,
+   "explicit_rotate_disconnect_s": 1.098,
+   "update_id": 9,
+   "rotate_id": 10
+  },
+  "D04_logs_ts": "2026-12-21T17:36:44.768Z",
+  "D04_audit_ts": "2026-12-21T17:36:43.605Z",
+  "D04_audit_id": 11,
+  "D05": {
+   "interval1_s": 0.06,
+   "interval1_to_3_s": 0.061,
+   "next_tick_3s_s": 2.987,
+   "interval3_to_1_s": 0.032,
+   "next_tick_1s_s": 0.982,
+   "disable_s": 0.01,
+   "reenable_s": 0.009,
+   "http_requests_preserved": 4
+  },
+  "targets": {
+   "http": 5482,
+   "https": 5483,
+   "silent_plaintext": 5484,
+   "refused": 5485
+  },
+  "QA_PROXY_02_https_to_plaintext": {
+   "status": 502,
+   "code": "BAD_GATEWAY",
+   "elapsed_s": 1.035,
+   "target": {
+    "accepts": 1,
+    "bytes": 298,
+    "http_requests": 0
+   }
+  },
+  "QA_PROXY_02_refused": {
+   "status": 502,
+   "code": "BAD_GATEWAY",
+   "elapsed_s": 2.066
+  },
+  "QA_PROXY_02_tcp_blackhole": {
+   "status": 504,
+   "code": "GATEWAY_TIMEOUT",
+   "elapsed_s": 0.564,
+   "condition": null
+  },
+  "QA_PROXY_01": {
+   "targetTlsInsecure_reconnect_s": 1.19,
+   "headerTimeout_reconnect_s": 1.276,
+   "header_timeout_request_s": 0.355,
+   "maxRequestBodyBytes_up_reconnect_s": 1.201,
+   "maxRequestBodyBytes_down_reconnect_s": 1.119,
+   "connectTimeout_reconnect_s": 1.147
+  },
+  "whole_ipv4_ipv6": {
+   "ipv4_status": 200,
+   "ipv6_status": 200,
+   "ipv6_host_header": "::1"
+  },
+  "whole_rotate": {
+   "elapsed_s": 1.084,
+   "old_token_exit": 2,
+   "new_ipv4": 200,
+   "new_ipv6": 200
+  },
+  "end_identity": {
+   "httpx-server.exe": {
+    "target_release_sha256": "6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881",
+    "frozen_copy_sha256": "6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881"
+   },
+   "httpx-client.exe": {
+    "target_release_sha256": "1dd2ce4a66fa713054a2dcf250ffe60d14e621536bcf6188e05192a3bcb1a4ed",
+    "frozen_copy_sha256": "1dd2ce4a66fa713054a2dcf250ffe60d14e621536bcf6188e05192a3bcb1a4ed"
+   }
+  }
+ }
+}
