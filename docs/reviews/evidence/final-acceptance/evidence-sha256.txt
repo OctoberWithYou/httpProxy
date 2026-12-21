@@ -1,0 +1,8 @@
+# t154 final-acceptance evidence manifest (2026-12-22T04:49:17+08:00)
+531401d10bc74344aee227d61359cd69a45dae64ee9c2ffd3144f8631690805c  84956  acceptance-report-snapshot.md
+505f65085cad3c4ed037fb689e7dbd66b65f18c0af4b8a311160ab50bdb8fc63  4302  cited-materials-sha256.txt
+4927f2493dd1b42a357aa19cca25f8adf118c8a9f17c7ccd22a3a264ca72f713  17280  final-signoff-snapshot.md
+de2a038b13bf313d17b2a2f1d052146942cc8e4d65783382320fa4f22dee0dd0  3750  provenance.txt
+96a1f819f361c6f30fec95d747a7dd21fc707baa4edadaf9650e392d59f18407  2701  r-coverage-summary.json
+4fed95a345907015aa31881354655f72e40818da0dee6e711bd68f0c58a812ed  47652  r-matrix-final.md
+562bdb2dd27238a5cbdbaafceb92b4f4506066bdec4969a7bb780f56949cf308  1769  r2-vs-now-audit.txt

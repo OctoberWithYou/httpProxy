@@ -1,0 +1,8 @@
+NAME                                        IMAGE                   COMMAND                   SERVICE    CREATED          STATUS          PORTS
+httpx-e2e-20261222-042227-cf89-admin-a-1    httpx-e2e-tools:local   "sleep infinity"          admin-a    36 seconds ago   Up 32 seconds   
+httpx-e2e-20261222-042227-cf89-admin-b-1    httpx-e2e-tools:local   "sleep infinity"          admin-b    36 seconds ago   Up 32 seconds   
+httpx-e2e-20261222-042227-cf89-caller-1     httpx-e2e-tools:local   "sleep infinity"          caller     36 seconds ago   Up 33 seconds   
+httpx-e2e-20261222-042227-cf89-client-a-1   httpx-e2e-rust:local    "httpx-client --serv…"   client-a   35 seconds ago   Up 18 seconds   
+httpx-e2e-20261222-042227-cf89-client-b-1   httpx-e2e-rust:local    "httpx-client --serv…"   client-b   35 seconds ago   Up 6 seconds    
+httpx-e2e-20261222-042227-cf89-server-1     httpx-e2e-rust:local    "httpx-server --data…"   server     36 seconds ago   Up 34 seconds   
+httpx-e2e-20261222-042227-cf89-target-1     httpx-e2e-tools:local   "python /opt/tools/m…"   target     36 seconds ago   Up 35 seconds   

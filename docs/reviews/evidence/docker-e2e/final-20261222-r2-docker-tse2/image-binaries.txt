@@ -1,0 +1,7 @@
+httpx-server 0.1.0
+httpx-client 0.1.0
+6ad3afa6b6a758c09b664d28e0e704aaaa021462e8139535592758d644dcb2ec  /usr/local/bin/httpx-server
+7790b20a633ed8a50a4e163efab96388ee55f70724f23ef3e723a3ea1fc49a45  /usr/local/bin/httpx-client
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+NAME="Debian GNU/Linux"
+ldd (Debian GLIBC 2.36-9+deb12u15) 2.36

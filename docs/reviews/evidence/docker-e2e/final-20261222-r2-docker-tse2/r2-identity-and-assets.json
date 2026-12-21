@@ -1,0 +1,73 @@
+{
+  "capturedAt": "2026-12-22T04:23:01+08:00",
+  "release": {
+    "server": {
+      "size": 10036736,
+      "mtime": "2026-12-22T01:05:31.305+08:00",
+      "sha256": "6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881"
+    },
+    "client": {
+      "size": 5807104,
+      "mtime": "2026-12-22T02:23:51.343+08:00",
+      "sha256": "bfea9af08e898d741dcc6d6e80021c1df180114c392b8c9c5fcaccafe8d1bc32"
+    }
+  },
+  "webOut": {
+    "files": 65,
+    "bytes": 1087962,
+    "aggregate": "d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f"
+  },
+  "origin": {
+    "head": "d64ae14ab4fcba4422797012d37c149a50881614",
+    "statusClean": true
+  },
+  "gitHead": "0f6fc103f86bcf272c15afc3ddc4fbf1539e3664",
+  "gitStatus": "?? docs/reviews/evidence/docker-e2e/",
+  "dockerAssets": {
+    "tests/acceptance/docker_e2e.py": {
+      "size": 44835,
+      "mtime": "2026-12-20T23:43:44.411+08:00",
+      "sha256": "d0a3739d3393488f6bbabffc44c51c17540fe28765734dd67e3a212caf362b6f"
+    },
+    "tests/common/docker_env.py": {
+      "size": 9344,
+      "mtime": "2026-12-20T22:56:05.319+08:00",
+      "sha256": "8eab0e27192db01b87a59036271b7a219982d5ab13d76614522562bab512a3e9"
+    },
+    "tests/fixtures/docker/docker-compose.yml": {
+      "size": 4552,
+      "mtime": "2026-12-20T22:33:31.437+08:00",
+      "sha256": "e22c50d40ecb8e4051f0ffca7a663494b34dd10f5bbee504ddd0500081e92dbd"
+    },
+    "tests/fixtures/docker/Dockerfile.rust": {
+      "size": 983,
+      "mtime": "2026-12-20T22:33:31.242+08:00",
+      "sha256": "bc7fc7537f6fa6e3f87274be1cf574426bd0f235c675a93d9305af97772d5566"
+    },
+    "tests/fixtures/docker/Dockerfile.tools": {
+      "size": 652,
+      "mtime": "2026-12-20T22:33:31.336+08:00",
+      "sha256": "cbaa43203940b13284ad14222cf640053d7c8362c392820b391272e9573ccb8a"
+    },
+    "tests/fixtures/docker/probe_tool.py": {
+      "size": 5464,
+      "mtime": "2026-12-20T22:33:31.389+08:00",
+      "sha256": "30323634b75cd375c03ac47ecb1a26c7ecace596e4dd35b2845f003e06ea0d25"
+    },
+    "tests/fixtures/mock_target.py": {
+      "size": 33617,
+      "mtime": "2026-12-20T22:58:06.223+08:00",
+      "sha256": "f21a1a68f9fd38260e967294156da04bbe01f2d09b05b8eadbd3b6f8367a2679"
+    },
+    "tests/common/pki.py": {
+      "size": 12354,
+      "mtime": "2026-12-20T22:26:18.654+08:00",
+      "sha256": "c24b25374b11f6d68d1079533742dad8ae2f8333d51e2c7f8fc7a59f4db89baf"
+    },
+    ".dockerignore": {
+      "size": 2538,
+      "mtime": "2026-12-20T23:18:20.124+08:00",
+      "sha256": "396673fa27ec1e25dbed10fb012083375c22eed297c9ad48511e1370ba851c0b"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+# t153 OPEN-19 Docker isolated-network E2E first real execution provenance (2026-12-22T04:33:28+08:00)
+runId=final-20261222-r2-docker-tse2
+runStarted=2026-12-22T04:22:27.208+08:00 runFinished=2026-12-22T04:28:50.544+08:00 durationSeconds=383.4 exitCode=0
+command=python tests/acceptance/docker_e2e.py --scenario all --run-id final-20261222-r2-docker-tse2 --up-timeout 2400
+innerCommand=docker compose -p httpx-e2e-20261222-042227-cf89 -f D:\proxy\new\tests\fixtures\docker\docker-compose.yml --env-file D:\proxy\new\tests\artifacts\final-20261222-r2-docker-tse2\docker\.env up -d --build
+dockerEnv=READY docker_version=29.10.2 compose_version=Docker Compose version v5.8.1 docker_desktop=4.103.0 (249122) server_os=linux arch=x86_64 ncpu=8 mem=8300138496 driver=overlayfs
+project=httpx-e2e-20261222-042227-cf89
+composeUpRc=0 composeUpSeconds=343 (20:22:28Z -> 20:28:11Z); in-container cargo: Finished release profile [optimized] target(s) in 3m 35s
+images=httpx-e2e-rust:local sha256:ac9c53c280841361de6d6831459f8b6b2d2b1abd49d85519df72e8aef6736443 size=153467098 created=2026-12-22T04:28:03+08:00 ; httpx-e2e-tools:local sha256:e6ed4774a45045e2140efce0bf0bc880d1f6cd157ab8f9f72da36e29ca853ded size=177621139 created=2026-12-22T04:22:58+08:00
+inImageVersions=httpx-server 0.1.0 (sha256 6ad3afa6b6a758c09b664d28e0e704aaaa021462e8139535592758d644dcb2ec), httpx-client 0.1.0 (sha256 7790b20a633ed8a50a4e163efab96388ee55f70724f23ef3e723a3ea1fc49a45), Debian 12 bookworm glibc 2.36; tools python 3.12.16 (in-image rebuilt from same R2 source; hashes differ from host release by design of separate build)
+r2Identity=server 6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881 size=10036736 mtime=2026-12-22T01:05:31.305+08:00; client bfea9af08e898d741dcc6d6e80021c1df180114c392b8c9c5fcaccafe8d1bc32 size=5807104 mtime=2026-12-22T02:23:51.343+08:00; webOut 65 files / 1087962 B / aggregate d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f
+buildContextCrates=crates/** 97 files / 2406108 B / aggregate 1b4b4eaabec2091baa0826b532e11def3887dadf8339b5d4ab42e336c0457fac == t147 R2 frozen; .dockerignore 2538 B 396673fa27ec1e25dbed10fb012083375c22eed297c9ad48511e1370ba851c0b
+dockerAssets=tests/acceptance/docker_e2e.py 44835 d0a3739d3393488f...; tests/fixtures/docker/docker-compose.yml 4552 e22c50d4...; Dockerfile.rust 983 bc7fc753...; Dockerfile.tools 652 cbaa4320... (UNCHANGED by t153; real run passed on first attempt with no asset fixes)
+originHead=d64ae14ab4fcba4422797012d37c149a50881614 originClean=True
+results=4/4 scenarios PASS, 18/18 checks PASS: docker::cross DOCKER-01 PASS 1331.03ms checks=2/2; docker::disconnect DOCKER-02 PASS 8777.95ms checks=7/7; docker::multi DOCKER-03 PASS 8045.21ms checks=3/3; docker::ban DOCKER-04 PASS 5078.87ms checks=6/6
+resultsJson=tests/artifacts/final-20261222-r2-docker-tse2/docker-results.json size=5894 sha256=c3ff845f8276bb09fb637bdfa018052d03bbc401b1d6a2a07faa33c4b91433f3
+transcript=tests/artifacts/final-20261222-r2-docker-tse2/docker/transcript.log size=126004 sha256=49de9d388842c530312b7d6e0384ac54b88706a1792674f3d3a1259f2dd40577
+cleanup=clean:True envFileRemoved:True leftoverContainers:[] leftoverNetworks:[] kept:False note:auto-cleaned (containers+networks+.env)
+independentPostChecks=containers=0; networks=bridge,host,none; volumes=[]; projectLabels=0/0; .env absent; no own processes; built images retained as build outputs (not removed by down -v; not project leftovers)
+isolation=7 services; 5 networks all internal:true (172.30.1/2/3/11/12.0/24); zero published host ports (ports empty in rendered config and compose-ps PORTS column); no privileged/network_mode/docker.sock (only named volume e2e-data); caller direct to target:18080 connected=False (isolation check PASS); per-source-IP ban isolation admin-a 172.30.11.21 vs admin-b 172.30.12.21 (ban scenario PASS)
+selftest=exit0; SELFTEST_SUMMARY run=26 failures=0 errors=0 skipped=0; SELFTEST OK (selftest.log size=7682)
+report=docs/reports/docker-e2e-report.md size=24621 sha256=adc3a421840d15150937065e69ce35fa61a513725382b29a5b081afb8f2d47f4
+reportSnapshot=docker-e2e-report-snapshot.md size=24621 sha256=adc3a421840d15150937065e69ce35fa61a513725382b29a5b081afb8f2d47f4
+testsAcceptanceReadme=tests/acceptance/README.md size=48320 sha256=7f2bdfe13a5154b21f66a9ed6dafbdbfe7dad280c882a085b1f00c0340dd5e00
+testPlan=docs/test-plan.md size=407950 sha256=dc1cc8e8a39802170ff28a07ca9317f4874caa80478278b6e75ea2d7d800b6c6
+reviewLog=docs/reviews/review-log.md size=805128 sha256=4fc8d5d2bbeb9ae8547fedfda51dc6a14ef629ce810b0ce6df72def45cb8bf58 (appended 1 row t153)
+scope=wrote tests/artifacts/final-20261222-r2-docker-tse2/**, docs/reviews/evidence/docker-e2e/final-20261222-r2-docker-tse2/**, docs/reports/docker-e2e-report.md, docs/reviews/review-log.md (append 1 row), tests/acceptance/README.md, docs/test-plan.md; did not modify crates/web/scripts/root Cargo/contracts/requirements/wbs/old evidence/origin/release; docker_e2e.py/compose/Dockerfile/.dockerignore unchanged
+conclusion=REAL DOCKER PASS (OPEN-19, DOCKER-01..04) on R2 final RC; optional enhancement only; not final project acceptance

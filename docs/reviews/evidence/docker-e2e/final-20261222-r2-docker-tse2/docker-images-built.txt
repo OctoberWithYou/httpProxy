@@ -1,0 +1,11 @@
+docker.exe : docker: 'docker images' requires at most 1 argument
+所在位置 行:20 字符: 1
++ & $DOCKER images --digests --no-trunc --format '{{.Repository}}:{{.Ta ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (docker: 'docker...most 1 argument:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+Usage:  docker images [OPTIONS] [REPOSITORY[:TAG]]
+
+Run 'docker images --help' for more information

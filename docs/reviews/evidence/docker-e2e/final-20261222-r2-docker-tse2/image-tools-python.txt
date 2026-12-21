@@ -1,0 +1,9 @@
+docker.exe : Traceback (most recent call last):
+所在位置 行:25 字符: 1
++ & $DOCKER run --rm --network none --entrypoint /usr/local/bin/python  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "<string>", line 1, in <module>
+NameError: name 'python' is not defined

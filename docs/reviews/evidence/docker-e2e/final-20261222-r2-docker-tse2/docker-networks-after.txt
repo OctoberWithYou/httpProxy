@@ -1,0 +1,4 @@
+NETWORK ID                                                         NAME      DRIVER    SCOPE
+145aeb4d165257555a591b23a7a8866c154b6bc74b1c602938a2031b5b4a5d08   bridge    bridge    local
+2f2fea6df501c97e7e0ee3d280a04c74fa3b49a102ca72945ed94c121cfd01c6   host      host      local
+e69c3f2cc58332a3da8bbfe2e775a97b8b0acef214dcabcb37f1e58a000477a1   none      null      local

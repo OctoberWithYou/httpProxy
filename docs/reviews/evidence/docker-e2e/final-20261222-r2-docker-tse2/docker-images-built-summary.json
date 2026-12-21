@@ -1,0 +1,44 @@
+[
+  {
+    "Id": "sha256:ac9c53c280841361de6d6831459f8b6b2d2b1abd49d85519df72e8aef6736443",
+    "RepoTags": [
+      "httpx-e2e-rust:local"
+    ],
+    "Created": "2026-12-21T20:28:03.136152873Z",
+    "Size": 153467098,
+    "Architecture": "amd64",
+    "Os": "linux",
+    "Config": {
+      "Entrypoint": null,
+      "Cmd": [
+        "httpx-server",
+        "--help"
+      ],
+      "WorkingDir": "/opt/httpx",
+      "ExposedPorts": null
+    },
+    "RootFS_type": "layers",
+    "layers": 5
+  },
+  {
+    "Id": "sha256:e6ed4774a45045e2140efce0bf0bc880d1f6cd157ab8f9f72da36e29ca853ded",
+    "RepoTags": [
+      "httpx-e2e-tools:local"
+    ],
+    "Created": "2026-12-21T20:22:58.842457475Z",
+    "Size": 177621139,
+    "Architecture": "amd64",
+    "Os": "linux",
+    "Config": {
+      "Entrypoint": null,
+      "Cmd": [
+        "sleep",
+        "infinity"
+      ],
+      "WorkingDir": "/opt/tools",
+      "ExposedPorts": null
+    },
+    "RootFS_type": "layers",
+    "layers": 8
+  }
+]

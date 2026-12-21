@@ -1,0 +1,16 @@
+{
+  "available": true,
+  "level": "READY",
+  "docker_bin": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe",
+  "docker_version": "29.10.2",
+  "compose_version": "Docker Compose version v5.8.1",
+  "detail": "client=29.10.2 server=29.10.2",
+  "degradation_hint": "",
+  "probed_at": "2026-12-21T20:22:12Z",
+  "checked": [
+    "docker CLI: C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe",
+    "docker version --format: rc=0",
+    "docker compose version: rc=0",
+    "docker network ls: rc=0"
+  ]
+}

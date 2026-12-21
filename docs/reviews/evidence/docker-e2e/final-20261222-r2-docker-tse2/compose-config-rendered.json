@@ -1,0 +1,290 @@
+{
+  "name": "docker",
+  "networks": {
+    "admin_a_net": {
+      "name": "docker_admin_a_net",
+      "driver": "bridge",
+      "ipam": {
+        "config": [
+          {
+            "subnet": "172.30.11.0/24"
+          }
+        ]
+      },
+      "internal": true
+    },
+    "admin_b_net": {
+      "name": "docker_admin_b_net",
+      "driver": "bridge",
+      "ipam": {
+        "config": [
+          {
+            "subnet": "172.30.12.0/24"
+          }
+        ]
+      },
+      "internal": true
+    },
+    "client_net": {
+      "name": "docker_client_net",
+      "driver": "bridge",
+      "ipam": {
+        "config": [
+          {
+            "subnet": "172.30.2.0/24"
+          }
+        ]
+      },
+      "internal": true
+    },
+    "edge_net": {
+      "name": "docker_edge_net",
+      "driver": "bridge",
+      "ipam": {
+        "config": [
+          {
+            "subnet": "172.30.1.0/24"
+          }
+        ]
+      },
+      "internal": true
+    },
+    "target_net": {
+      "name": "docker_target_net",
+      "driver": "bridge",
+      "ipam": {
+        "config": [
+          {
+            "subnet": "172.30.3.0/24"
+          }
+        ]
+      },
+      "internal": true
+    }
+  },
+  "services": {
+    "admin-a": {
+      "restart": "no",
+      "command": [
+        "sleep",
+        "infinity"
+      ],
+      "entrypoint": null,
+      "image": "httpx-e2e-tools:local",
+      "networks": {
+        "admin_a_net": {
+          "ipv4_address": "172.30.11.21"
+        }
+      },
+      "build": {
+        "context": "D:\\proxy\\new",
+        "dockerfile": "tests/fixtures/docker/Dockerfile.tools"
+      }
+    },
+    "admin-b": {
+      "restart": "no",
+      "command": [
+        "sleep",
+        "infinity"
+      ],
+      "entrypoint": null,
+      "image": "httpx-e2e-tools:local",
+      "networks": {
+        "admin_b_net": {
+          "ipv4_address": "172.30.12.21"
+        }
+      },
+      "build": {
+        "context": "D:\\proxy\\new",
+        "dockerfile": "tests/fixtures/docker/Dockerfile.tools"
+      }
+    },
+    "caller": {
+      "restart": "no",
+      "command": [
+        "sleep",
+        "infinity"
+      ],
+      "entrypoint": null,
+      "image": "httpx-e2e-tools:local",
+      "networks": {
+        "edge_net": {
+          "ipv4_address": "172.30.1.20"
+        }
+      },
+      "build": {
+        "context": "D:\\proxy\\new",
+        "dockerfile": "tests/fixtures/docker/Dockerfile.tools"
+      }
+    },
+    "client-a": {
+      "restart": "no",
+      "command": [
+        "httpx-client",
+        "--server-host",
+        "server",
+        "--server-port",
+        "20002",
+        "--insecure",
+        "--client-id",
+        "client-a",
+        "--log-level",
+        "debug"
+      ],
+      "entrypoint": null,
+      "environment": {
+        "HTTPPROXY_TUNNEL_TOKEN": "t_e2e_render_only_000000000000000000000000"
+      },
+      "image": "httpx-e2e-rust:local",
+      "networks": {
+        "client_net": {
+          "ipv4_address": "172.30.2.21"
+        },
+        "target_net": {
+          "ipv4_address": "172.30.3.21"
+        }
+      },
+      "stop_grace_period": "3s",
+      "build": {
+        "context": "D:\\proxy\\new",
+        "dockerfile": "tests/fixtures/docker/Dockerfile.rust"
+      },
+      "depends_on": {
+        "server": {
+          "condition": "service_started",
+          "required": true
+        }
+      }
+    },
+    "client-b": {
+      "restart": "no",
+      "command": [
+        "httpx-client",
+        "--server-host",
+        "server",
+        "--server-port",
+        "20002",
+        "--insecure",
+        "--client-id",
+        "client-b",
+        "--log-level",
+        "debug"
+      ],
+      "entrypoint": null,
+      "environment": {
+        "HTTPPROXY_TUNNEL_TOKEN": "t_e2e_render_only_000000000000000000000000"
+      },
+      "image": "httpx-e2e-rust:local",
+      "networks": {
+        "client_net": {
+          "ipv4_address": "172.30.2.22"
+        },
+        "target_net": {
+          "ipv4_address": "172.30.3.22"
+        }
+      },
+      "stop_grace_period": "3s",
+      "build": {
+        "context": "D:\\proxy\\new",
+        "dockerfile": "tests/fixtures/docker/Dockerfile.rust"
+      },
+      "depends_on": {
+        "server": {
+          "condition": "service_started",
+          "required": true
+        }
+      }
+    },
+    "server": {
+      "restart": "no",
+      "command": [
+        "httpx-server",
+        "--data-dir",
+        "/data",
+        "--admin-bind",
+        "0.0.0.0",
+        "--admin-port",
+        "9443",
+        "--static-dir",
+        "/opt/httpx/web/out"
+      ],
+      "entrypoint": null,
+      "image": "httpx-e2e-rust:local",
+      "networks": {
+        "admin_a_net": {
+          "ipv4_address": "172.30.11.10"
+        },
+        "admin_b_net": {
+          "ipv4_address": "172.30.12.10"
+        },
+        "client_net": {
+          "ipv4_address": "172.30.2.10"
+        },
+        "edge_net": {
+          "ipv4_address": "172.30.1.10"
+        }
+      },
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "e2e-data",
+          "target": "/data",
+          "volume": {}
+        }
+      ],
+      "build": {
+        "context": "D:\\proxy\\new",
+        "dockerfile": "tests/fixtures/docker/Dockerfile.rust"
+      }
+    },
+    "target": {
+      "restart": "no",
+      "command": [
+        "python",
+        "/opt/tools/mock_target.py",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "18080",
+        "--control-port",
+        "18081"
+      ],
+      "entrypoint": null,
+      "image": "httpx-e2e-tools:local",
+      "networks": {
+        "target_net": {
+          "ipv4_address": "172.30.3.10"
+        }
+      },
+      "build": {
+        "context": "D:\\proxy\\new",
+        "dockerfile": "tests/fixtures/docker/Dockerfile.tools"
+      }
+    }
+  },
+  "volumes": {
+    "e2e-data": {
+      "name": "docker_e2e-data"
+    }
+  },
+  "x-rust": {
+    "build": {
+      "context": "../../..",
+      "dockerfile": "tests/fixtures/docker/Dockerfile.rust"
+    },
+    "image": "httpx-e2e-rust:local",
+    "restart": "no"
+  },
+  "x-tools": {
+    "build": {
+      "context": "../../..",
+      "dockerfile": "tests/fixtures/docker/Dockerfile.tools"
+    },
+    "command": [
+      "sleep",
+      "infinity"
+    ],
+    "image": "httpx-e2e-tools:local",
+    "restart": "no"
+  }
+}

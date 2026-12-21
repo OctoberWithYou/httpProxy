@@ -1,0 +1,27 @@
+﻿HEAD now: 0b83e63827a04bf0dd2dd257eca5e8e4a5c19809
+git status:
+M docs/reviews/review-log.md
+ M docs/test-plan.md
+ M tests/acceptance/README.md
+?? docs/reports/docker-e2e-report.md
+?? docs/reviews/evidence/docker-e2e/
+?? docs/reviews/evidence/final-acceptance/
+origin: d64ae14ab4fcba4422797012d37c149a50881614 clean: True
+release: 6578fa3a5b28d54ec453a9ad55ec19b6c490921c53fdb20cb1c2fd99b80e6881 10036736 | bfea9af08e898d741dcc6d6e80021c1df180114c392b8c9c5fcaccafe8d1bc32 5807104
+Cargo.toml 4214 e9e5cf776733c48e9185246a0629d73974eb11fe99b38fa52f7bbe57ef0305a1
+Cargo.lock 56651 533503b79db490697f12211d914b6068dc70e810a00a911782817bda65595322
+README.md 43350 a29eb2ca34623e05157d33a10bb83ca09753689f21afc38477b9bf516bd568a0
+rust-toolchain.toml 285 708f6f8b161efa3178b5da28f5fe82b34b90d91728c6fcabbdaf22e3e91beec6
+changed vs R2 snapshot: 6
+  CHG tests/acceptance/README.md 44266 a7426404a2af -> 48320 7f2bdfe13a51
+  CHG tests/e2e/auth/QA_AUTH_COVERAGE.md 30317 209ddde12885 -> 37505 2121951bbdc8
+  CHG tests/e2e/proxy/COVERAGE.md 23450 9232f800e6a4 -> 24947 f52b36ec6565
+  CHG tests/e2e/proxy/README.md 13737 3cfc5ddf98b5 -> 15802 8f0441d36096
+  CHG tests/e2e/proxy/test_k07_proxy_secrets.py 7675 ed4ef9b15c2f -> 8491 1f6987b65fb6
+  CHG tests/e2e/ui/playwright/specs/logs.spec.ts 13672 75b4b6ae213f -> 22648 007b13be9259
+added vs R2 snapshot: 0
+missing vs R2 snapshot: 0
+crates now: (97, 2406108, '1b4b4eaabec2091baa0826b532e11def3887dadf8339b5d4ab42e336c0457fac')
+scripts now: (3, 20881, 'b9a741c42f0a61631c5ebcf17751cc77cad37b1eaafe5da32679b80a7010232d')
+tests now: (573, 51918607, '7e75f5ade6b15f8a429cdd1256657e6fd55e6e5be9cf4e1487b9ee89163f28f2')
+web/out now: 65 1087962 d6ca75130e5c0483536f9a553134d442b2fce3007f7bad650983a3156f1c1b7f

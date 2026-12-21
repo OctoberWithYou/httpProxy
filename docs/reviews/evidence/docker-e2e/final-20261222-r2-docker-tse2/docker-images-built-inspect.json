@@ -1,0 +1,122 @@
+[
+    {
+        "Id": "sha256:ac9c53c280841361de6d6831459f8b6b2d2b1abd49d85519df72e8aef6736443",
+        "RepoTags": [
+            "httpx-e2e-rust:local"
+        ],
+        "RepoDigests": [
+            "httpx-e2e-rust@sha256:ac9c53c280841361de6d6831459f8b6b2d2b1abd49d85519df72e8aef6736443"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-12-21T20:28:03.136152873Z",
+        "Config": {
+            "Env": [
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+            ],
+            "Cmd": [
+                "httpx-server",
+                "--help"
+            ],
+            "WorkingDir": "/opt/httpx",
+            "Labels": {
+                "com.docker.compose.project": "httpx-e2e-20261222-042227-cf89",
+                "com.docker.compose.service": "server",
+                "com.docker.compose.version": "5.8.1"
+            },
+            "ArgsEscaped": true
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 153467098,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:ec942b7e34ffedd8bc90eaa194d0b91defc1448e9ba4e797e025c7fcb0bbc7c2",
+                "sha256:81998a68dbb2323f23f9f036743e4521d3b25072a615cd3bdf0037267cc267cf",
+                "sha256:4e56c64c86f31627214acc047757a2790884aa6d14013bab56958aed3c220054",
+                "sha256:1f81e378a8cd6902002b7fd1c2217da9a01e21ee02e4dde6a7b22bd4837dfd2b",
+                "sha256:ac2ffff13d3894085e4ba2766726f50c21b6de3940c00998a86bd0ba7e61bf58"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-12-21T20:28:05.09444621Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:ac9c53c280841361de6d6831459f8b6b2d2b1abd49d85519df72e8aef6736443",
+            "size": 856
+        },
+        "Identity": {
+            "Build": [
+                {
+                    "Ref": "d46hrwlsencwv8rp71qaho2bz",
+                    "CreatedAt": "2026-12-21T20:28:06.051040184Z"
+                }
+            ]
+        }
+    },
+    {
+        "Id": "sha256:e6ed4774a45045e2140efce0bf0bc880d1f6cd157ab8f9f72da36e29ca853ded",
+        "RepoTags": [
+            "httpx-e2e-tools:local"
+        ],
+        "RepoDigests": [
+            "httpx-e2e-tools@sha256:e6ed4774a45045e2140efce0bf0bc880d1f6cd157ab8f9f72da36e29ca853ded"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-12-21T20:22:58.842457475Z",
+        "Config": {
+            "Env": [
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+                "PYTHON_VERSION=3.12.16",
+                "PYTHON_SHA256=b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c",
+                "PYTHONUNBUFFERED=1"
+            ],
+            "Cmd": [
+                "sleep",
+                "infinity"
+            ],
+            "WorkingDir": "/opt/tools",
+            "Labels": {
+                "com.docker.compose.project": "httpx-e2e-20261222-042227-cf89",
+                "com.docker.compose.service": "admin-b",
+                "com.docker.compose.version": "5.8.1"
+            },
+            "ArgsEscaped": true
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 177621139,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:5b11032656790007429937b1b817bd11c005fbae30d9dc7733e7fadbe47c8f92",
+                "sha256:b6acbce72696d172637ac57a33944636932e891e6893a5e57b39112403c611a9",
+                "sha256:73d1522365e9043532eca237c2fb0a75517baf98522504b948000c2766400eb5",
+                "sha256:457314a949a5d884fa2e812da4471eae05455cec6119a15dce8b2bfe2e44b451",
+                "sha256:eb38fc7fa5589ae2a6cb78e833c1c82f6dfc7b643c4d3cb47e42825280847713",
+                "sha256:e584d82f33ec1d04912f952a9c29e6cff4587f1b2653b599a035458d9fa001e1",
+                "sha256:9d67029f38e4656dda0640c3958677b042bfed3d931706e839ccb885f1dda903",
+                "sha256:1fa87e770c2d6d93e520b88e7dfee2631052d8c0868406d08658da0dd1926afd"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-12-21T20:22:59.901997972Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:e6ed4774a45045e2140efce0bf0bc880d1f6cd157ab8f9f72da36e29ca853ded",
+            "size": 856
+        },
+        "Identity": {
+            "Build": [
+                {
+                    "Ref": "hxw7xqb1bqokdc0m6i5ww546u",
+                    "CreatedAt": "2026-12-21T20:23:00.35294672Z"
+                }
+            ]
+        }
+    }
+]

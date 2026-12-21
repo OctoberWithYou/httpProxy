@@ -1,0 +1,200 @@
+{
+  "kind": "docker-results",
+  "runId": "final-20261222-r2-docker-tse2",
+  "generatedAt": "2026-12-21T20:28:50Z",
+  "docker": {
+    "available": true,
+    "level": "READY",
+    "docker_bin": "C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe",
+    "docker_version": "29.10.2",
+    "compose_version": "Docker Compose version v5.8.1",
+    "detail": "client=29.10.2 server=29.10.2",
+    "degradation_hint": "",
+    "probed_at": "2026-12-21T20:22:28Z",
+    "checked": [
+      "docker CLI: C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe",
+      "docker version --format: rc=0",
+      "docker compose version: rc=0",
+      "docker network ls: rc=0"
+    ]
+  },
+  "degradedReason": "",
+  "cleanup": {
+    "kept": false,
+    "envFileRemoved": true,
+    "leftoverContainers": [],
+    "leftoverNetworks": [],
+    "clean": true,
+    "note": "auto-cleaned (containers+networks+.env)"
+  },
+  "tests": [
+    {
+      "id": "docker::cross",
+      "tc": "DOCKER-01",
+      "requirements": [
+        "R-45",
+        "R-56",
+        "R-66",
+        "R-80"
+      ],
+      "tags": [
+        "docker",
+        "system"
+      ],
+      "status": "PASS",
+      "durationMs": 1331.03,
+      "message": "",
+      "checks": [
+        {
+          "name": "caller -> proxy /ok via tunnel",
+          "passed": true,
+          "detail": "status=200 body='0123456789'"
+        },
+        {
+          "name": "caller cannot reach target directly (isolation)",
+          "passed": true,
+          "detail": "connected=False error=gaierror: [Errno -3] Temporary failure in name resolution"
+        }
+      ],
+      "source": "docker"
+    },
+    {
+      "id": "docker::disconnect",
+      "tc": "DOCKER-02",
+      "requirements": [
+        "R-62",
+        "R-63",
+        "R-64",
+        "R-80"
+      ],
+      "tags": [
+        "docker",
+        "system"
+      ],
+      "status": "PASS",
+      "durationMs": 8777.95,
+      "message": "",
+      "checks": [
+        {
+          "name": "two clients online before disconnect",
+          "passed": true,
+          "detail": "since=2026-12-21T20:28:15.300Z"
+        },
+        {
+          "name": "connectedClients drops to 0 and instance stays running",
+          "passed": true,
+          "detail": "state=running clients=0 lastError=None"
+        },
+        {
+          "name": "instance since unchanged (no restart)",
+          "passed": true,
+          "detail": "since before=2026-12-21T20:28:15.300Z after=2026-12-21T20:28:15.300Z"
+        },
+        {
+          "name": "proxy returns 503 NO_CLIENT_CONNECTED while no client is online",
+          "passed": true,
+          "detail": "status=503 code=NO_CLIENT_CONNECTED"
+        },
+        {
+          "name": "new/restarted client-a registers (connectedClients 1)",
+          "passed": true,
+          "detail": "since=2026-12-21T20:28:15.300Z"
+        },
+        {
+          "name": "proxy recovers to 200 after client-a starts",
+          "passed": true,
+          "detail": "status=200"
+        },
+        {
+          "name": "second stop/start round keeps instance since unchanged",
+          "passed": true,
+          "detail": "since=2026-12-21T20:28:15.300Z"
+        }
+      ],
+      "source": "docker"
+    },
+    {
+      "id": "docker::multi",
+      "tc": "DOCKER-03",
+      "requirements": [
+        "R-57",
+        "R-62",
+        "R-64"
+      ],
+      "tags": [
+        "docker",
+        "system"
+      ],
+      "status": "PASS",
+      "durationMs": 8045.21,
+      "message": "",
+      "checks": [
+        {
+          "name": "6 non-idempotent /count requests succeed with distinct seq (2 clients)",
+          "passed": true,
+          "detail": "statuses=[200, 200, 200, 200, 200, 200] seqs=[1, 2, 3, 4, 5, 6]"
+        },
+        {
+          "name": "after stopping client-b, remaining client serves 3 more unique requests",
+          "passed": true,
+          "detail": "statuses=[200, 200, 200] seqs=[7, 8, 9]"
+        },
+        {
+          "name": "client-b rejoins and connectedClients returns to 2",
+          "passed": true,
+          "detail": "ok"
+        }
+      ],
+      "source": "docker"
+    },
+    {
+      "id": "docker::ban",
+      "tc": "DOCKER-04",
+      "requirements": [
+        "R-20",
+        "R-30",
+        "R-33"
+      ],
+      "tags": [
+        "docker",
+        "system"
+      ],
+      "status": "PASS",
+      "durationMs": 5078.87,
+      "message": "",
+      "checks": [
+        {
+          "name": "admin-a wrong password x5 -> 401,401,401,401,429",
+          "passed": true,
+          "detail": "statuses=[401, 401, 401, 401, 429]"
+        },
+        {
+          "name": "fifth response carries ban.failedCount=5 permanent=false",
+          "passed": true,
+          "detail": "ban={'ip': '172.30.11.21', 'failedCount': 5, 'permanent': False}"
+        },
+        {
+          "name": "admin-a correct password is still rejected 429 while banned",
+          "passed": true,
+          "detail": "status=429"
+        },
+        {
+          "name": "admin-b from a different subnet logs in 200 (per-IP isolation)",
+          "passed": true,
+          "detail": "status=200"
+        },
+        {
+          "name": "bans list records admin-a IP at failedCount=5 active ban_1m and no admin-b IP",
+          "passed": true,
+          "detail": "record_a={'ip': '172.30.11.21', 'failedCount': 5, 'permanent': False, 'bannedUntil': '2026-12-21T20:29:40.438Z', 'active': True, 'stage': 'ban_1m', 'updatedAt': '2026-12-21T20:28:40.438Z'} record_b_present=False"
+        },
+        {
+          "name": "data plane still serves caller while admin-a is banned",
+          "passed": true,
+          "detail": "status=200"
+        }
+      ],
+      "source": "docker"
+    }
+  ]
+}
