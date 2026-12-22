@@ -522,7 +522,8 @@ fn base_config(target_port: u16) -> InstanceConfig {
         target_scheme: TargetScheme::Http,
         target_host: "127.0.0.1".to_owned(),
         target_port,
-        ip_whitelist: Vec::new(),
+        ip_whitelist: vec!["0.0.0.0/0".to_owned(), "::/0".to_owned()],
+        tunnel_ip_whitelist: vec!["0.0.0.0/0".to_owned(), "::/0".to_owned()],
         compression_level: 3,
         tunnel_token: TOKEN.to_owned(),
         max_request_body_bytes: 1024 * 1024,
@@ -1021,24 +1022,24 @@ async fn whitelist_blocks_with_text_and_hot_update_applies() {
     assert_eq!(body.as_ref(), b"0123456789");
     assert_eq!(target.captured().len(), 2);
 
-    // 热更新为空白名单：新请求立即按新规则执行（无需重启）。
+    // 热更新为空白名单：默认拒绝（不放行任何来源），新请求立即按新规则执行（无需重启）。
     config.ip_whitelist = Vec::new();
     runtime.update_hot(&config, true);
     let (status, _, _) = send_full(&runtime, loopback, "GET", "/ok", &[], b"").await;
-    assert_eq!(status, StatusCode::OK);
-    assert_eq!(target.captured().len(), 3);
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    assert_eq!(target.captured().len(), 2);
 
     let snap = snapshot(&metrics);
     assert_eq!(
         total(&snap, "http.requests"),
-        3,
+        2,
         "blocked request not admitted"
     );
-    assert_eq!(total(&snap, "requests.completed"), 3);
+    assert_eq!(total(&snap, "requests.completed"), 2);
     assert_eq!(total(&snap, "requests.failed"), 0);
-    assert_eq!(total(&snap, "http.blocked"), 1);
-    assert_eq!(total(&snap, "target.requests"), 3);
-    assert_eq!(class_count(&snap, "2xx"), 3);
+    assert_eq!(total(&snap, "http.blocked"), 2);
+    assert_eq!(total(&snap, "target.requests"), 2);
+    assert_eq!(class_count(&snap, "2xx"), 2);
     assert_eq!(class_count(&snap, "4xx"), 0);
     assert_eq!(total(&snap, "errors"), 0);
     let loopback_row = snap
@@ -1047,8 +1048,8 @@ async fn whitelist_blocks_with_text_and_hot_update_applies() {
         .iter()
         .find(|row| row.ip == TEST_IP)
         .expect("loopback row");
-    assert_eq!(loopback_row.blocked, 1);
-    assert_eq!(loopback_row.requests, 1);
+    assert_eq!(loopback_row.blocked, 2);
+    assert_eq!(loopback_row.requests, 0);
     let allowed_row = snap
         .global
         .ips
@@ -1063,8 +1064,8 @@ async fn whitelist_blocks_with_text_and_hot_update_applies() {
         .iter()
         .find(|row| row.path == "/ok")
         .expect("path row");
-    assert_eq!(path_row.requests, 3);
-    assert_eq!(path_row.response_bytes, 30);
+    assert_eq!(path_row.requests, 2);
+    assert_eq!(path_row.response_bytes, 20);
 }
 
 #[tokio::test]
@@ -2066,6 +2067,7 @@ impl TlsInstance {
                 tunnel: tunnel_std,
             },
             material.acceptor.clone(),
+            material.tunnel_acceptor.clone(),
             Arc::clone(&metrics),
             cancel.clone(),
         )
@@ -3720,4 +3722,77 @@ async fn real_tunnel_rejects_other_than_cancel_still_count_tunnel_client_and_war
         .await
         .expect("accept loops stop")
         .expect("join accept loops");
+}
+
+#[tokio::test]
+async fn tunnel_ip_whitelist_blocks_before_tls_and_hot_update_controls_new_connections() {
+    let target = start_target("TWL").await;
+    let instance = TlsInstance::start(target.addr.port(), |cfg| {
+        cfg.tunnel_ip_whitelist = vec!["10.0.0.0/8".to_owned()];
+    })
+    .await;
+
+    // 来源 127.0.0.1 不在白名单：TCP 被接受后立即关闭，TLS 握手前即失败；不进入认证/在线池。
+    let tcp = TcpStream::connect(instance.tunnel_addr)
+        .await
+        .expect("tcp connect accepted");
+    let connector = build_client_tls_connector("127.0.0.1", None, true).expect("tls connector");
+    let name = server_name("127.0.0.1").expect("server name");
+    let denied = connector.connect(name.clone(), tcp).await;
+    assert!(
+        denied.is_err(),
+        "whitelist-denied tunnel connection must be dropped before TLS completes"
+    );
+    let mut blocked_ready = false;
+    for _ in 0..100 {
+        let snap = snapshot(&instance.metrics);
+        if error_count(&snap, "tunnel.client") >= 1 {
+            blocked_ready = true;
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    assert!(
+        blocked_ready,
+        "denied tunnel connection counted as tunnel.client"
+    );
+    assert_eq!(instance.runtime.connected_clients(), 0);
+    assert_eq!(total(&snapshot(&instance.metrics), "tunnel.opens"), 0);
+
+    // 热更新为允许回环（使用 IPv4-mapped 形式验证规范化匹配）：新连接可完成 TLS+认证。
+    let mut allow_loopback = instance.config.clone();
+    allow_loopback.tunnel_ip_whitelist = vec!["::ffff:127.0.0.1".to_owned()];
+    instance.runtime.update_hot(&allow_loopback, true);
+    let (task, shutdown) = instance.connect_tunnel("allowed-loopback").await;
+    let mut connected = false;
+    for _ in 0..200 {
+        if instance.runtime.connected_clients() == 1 {
+            connected = true;
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+    assert!(connected, "hot-updated tunnel whitelist allows new client");
+    shutdown.cancel();
+    let _ = tokio::time::timeout(Duration::from_secs(2), task).await;
+    for _ in 0..200 {
+        if instance.runtime.connected_clients() == 0 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(5)).await;
+    }
+
+    // 热更新为空列表：默认拒绝所有隧道客户端来源（新连接失败）。
+    let mut empty = instance.config.clone();
+    empty.tunnel_ip_whitelist = Vec::new();
+    instance.runtime.update_hot(&empty, true);
+    let tcp = TcpStream::connect(instance.tunnel_addr)
+        .await
+        .expect("tcp connect accepted");
+    let denied = connector.connect(name, tcp).await;
+    assert!(
+        denied.is_err(),
+        "empty tunnelIpWhitelist denies all tunnel client sources by default"
+    );
+    assert_eq!(instance.runtime.connected_clients(), 0);
 }

@@ -32,7 +32,7 @@ use httpx_tunnel::{
 };
 use httpx_types::normalize_ip;
 use serde_json::json;
-use tracing::{debug, info};
+use tracing::{debug, info, warn};
 use uuid::Uuid;
 
 use crate::headers;
@@ -460,6 +460,21 @@ where
     // 白名单：不读请求体、不接纳（http.requests 不增加）、不联系目标；403 文本响应严格匹配契约。
     if !hot.ip_whitelist.allows(peer_ip) {
         runtime.metrics().request_blocked(instance, peer_ip);
+        // 显式 warn 事件：把被拦截的来源 IP 与路径写进可读 message，便于在日志页直接看到/搜索
+        // 需要放行的来源 IP（同时保留 client_ip/blocked 等结构化字段）。
+        warn!(
+            target: "proxy",
+            instance_id = %instance,
+            method = %method_raw,
+            path = %path_raw,
+            status = 403,
+            client_ip = %access.client_ip,
+            blocked = true,
+            "IP 不在白名单，请求被拦截 client_ip={} method={} path={}",
+            access.client_ip,
+            access.method,
+            access.path
+        );
         let body = Bytes::from_static(b"Forbidden: IP not allowed");
         let mut response = Response::new(ProxyBody::from(body.clone()));
         *response.status_mut() = StatusCode::FORBIDDEN;

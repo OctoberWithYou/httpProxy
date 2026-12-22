@@ -1440,6 +1440,105 @@ async fn tls13_default_and_tls12_only_client_both_handshake() {
     );
 }
 
+#[tokio::test]
+async fn tunnel_acceptor_negotiates_h2_alpn_while_http_acceptors_do_not() {
+    let tmp = TempDir::new("alpn");
+    let data_dir = tmp.path().join("data");
+    let material = load_or_generate_server_tls(None, None, &data_dir).expect("generate");
+    let connector = build_client_tls_connector("localhost", Some(&material.cert_path), false)
+        .expect("connector trusting self-signed cert");
+
+    // 隧道 acceptor 与隧道客户端都声明 ["h2", "http/1.1"]，协商结果按服务端偏好为 h2；
+    // 应用层仍是 HPX3 自定义协议（仅握手 ALPN 外观改变）。
+    let (client, server) = try_handshake(
+        &material.tunnel_acceptor,
+        &connector,
+        server_name("localhost").expect("DNS name"),
+    )
+    .await
+    .expect("tunnel handshake must succeed");
+    assert_eq!(client.get_ref().1.alpn_protocol(), Some(&b"h2"[..]));
+    assert_eq!(server.get_ref().1.alpn_protocol(), Some(&b"h2"[..]));
+
+    // insecure 隧道连接器同样声明 ALPN 并协商 h2。
+    let insecure_connector =
+        build_client_tls_connector("localhost", None, true).expect("insecure tunnel connector");
+    let (client, _server) = try_handshake(
+        &material.tunnel_acceptor,
+        &insecure_connector,
+        server_name("localhost").expect("DNS name"),
+    )
+    .await
+    .expect("insecure tunnel handshake must succeed");
+    assert_eq!(client.get_ref().1.alpn_protocol(), Some(&b"h2"[..]));
+
+    // 管理入口与代理入口共用的 acceptor 不配置 ALPN：即使隧道客户端在 ClientHello 中
+    // 提供 h2/http1.1，也不会协商出协议（保持 HTTP/1.1 服务语义，浏览器不会尝试 h2）。
+    let (client, server) = try_handshake(
+        &material.acceptor,
+        &connector,
+        server_name("localhost").expect("DNS name"),
+    )
+    .await
+    .expect("http/1.1 acceptor handshake must succeed");
+    assert_eq!(client.get_ref().1.alpn_protocol(), None);
+    assert_eq!(server.get_ref().1.alpn_protocol(), None);
+}
+
+#[tokio::test]
+async fn tunnel_connector_and_acceptor_resume_tls_session_across_reconnects() {
+    let tmp = TempDir::new("resumption");
+    let data_dir = tmp.path().join("data");
+    let material = load_or_generate_server_tls(None, None, &data_dir).expect("generate");
+    // connector 在整个进程生命周期复用（与 httpx-client 的 run_client_loop 一致），
+    // 内部 ClientConfig 的 resumption 缓存跨连接共享。
+    let connector = build_client_tls_connector("localhost", Some(&material.cert_path), false)
+        .expect("connector trusting self-signed cert");
+    let name = || server_name("localhost").expect("DNS name");
+
+    // 首次连接走完整握手；驱动一轮应用数据，让 NewSessionTicket 到达客户端并写入缓存。
+    let (mut client, mut server) = try_handshake(&material.tunnel_acceptor, &connector, name())
+        .await
+        .expect("first handshake");
+    assert_eq!(
+        client.get_ref().1.handshake_kind(),
+        Some(rustls::HandshakeKind::Full),
+        "first handshake must be full"
+    );
+    client.write_all(b"ping").await.expect("client write");
+    client.flush().await.expect("client flush");
+    let mut buf = [0u8; 4];
+    server.read_exact(&mut buf).await.expect("server read");
+    server.write_all(b"pong").await.expect("server write");
+    server.flush().await.expect("server flush");
+    let mut echoed = [0u8; 4];
+    client.read_exact(&mut echoed).await.expect("client read");
+    assert_eq!(&echoed, b"pong");
+    drop(client);
+    drop(server);
+
+    // 第二次连接使用同一 connector 与同一 tunnel_acceptor（共享 session_storage）：
+    // TLS 会话恢复成功，握手为 Resumed（非完整握手）。
+    let (client2, server2) = try_handshake(&material.tunnel_acceptor, &connector, name())
+        .await
+        .expect("second handshake");
+    assert_eq!(
+        client2.get_ref().1.handshake_kind(),
+        Some(rustls::HandshakeKind::Resumed),
+        "reconnect must resume the TLS session"
+    );
+    assert_eq!(
+        server2.get_ref().1.handshake_kind(),
+        Some(rustls::HandshakeKind::Resumed),
+        "server must also report resumed handshake"
+    );
+    assert_eq!(
+        client2.get_ref().1.alpn_protocol(),
+        Some(&b"h2"[..]),
+        "resumed tunnel connection keeps negotiated ALPN"
+    );
+}
+
 // ───────────────────────────── 目标侧 ClientConfig ─────────────────────────────
 
 #[tokio::test]

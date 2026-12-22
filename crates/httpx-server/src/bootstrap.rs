@@ -131,6 +131,11 @@ fn bind_single(ip: IpAddr, port: u16) -> std::io::Result<TcpListener> {
         IpAddr::V6(_) => Domain::IPV6,
     };
     let socket = Socket::new(domain, Type::STREAM, Some(Protocol::TCP))?;
+    // 允许在旧连接处于 TIME_WAIT/FIN_WAIT 时重新绑定监听端口，避免进程被 OOM 杀掉后
+    // systemd 重启循环里因“Address already in use”长时间无法恢复（不允许多个活跃监听并存）。
+    // Windows 上 SO_REUSEADDR 语义不同（允许重复绑定），仅在 Unix 设置。
+    #[cfg(unix)]
+    socket.set_reuse_address(true)?;
     if ip.is_ipv6() {
         // 双栈规则要求 IPv6 listener 只接受 IPv6（与独立 IPv4 listener 并存）；显式 IPv6 字面量同样单栈。
         socket.set_only_v6(true)?;

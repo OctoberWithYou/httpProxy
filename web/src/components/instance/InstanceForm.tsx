@@ -447,7 +447,17 @@ export function InstanceForm(props: InstanceFormProps): ReactNode {
               {renderNumericField("compressionLevel")}
 
               <div className={`field ${styles.fieldWide}`}>
-                <label htmlFor={fieldId("ipWhitelist")} className="field-label">IP 白名单</label>
+                <div className="field-label-row">
+                  <label htmlFor={fieldId("ipWhitelist")} className="field-label">IP 白名单</label>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => updateField("ipWhitelist", "0.0.0.0/0\n::/0")}
+                    disabled={submitting}
+                  >
+                    允许所有 IP
+                  </button>
+                </div>
                 <textarea
                   id={fieldId("ipWhitelist")}
                   name="ipWhitelist"
@@ -464,6 +474,37 @@ export function InstanceForm(props: InstanceFormProps): ReactNode {
                 <p id={hintId("ipWhitelist")} className="field-hint">{hintFor("ipWhitelist")}</p>
                 {fieldErrors.ipWhitelist ? (
                   <p id={errorId("ipWhitelist")} className="field-error" role="alert">{fieldErrors.ipWhitelist}</p>
+                ) : null}
+              </div>
+
+              <div className={`field ${styles.fieldWide}`}>
+                <div className="field-label-row">
+                  <label htmlFor={fieldId("tunnelIpWhitelist")} className="field-label">隧道客户端 IP 白名单</label>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={() => updateField("tunnelIpWhitelist", "0.0.0.0/0\n::/0")}
+                    disabled={submitting}
+                  >
+                    允许所有 IP
+                  </button>
+                </div>
+                <textarea
+                  id={fieldId("tunnelIpWhitelist")}
+                  name="tunnelIpWhitelist"
+                  className={`textarea${fieldErrors.tunnelIpWhitelist ? " is-invalid" : ""}`}
+                  rows={4}
+                  value={values.tunnelIpWhitelist}
+                  onChange={(event) => updateField("tunnelIpWhitelist", event.target.value)}
+                  placeholder={"每行一条 IP 或 CIDR，例如：\n127.0.0.1\n10.0.0.0/8\n# 以 # 开头的行为注释"}
+                  spellCheck={false}
+                  disabled={submitting}
+                  aria-invalid={fieldErrors.tunnelIpWhitelist ? true : undefined}
+                  aria-describedby={describedBy("tunnelIpWhitelist")}
+                />
+                <p id={hintId("tunnelIpWhitelist")} className="field-hint">{hintFor("tunnelIpWhitelist")}</p>
+                {fieldErrors.tunnelIpWhitelist ? (
+                  <p id={errorId("tunnelIpWhitelist")} className="field-error" role="alert">{fieldErrors.tunnelIpWhitelist}</p>
                 ) : null}
               </div>
 

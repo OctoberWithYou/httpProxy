@@ -386,12 +386,24 @@ if mode == 'race':
     # audit detail includes changedFields and no secrets
     cu = [x for x in audit2['items'] if x.get('action') == 'config.update'][-1]
     assert 'changedFields' in json.dumps(cu.get('detail', {})), cu
-    # static real web/out + SPA fallback + RSC missing 404
-    st, _, html = call(port, 'GET', '/')
+    # 静态资源鉴权：未登录不得获取 web/out 页面/资源；/login 为自包含极简登录页；
+    # 登录后带 Cookie 才可加载页面与 SPA 回退；已登录 RSC 缺失仍 404。
+    st, _, _ = call(port, 'GET', '/')
+    assert st in (401, 303, 302), (st,)
+    st, _, _ = call(port, 'GET', '/instances')
+    assert st in (401, 303, 302), (st,)
+    st, _, body = call(port, 'GET', '/_next/static/chunks/app.js')
+    assert st in (401, 404), (st, body[:120])
+    st, _, login_html = call(port, 'GET', '/login')
+    assert st == 200 and b'<html' in login_html.lower(), (st, login_html[:120])
+    assert b'/api/auth/login' in login_html
+    assert b'httpProxy' not in login_html and '代理'.encode() not in login_html and '隧道'.encode() not in login_html
+    assert b'<script src' not in login_html and b'<link' not in login_html
+    st, _, html = call(port, 'GET', '/', headers={'Cookie': session[0]})
     assert st == 200 and b'<html' in html.lower(), (st, html[:120])
-    st, _, html2 = call(port, 'GET', '/instances')
+    st, _, html2 = call(port, 'GET', '/instances', headers={'Cookie': session[0]})
     assert st == 200 and b'<html' in html2.lower(), (st, html2[:120])
-    st, _, body = call(port, 'GET', '/__next.AB.MISSING.txt')
+    st, _, body = call(port, 'GET', '/__next.AB.MISSING.txt', headers={'Cookie': session[0]})
     assert st == 404 and b'<html' not in body.lower(), (st, body[:120])
     # ---- D02: PATCH tunnelToken emits instance.update(tunnelToken:"changed") + instance.token.rotate{rotated:true} ----
     st, before_patch = api(session, 'GET', '/api/instances/' + inst_id, expect=200)
@@ -662,7 +674,7 @@ elif mode == 'access':
     assert os.path.isfile(client_exe), ('debug httpx-client.exe missing', client_exe)
     session = login()
     proxy_port, tunnel_port = freeport(), freeport()
-    st, inst = api(session, 'POST', '/api/instances', {'name': 'access-e2e', 'proxyPort': proxy_port, 'tunnelPort': tunnel_port, 'targetScheme': 'http', 'targetHost': '127.0.0.1', 'targetPort': target_port, 'ipWhitelist': []}, expect=201)
+    st, inst = api(session, 'POST', '/api/instances', {'name': 'access-e2e', 'proxyPort': proxy_port, 'tunnelPort': tunnel_port, 'targetScheme': 'http', 'targetHost': '127.0.0.1', 'targetPort': target_port, 'ipWhitelist': ['0.0.0.0/0', '::/0'], 'tunnelIpWhitelist': ['0.0.0.0/0', '::/0']}, expect=201)
     iid = inst['id']; token = inst['tunnelToken']
     api(session, 'POST', '/api/instances/' + iid + '/start', expect=200)
     client_out = open(os.path.join(data_dir, 'client.stdout.log'), 'wb')
@@ -812,6 +824,7 @@ fn create_req(name: &str, proxy_port: u16, tunnel_port: u16) -> InstanceCreate {
         target_host: "127.0.0.1".to_owned(),
         target_port: 18080,
         ip_whitelist: Vec::new(),
+        tunnel_ip_whitelist: vec!["0.0.0.0/0".to_owned(), "::/0".to_owned()],
         compression_level: 12,
         tunnel_token: None,
         max_request_body_bytes: 67_108_864,

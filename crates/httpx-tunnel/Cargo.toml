@@ -24,6 +24,7 @@ httpx-proto = { path = "../httpx-proto" }
 httpx-tls = { path = "../httpx-tls" }
 httpx-types = { path = "../httpx-types" }
 hyper.workspace = true
+rand.workspace = true
 hyper-util.workspace = true
 rustls.workspace = true
 thiserror.workspace = true

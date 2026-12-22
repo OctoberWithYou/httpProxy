@@ -25,6 +25,9 @@ pub enum ProxyRuntimeInitError {
     /// `ipWhitelist` 无法解析（与 `HotProxyConfig::from_instance` 的 422 同源）。
     #[error("invalid ipWhitelist: {0}")]
     InvalidWhitelist(String),
+    /// `tunnelIpWhitelist` 无法解析（与 `HotProxyConfig::from_instance` 的 422 同源）。
+    #[error("invalid tunnelIpWhitelist: {0}")]
+    InvalidTunnelWhitelist(String),
 }
 
 /// 一个在线隧道的池槽位。`slot_id` 唯一标识一次注册，保证 `ClientLease::drop` 只移除自己的槽位。
@@ -210,9 +213,12 @@ impl ProxyRuntime {
     ) -> Result<Arc<Self>, ProxyRuntimeInitError> {
         let ip_whitelist = parse_whitelist(&config.ip_whitelist)
             .map_err(ProxyRuntimeInitError::InvalidWhitelist)?;
+        let tunnel_ip_whitelist = parse_whitelist(&config.tunnel_ip_whitelist)
+            .map_err(ProxyRuntimeInitError::InvalidTunnelWhitelist)?;
         let hot = HotProxyConfig {
             instance_id,
             ip_whitelist,
+            tunnel_ip_whitelist,
             max_request_body_bytes: config.max_request_body_bytes,
             max_concurrent_requests: config.max_concurrent_requests,
             accepting: true,
@@ -274,9 +280,22 @@ impl ProxyRuntime {
                 self.proxy_cfg.load_full().ip_whitelist.clone()
             }
         };
+        let tunnel_ip_whitelist = match parse_whitelist(&cfg.tunnel_ip_whitelist) {
+            Ok(parsed) => parsed,
+            Err(err) => {
+                warn!(
+                    target: "proxy",
+                    instance_id = %self.instance_id,
+                    error = %err,
+                    "invalid tunnelIpWhitelist in update_hot; keeping previous parsed whitelist"
+                );
+                self.proxy_cfg.load_full().tunnel_ip_whitelist.clone()
+            }
+        };
         let hot = HotProxyConfig {
             instance_id: self.instance_id,
             ip_whitelist,
+            tunnel_ip_whitelist,
             max_request_body_bytes: cfg.max_request_body_bytes,
             max_concurrent_requests: cfg.max_concurrent_requests,
             accepting,
@@ -663,6 +682,7 @@ mod tests {
             target_host: "127.0.0.1".to_owned(),
             target_port: 18082,
             ip_whitelist: Vec::new(),
+            tunnel_ip_whitelist: Vec::new(),
             compression_level: 3,
             tunnel_token: "0123456789abcdef".to_owned(),
             max_request_body_bytes: 1024,
@@ -687,12 +707,35 @@ mod tests {
             ProxyRuntime::new(bad.id, &bad, Arc::clone(&metrics)),
             Err(ProxyRuntimeInitError::InvalidWhitelist(_))
         ));
+        let mut bad_tunnel = config(8);
+        bad_tunnel.tunnel_ip_whitelist = vec!["not-an-ip".to_owned()];
+        assert!(matches!(
+            ProxyRuntime::new(bad_tunnel.id, &bad_tunnel, Arc::clone(&metrics)),
+            Err(ProxyRuntimeInitError::InvalidTunnelWhitelist(_))
+        ));
         let cfg = config(8);
         let runtime = ProxyRuntime::new(cfg.id, &cfg, Arc::clone(&metrics)).expect("runtime");
         let hot = runtime.proxy_config();
         assert_eq!(hot.instance_id, cfg.id);
         assert!(hot.accepting);
-        assert!(hot.ip_whitelist.allows("127.0.0.1".parse().expect("ip")));
+        assert!(!hot.ip_whitelist.allows("127.0.0.1".parse().expect("ip")));
+        assert!(!hot
+            .tunnel_ip_whitelist
+            .allows("127.0.0.1".parse().expect("ip")));
+        // 热更新隧道客户端白名单：允许/拒绝对新连接生效。
+        let mut allowed_tunnel = cfg.clone();
+        allowed_tunnel.tunnel_ip_whitelist = vec!["10.0.0.0/8".to_owned()];
+        runtime.update_hot(&allowed_tunnel, true);
+        let hot = runtime.proxy_config();
+        assert!(hot
+            .tunnel_ip_whitelist
+            .allows("10.1.2.3".parse().expect("ip")));
+        assert!(hot
+            .tunnel_ip_whitelist
+            .allows("::ffff:10.1.2.3".parse().expect("mapped ip")));
+        assert!(!hot
+            .tunnel_ip_whitelist
+            .allows("127.0.0.1".parse().expect("ip")));
         assert_eq!(runtime.connected_clients(), 0);
         assert_eq!(runtime.inflight(), 0);
         assert!(runtime.is_accepting());

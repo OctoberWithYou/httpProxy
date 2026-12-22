@@ -14,7 +14,10 @@
 //! - [**客户端连接器**](client)：[`build_client_tls_connector`] 面向 `httpx-client` 连接隧道端口。
 //!   默认使用操作系统根证书校验链与主机名；`tls_ca` 提供时以其 PEM 证书**替换**默认信任根；
 //!   `insecure` 仅在显式传入 `true` 时跳过证书链/主机名/有效期校验。握手时请用
-//!   [`server_name`] 由 `server_host` 构造 SNI。
+//!   [`server_name`] 由 `server_host` 构造 SNI。隧道连接器声明 ALPN `h2`/`http/1.1`
+//!   （仅降低 TLS 指纹特征，应用层仍是 HPX3，不做 HTTP/2），并启用内存会话恢复缓存。
+//!   服务端 [`ServerTlsMaterial::tunnel_acceptor`] 为隧道提供独立 acceptor（ALPN +
+//!   共享内存会话存储），管理/代理入口使用的 [`ServerTlsMaterial::acceptor`] 保持不协商 ALPN。
 //! - [**目标侧配置**](client)：[`build_target_tls_config`] 返回供 `httpx-tunnel::forward`
 //!   使用的 `rustls::ClientConfig`（系统根或显式 `insecure`，ALPN `http/1.1`）。
 //!
@@ -38,6 +41,7 @@
 //! // 服务端：未配置证书时生成/复用到 <dataDir>/tls/self-signed.{crt,key}
 //! let material = httpx_tls::load_or_generate_server_tls(None, None, Path::new("data"))?;
 //! let _acceptor = material.acceptor.clone();
+//! let _tunnel_acceptor = material.tunnel_acceptor.clone();
 //!
 //! // 客户端：默认校验系统根 + 主机名；显式传入 tls_ca 可替换信任锚
 //! let connector = httpx_tls::build_client_tls_connector("localhost", None, false)?;
@@ -60,6 +64,14 @@ pub use server::{load_or_generate_server_tls, validate_server_tls_pair, ServerTl
 use std::sync::Arc;
 
 use rustls::crypto::CryptoProvider;
+
+/// 隧道客户端/服务端握手声明的 ALPN 协议列表（仅降低 TLS 指纹特征；应用层仍是 HPX3，不做 HTTP/2）。
+///
+/// 管理入口与代理入口（HTTP/1.1 服务）的 acceptor 不设置 ALPN，不协商 `h2`。
+pub const TUNNEL_ALPN_PROTOCOLS: [&[u8]; 2] = [b"h2", b"http/1.1"];
+
+/// TLS 会话恢复内存缓存容量上限（客户端与隧道服务端各自有界）。
+pub(crate) const SESSION_CACHE_CAPACITY: usize = 256;
 
 /// 本 crate 所有 `ServerConfig` / `ClientConfig` 使用的协议版本集合：TLS 1.3 优先、兼容 TLS 1.2。
 ///

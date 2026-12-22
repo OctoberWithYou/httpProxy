@@ -6,7 +6,7 @@
 //!   常量时间比较令牌 → 发送明文 `SERVER_AUTH_OK` 并 flush → 之后双向切换为 zstd（level 来自
 //!   `SERVER_AUTH_OK`）。
 //! - 认证后每个连接有四个角色：`reader`（增量解压 → 校验帧 → 分发）、`writer`（有界队列 →
-//!   逐帧写 zstd → flush → TLS）、`heartbeat`（周期发送 `HEARTBEAT` 并检测 `2×interval` 无入站帧）、
+//!   逐帧写 zstd → flush → TLS）、`heartbeat`（空闲时按随机化周期发送 `HEARTBEAT` 并检测 `3×interval` 无入站帧）、
 //!   以及 `TunnelSession` 句柄（`request` / `request_with_ctx`）。
 //! - 每流接收分两类，均有明确硬上界（t63/F-01/F-02 修复）：
 //!   * 普通控制/响应事件（`RESPONSE` 帧、`SSE_HEAD`、终态）经每流 unbounded `mpsc` 内存通道，
@@ -77,6 +77,7 @@ use uuid::Uuid;
 
 use crate::error::{TunnelReject, TunnelRequestError, TunnelStreamError};
 use crate::handshake::{read_plain_frame, write_plain_frame, PlainReadError, PlainWriteError};
+use crate::heartbeat::{heartbeat_death_timeout, heartbeat_is_due, random_heartbeat_gap};
 use crate::types::{OutboundRequest, TunnelResponse};
 use crate::zstd_stream::{ZstdReader, ZstdWriter};
 
@@ -89,9 +90,6 @@ const WRITER_QUEUE_CAPACITY: usize = 256;
 /// 每流 SSE 事件长度 RLE 段数硬上限（每段 8B → 元数据 ≤512 KiB）。载荷字节仍由 `initialWindow`
 /// （1 MiB）严格限制；段数/载荷双上界保证每流 SSE 待消费内存有界（≈1.5 MiB + 常数）。
 const MAX_PENDING_SSE_RUNS: usize = 65_536;
-/// 心跳存活容差：`now - last_rx > 2×interval` 判死，允许少量调度抖动。
-const HEARTBEAT_GRACE: Duration = Duration::from_millis(100);
-
 /// 分配 `SERVER_AUTH_OK.connId` 的进程级单调计数器（仅诊断用途，非安全边界）。
 static NEXT_CONN_ID: AtomicU64 = AtomicU64::new(1);
 
@@ -425,6 +423,8 @@ struct SessionInner {
     max_request_body_bytes: u32,
     initial_window: usize,
     last_rx_millis: Mutex<Instant>,
+    /// 本端最近一次成功写出任意帧（数据/控制/心跳/WINDOW_UPDATE）的时刻，用于空闲才发心跳。
+    last_tx_millis: Mutex<Instant>,
     started_at: Instant,
 }
 
@@ -436,6 +436,15 @@ impl SessionInner {
 
     fn last_rx_elapsed(&self) -> Duration {
         lock_mutex(&self.last_rx_millis).elapsed()
+    }
+
+    /// 记录本端最近一次成功写出任意帧的时刻（空闲才发心跳判定用）。
+    fn touch_tx(&self) {
+        *lock_mutex(&self.last_tx_millis) = Instant::now();
+    }
+
+    fn last_tx_elapsed(&self) -> Duration {
+        lock_mutex(&self.last_tx_millis).elapsed()
     }
 
     fn elapsed_ms(&self) -> u64 {
@@ -1434,6 +1443,7 @@ async fn flush_pending_credits<S: AsyncWrite + Unpin>(
             inner.mark_closed("write error");
             return false;
         }
+        inner.touch_tx();
         inner.metrics.tunnel_frame_out(
             inner.instance_id,
             FrameKind::WindowUpdate,
@@ -1484,6 +1494,7 @@ async fn writer_loop<S: AsyncWrite + Unpin>(
                         inner.mark_closed("write error");
                         break;
                     }
+                    inner.touch_tx();
                     if let Some(kind) = metrics_frame_kind(typ) {
                         inner.metrics.tunnel_frame_out(inner.instance_id, kind, payload_len);
                     }
@@ -1582,11 +1593,14 @@ async fn reader_loop<S: AsyncRead + Unpin>(
     }
 }
 
-/// 心跳任务：周期发送 `HEARTBEAT`，并在 `2×interval + 宽限` 无任何合法入站帧时判定对端死亡。
+/// 心跳任务：空闲时按 `[0.5,1.5]×interval` 随机周期发送 `HEARTBEAT`，并在
+/// `3×interval + 宽限` 无任何合法入站帧时判定对端死亡。
 async fn heartbeat_loop(inner: Arc<SessionInner>, interval_secs: u64) {
-    let period = Duration::from_secs(interval_secs.max(1));
-    let check_period = (period / 10).clamp(Duration::from_millis(50), Duration::from_millis(500));
-    let mut next_heartbeat = tokio::time::Instant::now() + period;
+    let base = Duration::from_secs(interval_secs.max(1));
+    let check_period = (base / 10).clamp(Duration::from_millis(50), Duration::from_millis(500));
+    let mut gap = random_heartbeat_gap(base);
+    let mut next_heartbeat = tokio::time::Instant::now() + gap;
+    let death_timeout = heartbeat_death_timeout(base);
     loop {
         tokio::select! {
             _ = inner.cancel.cancelled() => return,
@@ -1594,18 +1608,22 @@ async fn heartbeat_loop(inner: Arc<SessionInner>, interval_secs: u64) {
         }
         let now = tokio::time::Instant::now();
         if now >= next_heartbeat {
-            let frame = Frame::new(FrameType::Heartbeat, 0, 0, Heartbeat.encode());
-            if inner
-                .writer_tx
-                .send(WriterCmd { frame, ack: None })
-                .await
-                .is_err()
-            {
-                return;
+            // 空闲才发：最近一个间隔内本端已写过任意帧（含 WINDOW_UPDATE/数据/控制/心跳）则跳过。
+            if heartbeat_is_due(inner.last_tx_elapsed(), gap) {
+                let frame = Frame::new(FrameType::Heartbeat, 0, 0, Heartbeat.encode());
+                if inner
+                    .writer_tx
+                    .send(WriterCmd { frame, ack: None })
+                    .await
+                    .is_err()
+                {
+                    return;
+                }
             }
-            next_heartbeat = now + period;
+            gap = random_heartbeat_gap(base);
+            next_heartbeat = now + gap;
         }
-        if inner.last_rx_elapsed() > period * 2 + HEARTBEAT_GRACE {
+        if inner.last_rx_elapsed() > death_timeout {
             debug!("tunnel peer heartbeat timeout");
             inner
                 .metrics
@@ -1806,6 +1824,7 @@ where
         max_request_body_bytes,
         initial_window,
         last_rx_millis: Mutex::new(Instant::now()),
+        last_tx_millis: Mutex::new(Instant::now()),
         started_at: Instant::now(),
     });
 
@@ -1870,6 +1889,7 @@ mod tests {
             max_request_body_bytes: 1024,
             initial_window,
             last_rx_millis: Mutex::new(Instant::now()),
+            last_tx_millis: Mutex::new(Instant::now()),
             started_at: Instant::now(),
         });
         (inner, writer_rx)

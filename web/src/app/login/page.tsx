@@ -181,14 +181,14 @@ export default function LoginPage(): ReactNode {
             <BrandIcon />
           </span>
           <span className="login-brand-text">
-            <span className="login-brand-name">httpProxy</span>
-            <span className="login-brand-sub">HTTPS 代理与隧道管理台</span>
+            <span className="login-brand-name">服务管理平台</span>
+            <span className="login-brand-sub">统一管理控制台</span>
           </span>
         </div>
 
         <div className="login-card">
           <h1 className="login-title">管理员登录</h1>
-          <p className="login-desc">使用管理员账号登录，管理代理实例、服务端配置、指标与审计记录。</p>
+          <p className="login-desc">使用管理员账号登录，管理服务实例、系统配置、指标与审计记录。</p>
 
           <form className="login-form" onSubmit={(event) => void handleSubmit(event)} noValidate>
             {showSessionNotice ? (

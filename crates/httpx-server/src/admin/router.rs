@@ -10,7 +10,8 @@ use std::time::{Duration, Instant};
 
 use axum::body::{Body, HttpBody};
 use axum::extract::{Request, State};
-use axum::http::header::CONTENT_LENGTH;
+use axum::http::header::{ACCEPT, CACHE_CONTROL, CONTENT_LENGTH, CONTENT_TYPE, LOCATION};
+use axum::http::{Method, StatusCode};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Json, Response};
 use axum::routing::{any, get, post};
@@ -321,12 +322,150 @@ async fn health() -> impl IntoResponse {
     }))
 }
 
+/// 极简登录页（未登录时由服务端直接返回）：不依赖任何外部/静态资源，全部内联；不出现产品/代理/
+/// 隧道等特征文案。登录成功（`/api/auth/login` 200 + Set-Cookie）后跳转 `/`，由已认证的静态托管
+/// 继续加载前端页面。
+const MINIMAL_LOGIN_HTML: &str = r#"<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录 · 服务管理平台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#0f172a}
+.card{width:min(380px,92vw);background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:32px 28px;box-shadow:0 10px 30px rgba(15,23,42,.08)}
+h1{font-size:20px;margin:0 0 6px;font-weight:600}
+.sub{font-size:13px;color:#64748b;margin:0 0 22px}
+label{display:block;font-size:13px;font-weight:500;margin:14px 0 6px}
+input{width:100%;height:40px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;outline:none}
+input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+button{width:100%;height:42px;margin-top:22px;border:0;border-radius:8px;background:#2563eb;color:#fff;font-size:15px;font-weight:500;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+.err{display:none;margin-top:14px;padding:10px 12px;border-radius:8px;background:#fef2f2;color:#b91c1c;font-size:13px;line-height:1.5;word-break:break-word}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>服务管理平台</h1>
+<p class="sub">请使用账号登录</p>
+<form id="f" novalidate>
+<label for="u">用户名</label>
+<input id="u" name="username" autocomplete="username" required>
+<label for="p">密码</label>
+<input id="p" name="password" type="password" autocomplete="current-password" required>
+<button id="b" type="submit">登录</button>
+<div id="e" class="err" role="alert"></div>
+</form>
+</main>
+<script>
+(function(){
+  var f=document.getElementById('f'),u=document.getElementById('u'),p=document.getElementById('p'),b=document.getElementById('b'),e=document.getElementById('e');
+  function show(msg){e.textContent=msg;e.style.display='block';}
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    e.style.display='none';
+    if(!u.value.trim()||!p.value){show('请输入用户名和密码');return;}
+    b.disabled=true;
+    fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({username:u.value,password:p.value})})
+      .then(function(r){return r.json().catch(function(){return null;}).then(function(j){return {ok:r.ok,status:r.status,j:j};});})
+      .then(function(res){
+        if(res.ok){window.location.replace('/');return;}
+        var j=res.j||{};
+        var err=j.error||{};
+        var msg=err.message||'登录失败，请稍后重试';
+        if(res.status===401&&err.code==='INVALID_CREDENTIALS'&&j.remainingAttempts!=null){msg+='（剩余尝试次数：'+j.remainingAttempts+'）';}
+        show(msg);
+        b.disabled=false;
+      })
+      .catch(function(){show('网络错误，请稍后重试');b.disabled=false;});
+  });
+})();
+</script>
+</body>
+</html>
+"#;
+
+/// 未登录时返回极简登录页（GET 带正文；HEAD 仅响应头；其它方法交给静态处理返回 405）。
+fn minimal_login_response(method: &Method) -> Response {
+    let builder = Response::builder()
+        .status(StatusCode::OK)
+        .header(CONTENT_TYPE, "text/html; charset=utf-8")
+        .header(CACHE_CONTROL, "no-store")
+        .header(CONTENT_LENGTH, MINIMAL_LOGIN_HTML.len().to_string());
+    let body = if method == Method::HEAD {
+        Body::empty()
+    } else {
+        Body::from(MINIMAL_LOGIN_HTML)
+    };
+    builder.body(body).unwrap_or_else(|_| {
+        Response::builder()
+            .status(StatusCode::INTERNAL_SERVER_ERROR)
+            .body(Body::empty())
+            .expect("static error response")
+    })
+}
+
+/// 未登录静态资源：导航请求重定向到 `/login`；资源请求返回 401（不泄露 web/out 内容/目录信息）。
+fn unauthenticated_static_response(wants_html: bool) -> Response {
+    if wants_html {
+        return Response::builder()
+            .status(StatusCode::SEE_OTHER)
+            .header(LOCATION, "/login")
+            .header(CACHE_CONTROL, "no-store")
+            .header(CONTENT_LENGTH, "0")
+            .body(Body::empty())
+            .unwrap_or_else(|_| {
+                Response::builder()
+                    .status(StatusCode::INTERNAL_SERVER_ERROR)
+                    .body(Body::empty())
+                    .expect("static error response")
+            });
+    }
+    Response::builder()
+        .status(StatusCode::UNAUTHORIZED)
+        .header(CONTENT_TYPE, "text/plain; charset=utf-8")
+        .header(CACHE_CONTROL, "no-store")
+        .body(Body::from("Unauthorized\n"))
+        .unwrap_or_else(|_| {
+            Response::builder()
+                .status(StatusCode::INTERNAL_SERVER_ERROR)
+                .body(Body::empty())
+                .expect("static error response")
+        })
+}
+
+/// 根据 Cookie 中的会话 ID 校验当前管理会话是否有效（与 protected API 同一 SessionStore/时钟）。
+async fn has_valid_admin_session(state: &AppState, headers: &axum::http::HeaderMap) -> bool {
+    let Some(session_id) = super::middleware::session_id_from_headers(headers) else {
+        return false;
+    };
+    let now = state.login_guard.now();
+    state.sessions.query(&session_id, now).await.is_some()
+}
+
 async fn api_or_static_fallback(State(state): State<AppState>, request: Request) -> Response {
     let path = request.uri().path().to_owned();
     if path == "/api" || path.starts_with("/api/") {
         return unknown_api(&state, request.headers()).await;
     }
-    state.static_files.serve(request.method(), &path).await
+    let method = request.method().clone();
+    if has_valid_admin_session(&state, request.headers()).await {
+        return state.static_files.serve(&method, &path).await;
+    }
+    // 未认证：`/login` 提供自包含极简登录页；其余页面/静态资源一律不放行。
+    if path == "/login" || path == "/login/" {
+        if method == Method::GET || method == Method::HEAD {
+            return minimal_login_response(&method);
+        }
+        return state.static_files.serve(&method, &path).await;
+    }
+    let wants_html = request
+        .headers()
+        .get(ACCEPT)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|value| value.to_ascii_lowercase().contains("text/html"));
+    unauthenticated_static_response(wants_html && (method == Method::GET || method == Method::HEAD))
 }
 
 #[cfg(test)]
@@ -395,6 +534,15 @@ mod tests {
             .expect("build request")
     }
 
+    fn authed_request(method: &str, uri: &str, cookie: &str) -> HttpRequest<Body> {
+        HttpRequest::builder()
+            .method(method)
+            .uri(uri)
+            .header(COOKIE.as_str(), cookie)
+            .body(Body::empty())
+            .expect("build authenticated request")
+    }
+
     fn assert_security_headers(response: &Response) {
         let headers = response.headers();
         assert_eq!(
@@ -426,7 +574,13 @@ mod tests {
     async fn health_is_public_json_with_version_and_security_headers() {
         let dir = temp_dir("health");
         fs::write(dir.join("index.html"), "<html>INDEX</html>").expect("index");
-        let router = build_router(test_state(dir.clone()).await);
+        let state = test_state(dir.clone()).await;
+        let session = state
+            .sessions
+            .create("127.0.0.1".parse().expect("ip"), 43_200, Utc::now())
+            .await;
+        let cookie = format!("httpx_admin_session={}", session.id);
+        let router = build_router(state);
         let response = router
             .clone()
             .oneshot(request("GET", "/api/health"))
@@ -448,10 +602,61 @@ mod tests {
         assert_eq!(json["status"], "ok");
         assert_eq!(json["version"], env!("CARGO_PKG_VERSION"));
         assert!(!json["version"].as_str().unwrap_or("").is_empty());
-        // 静态根与 SPA 路由回退均可用并带安全头。
+
+        // 未登录：导航请求重定向到 /login，不返回 index.html。
+        let nav = router
+            .clone()
+            .oneshot(
+                HttpRequest::builder()
+                    .method("GET")
+                    .uri("/instances")
+                    .header(axum::http::header::ACCEPT.as_str(), "text/html")
+                    .body(Body::empty())
+                    .expect("nav request"),
+            )
+            .await
+            .expect("unauth nav");
+        assert_eq!(nav.status(), StatusCode::SEE_OTHER);
+        assert_eq!(
+            nav.headers().get(LOCATION).and_then(|v| v.to_str().ok()),
+            Some("/login")
+        );
+        assert_security_headers(&nav);
+
+        // 未登录：静态资源返回 401，不泄露 index.html。
+        let asset = router
+            .clone()
+            .oneshot(request("GET", "/_next/static/chunks/app.js"))
+            .await
+            .expect("unauth asset");
+        assert_eq!(asset.status(), StatusCode::UNAUTHORIZED);
+        assert_security_headers(&asset);
+        let asset_body = body_string(asset).await;
+        assert!(!asset_body.contains("INDEX"));
+        assert!(!asset_body.contains("/_next"));
+
+        // 未登录 /login：自包含极简登录页（无外部资源、无产品/代理/隧道特征词）。
+        let login = router
+            .clone()
+            .oneshot(request("GET", "/login"))
+            .await
+            .expect("login page");
+        assert_eq!(login.status(), StatusCode::OK);
+        assert_security_headers(&login);
+        let login_html = body_string(login).await;
+        assert!(login_html.contains("/api/auth/login"));
+        assert!(login_html.contains("服务管理平台"));
+        assert!(!login_html.contains("httpProxy"));
+        assert!(!login_html.contains("代理"));
+        assert!(!login_html.contains("隧道"));
+        assert!(!login_html.contains("<script src"));
+        assert!(!login_html.contains("<link"));
+        assert!(!login_html.contains("_next"));
+
+        // 已登录：静态根与 SPA 路由回退均可用并带安全头。
         let static_response = router
             .clone()
-            .oneshot(request("GET", "/"))
+            .oneshot(authed_request("GET", "/", &cookie))
             .await
             .expect("static root");
         assert_eq!(static_response.status(), StatusCode::OK);
@@ -460,7 +665,7 @@ mod tests {
         assert_eq!(html, "<html>INDEX</html>");
         let spa = router
             .clone()
-            .oneshot(request("GET", "/deep/link"))
+            .oneshot(authed_request("GET", "/deep/link", &cookie))
             .await
             .expect("spa");
         assert_eq!(spa.status(), StatusCode::OK);
@@ -477,6 +682,7 @@ mod tests {
             .sessions
             .create("127.0.0.1".parse().expect("ip"), 43_200, Utc::now())
             .await;
+        let cookie = format!("httpx_admin_session={}", session.id);
         let router = build_router(state);
         for uri in ["/api", "/api/does-not-exist", "/api/instances"] {
             let response = router
@@ -502,17 +708,7 @@ mod tests {
         }
         let authenticated_unknown = router
             .clone()
-            .oneshot(
-                HttpRequest::builder()
-                    .method("GET")
-                    .uri("/api/does-not-exist")
-                    .header(
-                        COOKIE.as_str(),
-                        format!("httpx_admin_session={}", session.id),
-                    )
-                    .body(Body::empty())
-                    .expect("build authenticated request"),
-            )
+            .oneshot(authed_request("GET", "/api/does-not-exist", &cookie))
             .await
             .expect("authenticated unknown api");
         assert_eq!(authenticated_unknown.status(), StatusCode::NOT_FOUND);
@@ -521,7 +717,7 @@ mod tests {
         assert!(!body.contains("INDEX-MARKER"));
         let missing_rsc = router
             .clone()
-            .oneshot(request("GET", "/__next.AB.MISSING.txt"))
+            .oneshot(authed_request("GET", "/__next.AB.MISSING.txt", &cookie))
             .await
             .expect("rsc 404");
         assert_eq!(missing_rsc.status(), StatusCode::NOT_FOUND);
@@ -530,7 +726,7 @@ mod tests {
 
         let traversal = router
             .clone()
-            .oneshot(request("GET", "/%2e%2e/secret.txt"))
+            .oneshot(authed_request("GET", "/%2e%2e/secret.txt", &cookie))
             .await
             .expect("traversal");
         assert_eq!(traversal.status(), StatusCode::BAD_REQUEST);
@@ -538,7 +734,7 @@ mod tests {
 
         let post_static = router
             .clone()
-            .oneshot(request("POST", "/"))
+            .oneshot(authed_request("POST", "/", &cookie))
             .await
             .expect("post static");
         assert_eq!(post_static.status(), StatusCode::METHOD_NOT_ALLOWED);

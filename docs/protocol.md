@@ -115,7 +115,7 @@ payload[length]
 | `0x03` | `SSE_HEAD` | C→S | 0 | requestId | ≤ `131072`（128 KiB；status 2 + headers ≤65535） | 否 | SSE 响应头/状态 |
 | `0x04` | `SSE_CHUNK` | C→S | 0 | requestId | 1..=`maxChunkBytes`（65536）；**不得为 0 长度** | **是**（payload 长度） | SSE 数据块（原始字节） |
 | `0x05` | `SSE_END` | C→S | 0 | requestId | 0 | 否 | SSE 正常结束 |
-| `0x06` | `HEARTBEAT` | 双向 | 0 | 0 | 0 | 否 | 心跳；每 `heartbeatIntervalSeconds` 发送 |
+| `0x06` | `HEARTBEAT` | 双向 | 0 | 0 | 0 | 否 | 心跳；空闲时按 `[0.5,1.5]×heartbeatIntervalSeconds` 随机周期发送（§6.4） |
 | `0x07` | `ABORT` | 双向 | 0 | requestId | ≤ 259 字节（`u8 code + bstr msg ≤256`） | 否 | 流中止/取消（§6.5） |
 | `0x08` | `TARGET_RESULT` | C→S | 0 | requestId | 精确 40 字节 | 否 | 每请求恰一次的目标侧结果/统计（§6.6） |
 | `0x09` | `WINDOW_UPDATE` | S→C（v1；协议保留双向） | 0 | requestId | 精确 4 字节 | 否 | 归还该流发送信用（§8） |
@@ -237,8 +237,11 @@ bytes     body[bodyLen]   // 请求体原始字节
 
 ### 6.4 `HEARTBEAT`（`0x06`，双向）
 
-- `streamId=0`、`flags=0`、`length=0`；双方在认证后各自启动周期任务，每 `heartbeatIntervalSeconds`（AUTH_OK 值；默认 30）发送一次；业务空闲或繁忙都发送。
-- 任意已接收的合法帧（包括任意方向的数据/控制/心跳）都刷新"最后收到帧时间"；若 `now - last_rx > 2 × heartbeatIntervalSeconds` → 判定对端死亡，关闭连接（服务端移除客户端/所有流失败；客户端断开并重连）。实现允许加 ≤1s 调度容差。
+- `streamId=0`、`flags=0`、`length=0`；双方在认证后各自启动随机化心跳任务（`base = heartbeatIntervalSeconds`，AUTH_OK 值；默认 30）：
+  - **随机间隔**：每次调度（含连接建立后的首个相位）的发送间隔取 `base × uniform(0.5, 1.5)`，两端各自独立随机，避免固定周期/固定相位形成信标特征；
+  - **空闲才发**：到达计划时刻时，若本端在最近一个随机间隔内已成功写出任意帧（数据/控制/心跳/WINDOW_UPDATE），则跳过本次心跳并重新随机下一间隔；只在真正空闲时发送零载荷 `HEARTBEAT`（较旧实现“繁忙也发”的协议语义放宽为允许跳过空闲判定前的心跳；帧格式与字段不变）；
+  - 实际相邻心跳最大间隔（含跳过一次的最坏情况）约 `2 × base`，仍小于死亡判定阈值 `3 × base`。
+- 任意已接收的合法帧（包括任意方向的数据/控制/心跳）都刷新"最后收到帧时间"；若 `now - last_rx > 3 × heartbeatIntervalSeconds`（+ 调度宽限）→ 判定对端死亡，关闭连接（服务端移除客户端/所有流失败；客户端断开并重连）。实现允许加 ≤1s 调度容差。旧实现固定按 `base` 发送，天然小于该阈值，保持兼容。
 - 心跳不影响流控、不产生业务请求/响应；计入隧道指标 `tunnel.heartbeatsOut/In` 与 `packetsByType.HEARTBEAT`；`payloadLength=0` 计入 `tunnel.payloadOut/In` 贡献 0。
 - 不要求对心跳逐帧 ACK；收到 HEARTBEAT 只需刷新活动时间并计数。
 
@@ -422,8 +425,8 @@ async fn send_sse_chunk(stream, bytes):            # bytes.len() in 1..=65536
 | TLS 握手超时（服务端接受） | 服务端监听层 | 10s（固定） | 关闭该 TCP；不计入 connectedClients；日志 warn |
 | 预认证首帧超时 | 服务端 `accept_tunnel` | 10s | 关闭连接（不发送 REJECT） |
 | 预认证帧长度/格式 | 服务端 | 见 §4.1 | `SERVER_REJECT(PROTOCOL_ERROR)` 或直接关闭 |
-| 心跳发送周期 | 双方 | `heartbeatIntervalSeconds`（AUTH_OK；实例默认 30；连接级，仅新建/重连后连接采用，热改单独变化不断连） | 周期发送 `HEARTBEAT` |
-| 对端死亡判定 | 双方 | `2 × heartbeatIntervalSeconds` 无任何入站帧 | 关闭连接；服务端移除客户端/流失败；客户端进入重连 |
+| 心跳发送周期 | 双方 | 空闲时按 `[0.5,1.5] × heartbeatIntervalSeconds`（AUTH_OK；实例默认 30；随机相位；连接级，仅新建/重连后连接采用，热改单独变化不断连）随机调度发送 | 仅空闲（最近一个间隔内本端未发送任何帧）时发送 `HEARTBEAT` |
+| 对端死亡判定 | 双方 | `3 × heartbeatIntervalSeconds` 无任何入站帧（+ 调度宽限） | 关闭连接；服务端移除客户端/流失败；客户端进入重连 |
 | TLS 握手超时（客户端→服务端） | 客户端 | 10s（固定） | 连接失败 → 重试 |
 | 目标 TCP 建连超时 | 客户端转发器 | `targetConnectTimeoutMs`（AUTH_OK；默认 10000；与后续 TLS 握手共享同一总预算/deadline，从开始连接计） | **TCP 尚未 established** 即耗尽预算 → `ABORT(TARGET_CONNECT_TIMEOUT)`(2) → **`504 GATEWAY_TIMEOUT`** |
 | 目标 TCP 建连失败（非超时） | 客户端转发器 | 同上预算；端口无监听/TCP RST/拒绝、DNS 解析失败、网络不可达（`connect` 返回错误） | `ABORT(TARGET_UNREACHABLE)`(1) → **`502 BAD_GATEWAY`** |
@@ -481,12 +484,12 @@ async fn send_sse_chunk(stream, bytes):            # bytes.len() in 1..=65536
 ## 14. 测试向量与验收提示（摘要）
 
 - **帧头/消息编解码**（`httpx-proto` 单测）：为 §5.1/§5.2/§5.3/§6.1/§6.2/§6.3/§6.5/§6.6/§6.7 各构造至少 1 个 encode→decode golden 向量（十六进制），并验证截断、超长、非法 type、未知 flags、多余字节全部报错。
-- **认证**：错误/空/其他实例令牌 → `SERVER_REJECT(AUTH_FAILED)` 且未进入 zstd；客户端退出码 2；正确令牌 → `AUTH_OK` 后 1s 内可发/收 HEARTBEAT。
+- **认证**：错误/空/其他实例令牌 → `SERVER_REJECT(AUTH_FAILED)` 且未进入 zstd；客户端退出码 2；正确令牌 → `AUTH_OK` 后 `[0.5,1.5] × heartbeatIntervalSeconds` 内可发/收 HEARTBEAT（首个相位随机）。
 - **复用/保真**：单连接并发 30 个 REQUEST 乱序 RESPONSE；8 MiB 响应分多帧 `RESPONSE` + WINDOW_UPDATE 流水线；请求 `rawTarget` 原样送达目标。
 - **SSE 时序**：`SSE_HEAD` 后首个 `SSE_CHUNK` 在目标写出后 ≤1s 到下游；事件字节顺序一致；`SSE_END` 正常结束。
 - **流控**：服务端下游暂停读取某 SSE 流（不消费 chunk）→ 客户端该流信用在约 1 MiB 后耗尽停止发送；同连接另一流普通请求仍完成；恢复读取后信用归还、流继续；总发送未归还 ≤1 MiB。
 - **取消/断连**：下游断开 → 服务端发 `ABORT(7)`、客户端目标连接被关闭并回报 `TARGET_RESULT(4)`；强杀客户端 → 服务端未完成流 502/终止、实例保持监听；新客户端认证后新请求成功。
-- **心跳**：`heartbeatIntervalSeconds=1`，半开静默 → 双方 ≤2×1+容差秒判定断开；服务端 `connectedClients` 归零、实例仍 running。
+- **心跳**：`heartbeatIntervalSeconds=1`，半开静默 → 双方约 3×1+容差秒判定断开（发送间隔随机 `[0.5,1.5]s`、空闲才发、最大相邻心跳间隔约 2×base < 3×base）；服务端 `connectedClients` 归零、实例仍 running。
 - **健壮性**：预认证发送 `0x01`/超长 length（如 0xFFFFFFFF，服务端不得分配）→ 服务端发送 REJECT/关闭且进程存活；认证后发送未知 type/超长 length → 关闭该隧道、其他连接/实例正常。
 
 ---

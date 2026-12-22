@@ -17,7 +17,7 @@ use std::time::Duration;
 
 use httpx_metrics::Metrics;
 use httpx_tunnel::{accept_tunnel, TunnelAcceptConfig, TunnelReject};
-use httpx_types::InstanceConfig;
+use httpx_types::{normalize_ip, InstanceConfig};
 use hyper::server::conn::http1;
 use hyper::service::service_fn;
 use hyper_util::rt::{TokioIo, TokioTimer};
@@ -283,17 +283,21 @@ where
 /// - 每个新隧道连接通过共享 `Arc<ArcSwap<TunnelRuntimeConfig>>` 读取当时的令牌/目标/压缩等参数；
 /// - 外部 `cancel` 触发时 watcher 停止 accept、关闭在线客户端并强制关闭连接。
 ///
-/// 返回时两个监听 socket 已由调用方绑定并立即能 accept（任务已 spawn，无额外启动等待）。
+/// - `acceptor` / `tunnel_acceptor`：分别用于代理入口（HTTP/1.1，不协商 ALPN）与隧道端口
+///   （HPX3，声明 ALPN `h2`/`http/1.1` 并启用会话恢复缓存）的 TLS acceptor；
+/// - 返回时两个监听 socket 已由调用方绑定并立即能 accept（任务已 spawn，无额外启动等待）。
 pub fn spawn_instance_servers(
     instance_id: Uuid,
     config: InstanceConfig,
     listeners: InstanceListeners,
     acceptor: TlsAcceptor,
+    tunnel_acceptor: TlsAcceptor,
     metrics: Arc<Metrics>,
     cancel: CancellationToken,
 ) -> Result<InstanceServerHandles, io::Error> {
     let runtime = ProxyRuntime::new(instance_id, &config, metrics).map_err(|err| match err {
-        ProxyRuntimeInitError::InvalidWhitelist(message) => {
+        ProxyRuntimeInitError::InvalidWhitelist(message)
+        | ProxyRuntimeInitError::InvalidTunnelWhitelist(message) => {
             io::Error::new(io::ErrorKind::InvalidInput, message)
         }
     })?;
@@ -335,7 +339,7 @@ pub fn spawn_instance_servers(
             tunnel_accept_loop(
                 tunnel_runtime,
                 tunnel_listener,
-                acceptor,
+                tunnel_acceptor,
                 cancel,
                 tunnel_admission,
             ),
@@ -541,6 +545,26 @@ async fn tunnel_accept_loop(
             accepted = listener.accept() => match accepted {
                 Ok((tcp, peer)) => {
                     if !runtime.is_accepting() {
+                        drop(tcp);
+                        continue;
+                    }
+                    // 隧道客户端来源 IP 白名单：在准入/TLS 握手/认证之前按 TCP 对端 IP 判断；
+                    // 未命中直接关闭 TCP，不占 connectedClients、不进入认证，客户端按网络错误退避重试。
+                    let hot = runtime.proxy_config();
+                    if !hot.tunnel_ip_whitelist.allows(peer.ip()) {
+                        runtime
+                            .metrics()
+                            .error(Some(runtime.instance_id()), "tunnel.client");
+                        let client_ip = normalize_ip(peer.ip());
+                        warn!(
+                            target: "tunnel",
+                            instance_id = %runtime.instance_id(),
+                            remote_ip = %peer.ip(),
+                            client_ip = %client_ip,
+                            reason = "ip_not_allowed",
+                            "隧道客户端 IP 不在白名单，拒绝连接 client_ip={} reason=ip_not_allowed",
+                            client_ip
+                        );
                         drop(tcp);
                         continue;
                     }

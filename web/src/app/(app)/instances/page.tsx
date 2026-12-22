@@ -172,7 +172,7 @@ export default function InstancesPage(): ReactNode {
         <div className="page-heading">
           <h1 className="page-title">实例管理</h1>
           <p className="page-subtitle">
-            创建、配置、启停与删除代理/隧道实例，查看并轮换客户端接入令牌；默认每 5 秒自动刷新。
+            创建、配置、启停与删除服务实例，查看并轮换客户端接入令牌；默认每 5 秒自动刷新。
           </p>
         </div>
         <div className="page-actions">
@@ -258,7 +258,7 @@ export default function InstancesPage(): ReactNode {
               </span>
               <p className="empty-state-title">暂无实例</p>
               <p className="empty-state-text">
-                还没有配置任何代理或隧道实例。点击「新建实例」填写目标与端口，创建后即可启动并接入客户端。
+                还没有配置任何服务实例。点击「新建实例」填写目标与端口，创建后即可启动并接入客户端。
               </p>
               <div className={styles.emptyActions}>
                 <button type="button" className="btn btn-primary btn-sm" onClick={openCreateForm}>
@@ -316,7 +316,7 @@ export default function InstancesPage(): ReactNode {
         title="删除实例"
         message={
           deleteTarget !== null
-            ? `确定删除实例「${deleteTarget.name}」吗？删除后该实例的配置与隧道令牌将无法恢复，正在使用其令牌的客户端也会断开。`
+            ? `确定删除实例「${deleteTarget.name}」吗？删除后该实例的配置与接入令牌将无法恢复，正在使用其令牌的客户端也会断开。`
             : ""
         }
         tone="danger"

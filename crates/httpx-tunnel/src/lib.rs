@@ -50,6 +50,7 @@ pub mod client;
 pub mod error;
 pub mod forward;
 mod handshake;
+mod heartbeat;
 pub mod server;
 mod types;
 pub mod zstd_stream;

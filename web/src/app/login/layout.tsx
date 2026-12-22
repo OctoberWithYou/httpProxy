@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title: "登录",
-  description: "httpProxy 管理台管理员登录",
+  description: "服务管理平台管理员登录",
 };
 
 export default function LoginLayout({ children }: { children: ReactNode }): ReactNode {

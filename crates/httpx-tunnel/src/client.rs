@@ -47,6 +47,7 @@ use tracing::debug;
 use crate::error::{ClientHandshakeError, ClientRunError};
 use crate::forward::{TargetFailure, TargetForwarder, TargetResponse};
 use crate::handshake::{read_plain_frame, write_plain_frame, PlainReadError, PlainWriteError};
+use crate::heartbeat::{heartbeat_death_timeout, heartbeat_is_due, random_heartbeat_gap};
 use crate::zstd_stream::{ZstdReader, ZstdWriter};
 
 /// 客户端等待 `SERVER_AUTH_OK`/`SERVER_REJECT` 的超时。
@@ -55,8 +56,6 @@ const CLIENT_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
 const CLIENT_WRITER_QUEUE: usize = 256;
 /// `RESPONSE` 后续帧/`SSE_CHUNK` 分块上限（protocol §4.2 `maxChunkBytes` 固定值）。
 const CHUNK_LIMIT: usize = 65_536;
-/// 客户端心跳存活宽限。
-const HEARTBEAT_GRACE: Duration = Duration::from_millis(100);
 /// SSE 发送时单次聚集“已就绪”目标数据帧的最大轮询次数：只合并不等待的数据，孤立/慢速小事件
 /// 仍立即发出（不增加事件时延）；合并后每帧仍 ≤`maxChunkBytes`，`sseEvents` 按实际发送的
 /// `SSE_CHUNK` 帧数计数，与服务端 sse.events 保持一致。
@@ -173,6 +172,7 @@ where
         initial_window,
         max_chunk,
         last_rx: Mutex::new(Instant::now()),
+        last_tx: Mutex::new(Instant::now()),
     });
 
     let writer_handle = tokio::spawn(client_writer_loop(
@@ -232,6 +232,8 @@ where
 
     // 收尾：取消并唤醒所有流任务，等待 writer 尽快退出（最多 200ms，超时则 abort）。
     shared.cancel.cancel();
+    // 关闭缓存到空闲保持连接池的目标连接，避免隧道会话/周期重连后跨会话泄漏。
+    forwarder.clear_idle_connections();
     let wake: Vec<Arc<ClientStream>> = {
         let streams = lock_mutex(&shared.streams);
         streams.values().cloned().collect()
@@ -261,6 +263,8 @@ struct ClientShared {
     initial_window: u64,
     max_chunk: usize,
     last_rx: Mutex<Instant>,
+    /// 本端最近一次成功写出任意帧（数据/控制/心跳）的时刻，用于“空闲才发心跳”判定。
+    last_tx: Mutex<Instant>,
 }
 
 impl ClientShared {
@@ -482,6 +486,7 @@ async fn client_writer_loop<S: AsyncWrite + Unpin>(
                         )));
                         break;
                     }
+                    *lock_mutex(&shared.last_tx) = Instant::now();
                 }
             }
         }
@@ -489,9 +494,11 @@ async fn client_writer_loop<S: AsyncWrite + Unpin>(
 }
 
 async fn client_heartbeat_loop(shared: Arc<ClientShared>, interval_secs: u64) {
-    let period = Duration::from_secs(interval_secs.max(1));
-    let check_period = (period / 10).clamp(Duration::from_millis(50), Duration::from_millis(500));
-    let mut next_heartbeat = tokio::time::Instant::now() + period;
+    let base = Duration::from_secs(interval_secs.max(1));
+    let check_period = (base / 10).clamp(Duration::from_millis(50), Duration::from_millis(500));
+    let mut gap = random_heartbeat_gap(base);
+    let mut next_heartbeat = tokio::time::Instant::now() + gap;
+    let death_timeout = heartbeat_death_timeout(base);
     loop {
         tokio::select! {
             _ = shared.cancel.cancelled() => return,
@@ -499,18 +506,22 @@ async fn client_heartbeat_loop(shared: Arc<ClientShared>, interval_secs: u64) {
         }
         let now = tokio::time::Instant::now();
         if now >= next_heartbeat {
-            if shared
-                .writer_tx
-                .send(Frame::new(FrameType::Heartbeat, 0, 0, Heartbeat.encode()))
-                .await
-                .is_err()
+            // 空闲才发：最近一个间隔内本端已写过任意帧（数据/控制/心跳）则跳过本次心跳。
+            let last_tx_elapsed = lock_mutex(&shared.last_tx).elapsed();
+            if heartbeat_is_due(last_tx_elapsed, gap)
+                && shared
+                    .writer_tx
+                    .send(Frame::new(FrameType::Heartbeat, 0, 0, Heartbeat.encode()))
+                    .await
+                    .is_err()
             {
                 return;
             }
-            next_heartbeat = now + period;
+            gap = random_heartbeat_gap(base);
+            next_heartbeat = now + gap;
         }
         let elapsed = lock_mutex(&shared.last_rx).elapsed();
-        if elapsed > period * 2 + HEARTBEAT_GRACE {
+        if elapsed > death_timeout {
             shared.fail(ClientRunError::Disconnected(
                 "tunnel heartbeat timeout".to_owned(),
             ));

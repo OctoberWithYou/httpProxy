@@ -21,6 +21,7 @@ chrono.workspace = true
 clap.workspace = true
 httpx-tls = { path = "../httpx-tls" }
 httpx-tunnel = { path = "../httpx-tunnel" }
+rand.workspace = true
 tokio.workspace = true
 tokio-rustls.workspace = true
 tokio-util.workspace = true

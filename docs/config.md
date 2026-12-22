@@ -154,6 +154,7 @@
       "targetHost": "127.0.0.1",
       "targetPort": 18080,
       "ipWhitelist": [],
+      "tunnelIpWhitelist": [],
       "compressionLevel": 12,
       "tunnelToken": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
       "maxRequestBodyBytes": 67108864,
@@ -183,12 +184,13 @@
 | `targetScheme` | string enum | `"http"` | `"http"`\|`"https"`；结构字段 | 仅 stopped |
 | `targetHost` | string | 必填 | 1–253 字符；主机名/IPv4/IPv6 字面量；不含空白、`/`、`?`、`#`、`@`、`://`、端口（`:` 仅 IPv6 字面量自身）；结构字段 | 仅 stopped |
 | `targetPort` | integer | 必填 | 1–65535；结构字段 | 仅 stopped |
-| `ipWhitelist` | string[] | `[]` | 每个元素为单条 IP 或 CIDR（IPv4/IPv6；CIDR 前缀 0–32/128）；服务端规范化：trim → 丢弃空串与 `#` 开头注释项 → 保留其余原文本与顺序；非法项 → 422（details 指 `ipWhitelist`）；规范化后为空 = 白名单关闭（放行全部） | 热生效 ≤2s |
+| `ipWhitelist` | string[] | `[]` | 代理入口（proxyPort）来源 IP 白名单：每个元素为单条 IP 或 CIDR（IPv4/IPv6；CIDR 前缀 0–32/128）；服务端规范化：trim → 丢弃空串与 `#` 开头注释项 → 保留其余原文本与顺序；非法项 → 422（details 指 `ipWhitelist`）；规范化后为空 = 默认拒绝（不放行任何来源）；显式 `0.0.0.0`/`0.0.0.0/0` 放行全部 IPv4、`::`/`::/0` 放行全部 IPv6 | 热生效 ≤2s |
+| `tunnelIpWhitelist` | string[] | `[]` | 隧道客户端（tunnelPort）来源 IP 白名单：语义、规范化与通配规则同 `ipWhitelist`；非法项 → 422（details 指 `tunnelIpWhitelist`）；规范化后为空 = 默认拒绝（不放行任何隧道客户端）；未命中在 TLS 握手/认证前拒绝并记录含 `client_ip` 的 warn 日志，不计 `connectedClients`；不影响管理入口与 `proxyPort` 的 `ipWhitelist` | 热生效（新隧道连接 ≤2s；不强制断开既有已认证连接） |
 | `compressionLevel` | integer | `12` | 1–22 | 热生效（仅新建/重连后的隧道连接采用；K-07；单独变化不断开既有隧道） |
 | `tunnelToken` | string | 服务端生成 43 字符 base64url（32 随机字节无填充） | 显式值：16–128 字符，仅 `[A-Za-z0-9_-]`；修改/轮换后旧令牌立即失效并断开旧隧道（architecture §8.5） | 热生效（断开旧隧道） |
 | `maxRequestBodyBytes` | integer | `67108864`（64 MiB） | 1024–1073741824（1 GiB） | 热生效（新请求；running PATCH 实际变更后服务端关闭该实例现有隧道，客户端既有重连取新 AUTH_OK，≤2s；详见 §4.2 注） |
 | `maxConcurrentRequests` | integer | `1024` | 1–65536 | 热生效（新请求） |
-| `heartbeatIntervalSeconds` | integer | `30` | 1–3600 | 热生效（新隧道连接/新心跳周期；现有连接保持建连值；连接级，单独变化不断开既有隧道） |
+| `heartbeatIntervalSeconds` | integer | `30` | 1–3600 | 基准心跳周期。热生效（新隧道连接/新心跳周期；现有连接保持建连值；连接级，单独变化不断开既有隧道）。实际发送间隔为 `[0.5,1.5] × 该值` 随机 + 随机初始相位，且仅在本端空闲（最近一个间隔内未发送任何帧）时发送；对端死亡判定为 `3 × 该值` 无入站帧（+ 调度宽限） |
 | `targetConnectTimeoutMs` | integer | `10000` | 100–600000 | 热生效（新请求；变更后服务端关闭该实例现有隧道，客户端重连取新 AUTH_OK，≤2s）；TCP 建连与后续 TLS 握手共享该总预算（同一 deadline），但错误按阶段分类：TCP 建连超时→`TARGET_CONNECT_TIMEOUT`(2)/504；TCP 已建立后 TLS 握手超时/失败/证书失败→`TARGET_TLS_ERROR`(4)/502 |
 | `targetResponseHeaderTimeoutMs` | integer | `60000` | 100–3600000 | 热生效（新请求；变更后服务端关闭该实例现有隧道，客户端重连取新 AUTH_OK，≤2s）；请求发送后等响应头超时→`TARGET_RESPONSE_TIMEOUT`(3)/504 |
 | `targetTlsInsecure` | boolean | `false` | `true`/`false` | 热生效（新请求；变更后服务端关闭该实例现有隧道，客户端重连取新 AUTH_OK，≤2s）；仅影响客户端对目标侧的 TLS 校验 |
@@ -200,7 +202,7 @@
 - **端口冲突**：`proxyPort`、`tunnelPort` 之间互异；与当前生效 `adminPort`（CLI 覆盖或 values）及 `values.adminPort`（待重启值）不同；与所有其他已持久化实例（任意状态）的 `proxyPort`/`tunnelPort` 不同。违反 → 409 `PORT_CONFLICT`（details 指字段与冲突对象）；同一实例重复端口在字段校验阶段 422。
 - **目标校验**：不探测可达性；`targetHost` 允许 `localhost`/域名/IPv4/IPv6（IPv6 可带或不带方括号？**固定：不带方括号**，如 `::1`；实现亦应容忍带方括号并在保存时规范化/拒绝？为确定性：带方括号视为非法 422）。测试用 `127.0.0.1`、`::1`、`localhost`。
 - **创建默认值/只读字段处理**：见 `api-contract.md` §4.4；请求体中未知字段/只读字段 → 422。`tunnelToken` 显式提供时须合规，否则 422；缺省自动生成。
-- **热字段断连重连语义（t123/t125 CR 澄清；默认值/范围不变）**：`maxRequestBodyBytes`、`targetConnectTimeoutMs`、`targetResponseHeaderTimeoutMs`、`targetTlsInsecure` 是**请求级 AUTH_OK 缓存字段**。实例 `running` 时，PATCH **实际改变**其中任一字段的值 → 服务端先热更新运行时配置，再主动关闭该实例现有隧道连接（`close_all_clients()`）；既有客户端进程不退出（token 未变），按既有退避（首等 1s）用同一 `tunnelToken` 自动重连，认证成功后取得含新值的 `SERVER_AUTH_OK`，新请求按新值处理（目标 ≤2s；测试容差 2.2s；本地预期约 1.0–1.3s）。重连窗口内新代理请求可能短暂 `503 NO_CLIENT_CONNECTED`；旧连接在途请求随断连终止（未发头→502；已发头/SSE→异常终止），不自动重试/不重发（R-81）。实例不重启（`state=running`、`since`/`desiredState`/`tunnelToken` 不变；不产生 `instance.token.rotate` 审计；`instance.update` changedFields 按实际变化字段）。no-op PATCH 不触发；仅 `compressionLevel`/`heartbeatIntervalSeconds` 单独变化不得断连（连接级，仅新建/重连后的连接采用新值，既有连接/在途 SSE/大响应保持）；仅 `ipWhitelist`/`maxConcurrentRequests`/`name` 变化不触发断连；`tunnelToken` 修改/轮换按既有旧令牌失效+断开旧隧道语义。wire/version=3 不变。
+- **热字段断连重连语义（t123/t125 CR 澄清；默认值/范围不变）**：`maxRequestBodyBytes`、`targetConnectTimeoutMs`、`targetResponseHeaderTimeoutMs`、`targetTlsInsecure` 是**请求级 AUTH_OK 缓存字段**。实例 `running` 时，PATCH **实际改变**其中任一字段的值 → 服务端先热更新运行时配置，再主动关闭该实例现有隧道连接（`close_all_clients()`）；既有客户端进程不退出（token 未变），按既有退避（首等 1s）用同一 `tunnelToken` 自动重连，认证成功后取得含新值的 `SERVER_AUTH_OK`，新请求按新值处理（目标 ≤2s；测试容差 2.2s；本地预期约 1.0–1.3s）。重连窗口内新代理请求可能短暂 `503 NO_CLIENT_CONNECTED`；旧连接在途请求随断连终止（未发头→502；已发头/SSE→异常终止），不自动重试/不重发（R-81）。实例不重启（`state=running`、`since`/`desiredState`/`tunnelToken` 不变；不产生 `instance.token.rotate` 审计；`instance.update` changedFields 按实际变化字段）。no-op PATCH 不触发；仅 `compressionLevel`/`heartbeatIntervalSeconds` 单独变化不得断连（连接级，仅新建/重连后的连接采用新值，既有连接/在途 SSE/大响应保持）；仅 `ipWhitelist`/`tunnelIpWhitelist`/`maxConcurrentRequests`/`name` 变化不触发断连；`tunnelToken` 修改/轮换按既有旧令牌失效+断开旧隧道语义。wire/version=3 不变。
 - **目标错误阶段分类（t123/t125 CR 澄清；默认值/范围不变）**：`targetConnectTimeoutMs` 仍是从开始连接计、TCP 建立连接与后续 TLS 握手**共享的同一总预算/deadline**（不新增配置项）：① TCP 尚未 established 且预算耗尽 → `TARGET_CONNECT_TIMEOUT`(2)/`504 GATEWAY_TIMEOUT`；② TCP 端口无监听/拒绝/RST、DNS 解析失败、网络不可达（connect 返回非超时错误）→ `TARGET_UNREACHABLE`(1)/`502 BAD_GATEWAY`；③ TCP 已 established 后 TLS 握手超时（含 `https` 指向明文端口/挂起 TCP 无 ServerHello）、TLS alert/握手 EOF/IO 错误或证书链/主机名校验失败 → `TARGET_TLS_ERROR`(4)/`502 BAD_GATEWAY`（不得归为 504）；默认 10000ms 的 https→明文约 10s 返回 502，配置 1000ms 约 1.0–1.2s 返回 502 且不挂起；④ 请求发出后等待响应头超过 `targetResponseHeaderTimeoutMs` → `TARGET_RESPONSE_TIMEOUT`(3)/`504 GATEWAY_TIMEOUT`；⑤ TCP/TLS 之后的 `hyper` HTTP/1 客户端握手（`http1::handshake`）超时/错误 → Protocol/Internal（`TARGET_PROTOCOL_ERROR`(5) 或 `INTERNAL`(8)）→ `502 BAD_GATEWAY`，不归 TCP connect timeout。详见 protocol §6.5/§10 与 architecture §9.5。
 - **PATCH 热/结构规则**：见 `api-contract.md` §4.4。结构字段在 running 时提交不同值 → 整单 409 `INSTANCE_RUNNING`；相同值视为未改；stopped 时可改并在下次 start 生效。所有 PATCH 先整体合并校验再原子应用/落盘。
 - **`desiredState` 规则**：创建 `"stopped"`；`start` 成功 → `"running"`；`stop` 成功 → `"stopped"`；`start` 失败保持 `"stopped"`；自动恢复失败保持 `"running"`（下次重启重试/人工 start）；不再通过 PATCH 修改。
@@ -319,6 +321,8 @@ DNS 失败、TCP 连接被拒/超时、TLS 握手网络错误、已认证后的�
 ### 6.3 重连与日志
 
 - 退避（秒）：`1, 2, 4, 8, 16, 30, 30, …`；收到 `SERVER_AUTH_OK` 后重置；退避等待可被退出信号打断立即退出 0。每次重连重新 TCP/TLS/`CLIENT_HELLO` 认证。
+- 目标连接复用：客户端到实例固定目标按 `(targetScheme, targetHost, targetPort, targetTlsInsecure)` 维护有界 HTTP/1.1 keep-alive 空闲连接池（每 key 最多 4 条、总上限 8 条、空闲 90s 过期）；顺序请求优先复用同一连接，并发请求各自使用连接；仅当响应完整正常读完（Content-Length/chunked 终止块/无体）、响应允许持久连接（HTTP/1.1 未带 `Connection: close` 或 HTTP/1.0 `keep-alive`）且连接未被关闭时回池；`Connection: close`、响应中途错误/取消/超时、SSE/流式响应一律关闭底层连接不复用；隧道连接结束/周期重连时清空并关闭池中空闲连接；仅当复用的空闲连接在请求尚未派发前不可用时改用新连接发送一次（不重试已发送请求）。HPX3 wire 不变。
+- 周期性重连：认证成功后为本次连接随机选择生存期 `uniform(2h, 6h)`（避免单条 TLS 长连接寿命过长形成固定指纹）；到期主动优雅关闭当前连接，短暂随机延迟 `[0, 2s]` 后按正常流程重连（不计失败、不进入退避序列；认证成功后重新随机下一次生存期并重置退避）。退出信号仍立即打断并退出 0。
 - 日志：按行可读文本到 stdout（或 stderr），含 UTC 时间（毫秒）、级别、事件语义：连接中、TLS 握手完成、认证成功、令牌被拒、证书校验失败、断开原因、第 n 次退避重试、正常退出等。不打印请求体、`Authorization`/`Cookie`、完整令牌。
 - `--insecure` 启动时打印一次 warn 级别"已跳过服务端证书校验（不安全，仅用于测试）"；未使用时无该警告。
 - 信号：`Ctrl+C`（SIGINT）与 Unix SIGTERM → 取消连接/重试等待 → 退出码 0。
@@ -364,7 +368,7 @@ $env:HTTPPROXY_TUNNEL_TOKEN = '<43字符tunnelToken>'
 |---|---|
 | 配置来源 | `tlsCertFile` + `tlsKeyFile` 均非 null：PEM 证书链（含叶证书，按叶→中间顺序）与 PEM 私钥（PKCS#8/PKCS#1/SEC1，rustls-pemfile 读取）；相对路径相对 `dataDir`，或绝对路径。均 null：使用自动自签 `tls/self-signed.crt` + `tls/self-signed.key`。 |
 | 自动生成 | 首次需要时（文件不存在）由 `rcgen`（ring 后端）生成：自签叶证书，SAN `DNS:localhost`、`IP:127.0.0.1`、`IP:::1`；有效期 3650 天；密钥 ECDSA P-256（或 RSA 2048，实现固定并在 README 记录）；PEM 落盘（Unix 私钥权限 0600）。已存在且有效 → 复用。存在但无法解析/配对 → 启动失败（提示删除两文件以重新生成）。 |
-| 使用面 | 管理入口、所有实例 `proxyPort`、所有实例 `tunnelPort` 共用同一 `ServerTlsMaterial`（启动时加载）；`tlsCertFile/tlsKeyFile` 保存时校验但不替换运行中材料，重启生效（`pendingRestart`）。 |
+| 使用面 | 管理入口、所有实例 `proxyPort`、所有实例 `tunnelPort` 共用同一 `ServerTlsMaterial`（启动时加载）；`tlsCertFile/tlsKeyFile` 保存时校验但不替换运行中材料，重启生效（`pendingRestart`）。管理/代理入口使用不协商 ALPN 的 `acceptor`（保持 HTTP/1.1 服务语义）；隧道入口使用独立的 `tunnel_acceptor`：声明 ALPN `h2`/`http/1.1`（仅降低 TLS 指纹特征，应用层仍为 HPX3 自定义协议，不做 HTTP/2），并显式启用容量 256 的内存会话恢复存储与 TLS 1.3 tickets，支持客户端周期重连后走 session resumption；客户端连接器同样声明 ALPN `h2`/`http/1.1` 并启用有界内存会话恢复缓存（同一 connector 重连复用）。 |
 | 校验 | 保存 PATCH 时：文件可读、PEM 解析成功、证书与私钥匹配（构造 rustls `ServerConfig::with_single_cert`）；失败 422。启动时同样校验，失败退出 1。API/日志/审计只暴露路径，不返回私钥/证书内容。 |
 | 客户端信任 | 管理台浏览器/测试客户端信任自签证书（或跳过校验）；`httpx-client` 默认系统根，`--tls-ca <PEM>` 替换信任锚，`--insecure` 跳过（告警）。`--server-host` 必须匹配证书 SAN（自签证书默认支持 `localhost`/`127.0.0.1`/`::1`）。 |
 | 正式公网部署 | 推荐用公共 CA（如 Let's Encrypt，经外部工具签发/续期后把 fullchain 与 privkey 路径配到 `tlsCertFile/tlsKeyFile`）的 PEM；替换后重启服务端；首版无 ACME/热加载证书（R-150 后续）。 |
@@ -402,6 +406,7 @@ $env:HTTPPROXY_TUNNEL_TOKEN = '<43字符tunnelToken>'
 | 代理请求 503 `NO_CLIENT_CONNECTED` | 实例 `connectedClients`；客户端是否在运行/认证被拒（客户端退出码 2/3）；`--server-host/port/token`；证书信任 |
 | 代理 502/504 | 目标是否可达；`targetScheme/host/port`；`targetConnectTimeoutMs/targetResponseHeaderTimeoutMs`；目标 TLS 信任（`targetTlsInsecure`）；隧道客户端日志 |
 | 白名单 403 | 实例 `ipWhitelist` 是否包含来源 IP（注意代理/NAT 后真实来源 IP）；管理入口不受白名单影响 |
+| 隧道客户端无法连接 | 实例 `tunnelIpWhitelist` 是否包含客户端出口 IP（日志中搜索“隧道客户端 IP 不在白名单”可见被拒 `client_ip`）；为空时默认拒绝所有隧道客户端；管理入口与代理入口的 `ipWhitelist` 均不影响它 |
 | 配置保存后未生效 | 是否"重启生效"字段（看 `pendingRestart`）；是否进程带 CLI 覆盖；是否请求为 422/409（看 `error.details`） |
 | 外部改 `bans.json` 不生效 | JSON 是否合法（看审计 `bans.reload` failure/日志）；保存后等待 ≤2s；是否改错 `dataDir` |
 | 指标页无数据 | `metricsEnabled`；是否等到首个周期（默认 10s，可设 1 秒验收）；实例筛选；`GET /api/metrics/snapshot` 直接看 |
@@ -421,7 +426,7 @@ $env:HTTPPROXY_TUNNEL_TOKEN = '<43字符tunnelToken>'
 |---|---|
 | 快速看到指标/落库 | `PATCH /api/config {"metricsIntervalSeconds":1}`（范围 1–3600；≤2s 生效） |
 | 快速测试会话过期 | `PATCH /api/config {"sessionTtlSeconds":10}` 后新登录；`expiresAt≈now+10s`；到期后 401 |
-| 快速心跳/半开检测 | 实例 `heartbeatIntervalSeconds=1`（新建连接生效）；死连接判定约 2s+容差 |
+| 快速心跳/半开检测 | 实例 `heartbeatIntervalSeconds=1`（新建连接生效）；发送间隔随机 `[0.5,1.5]s`、空闲才发，死连接判定约 3s+容差 |
 | 快速 SSE 超时/大 Body 测试 | 实例 PATCH `maxRequestBodyBytes=1024`（测 413；变更后等待重连生效）、`maxConcurrentRequests=2`（测 503 `CONCURRENCY_LIMIT`）、`targetResponseHeaderTimeoutMs=300`（测 504；变更后等待重连生效并断言耗时窗口） |
 | 白名单拒绝/放行 | 实例 PATCH `ipWhitelist=["10.0.0.0/8"]`（本机 127.0.0.1 → 403）→ 改为 `["127.0.0.1"]` 或 `[]` → ≤2s 放行 |
 | 暴露压缩级别 | 实例 PATCH `compressionLevel=22` → 新建客户端连接/重连后请求；指标 `tunnel.compressionLevel=22, window="4MB"` |

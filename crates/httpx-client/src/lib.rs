@@ -12,7 +12,8 @@
 //! 4. 主循环（[`run_client_loop`]）：TCP 连接（10s 超时）→ TLS 握手（10s 超时）→
 //!    `perform_client_handshake` → `run_client_connection`；认证成功后重置退避。退避序列
 //!    `[1,2,4,8,16,30,30,…]` 秒；退避等待与各连接阶段均可被 `shutdown`（Ctrl+C / Unix SIGTERM）
-//!    立即打断并退出 0。
+//!    立即打断并退出 0。认证成功后为每条连接随机选择 `[2h,6h]` 生存期，到期主动优雅关闭并按
+//!    正常流程（短暂随机延迟后）重连，避免单条 TLS 长连接寿命过长形成固定指纹。
 //! 5. 退出码：0 正常退出；1 其他致命（协议/内部错误/BAD_VERSION/PROTOCOL_ERROR/INTERNAL 拒绝）；
 //!    2 令牌被拒（AUTH_FAILED，含令牌格式非法/被轮换）；3 TLS 证书或主机名校验失败；
 //!    4 参数/用法错误。DNS 失败、连接被拒/超时、TLS 握手网络错误、已认证后的断开/心跳超时/
@@ -36,6 +37,7 @@ use httpx_tls::TlsError;
 use httpx_tunnel::{
     perform_client_handshake, run_client_connection, ClientHandshakeError, ClientRunError,
 };
+use rand::Rng;
 use tokio::net::TcpStream;
 use tokio_rustls::TlsConnector;
 use tokio_util::sync::CancellationToken;
@@ -58,6 +60,47 @@ pub const TLS_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
 pub const BACKOFF_SECONDS: [u64; 6] = [1, 2, 4, 8, 16, 30];
 /// `--insecure` 启动时输出一次（warn 级别）的明确不安全警告（config.md §6.3 / AC-65.1）。
 pub const INSECURE_WARNING: &str = "已跳过服务端证书校验（不安全，仅用于测试）";
+/// 认证成功后单条连接随机生存期下限（2 小时）：避免单条 TLS 长连接寿命过长形成指纹。
+pub const SESSION_LIFETIME_MIN_SECS: u64 = 2 * 60 * 60;
+/// 认证成功后单条连接随机生存期上限（6 小时）。
+pub const SESSION_LIFETIME_MAX_SECS: u64 = 6 * 60 * 60;
+/// 周期性重连前的短暂随机延迟上限（毫秒）；正常重连不进入失败退避序列。
+pub const PERIODIC_RECONNECT_MAX_DELAY_MILLIS: u64 = 2_000;
+
+/// 把 `[0.0, 1.0]` 采样值映射为 `[2h, 6h]` 的连接生存期（纯函数便于单测边界）。
+pub fn session_lifetime_from_unit(unit: f64) -> Duration {
+    let clamped = if unit.is_finite() {
+        unit.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let min = SESSION_LIFETIME_MIN_SECS as f64;
+    let max = SESSION_LIFETIME_MAX_SECS as f64;
+    Duration::from_secs((min + (max - min) * clamped).round() as u64)
+}
+
+/// 随机选择本连接生存期：`uniform(2h, 6h)`。
+pub fn random_session_lifetime() -> Duration {
+    let unit: f64 = rand::rng().random_range(0.0..=1.0);
+    session_lifetime_from_unit(unit)
+}
+
+/// 把 `[0.0, 1.0]` 采样值映射为 `[0, 2s]` 的周期重连延迟（纯函数）。
+pub fn periodic_reconnect_delay_from_unit(unit: f64) -> Duration {
+    let clamped = if unit.is_finite() {
+        unit.clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let millis = (PERIODIC_RECONNECT_MAX_DELAY_MILLIS as f64 * clamped).round() as u64;
+    Duration::from_millis(millis)
+}
+
+/// 随机选择周期重连前的短暂延迟：`uniform(0, 2s)`。
+pub fn random_periodic_reconnect_delay() -> Duration {
+    let unit: f64 = rand::rng().random_range(0.0..=1.0);
+    periodic_reconnect_delay_from_unit(unit)
+}
 
 /// 退避计时器：产出 `[1,2,4,8,16,30,30,…]` 秒；`reset` 后回到 1s（认证成功时调用）。
 #[derive(Debug, Clone, Default)]
@@ -124,6 +167,11 @@ pub enum AttemptOutcome {
         reason: String,
         /// 本轮是否曾认证成功（收到 `SERVER_AUTH_OK`）。
         authenticated: bool,
+    },
+    /// 认证后连接生存期到期：主动优雅关闭并按正常流程快速重连（不计失败、不进入退避序列）。
+    PeriodicReconnect {
+        /// 不含秘密的原因（写日志）。
+        reason: String,
     },
     /// 不可重试的致命错误：按 `exit_code` 退出（1/2/3）。
     Fatal {
@@ -361,9 +409,48 @@ async fn connect_and_run(
         "认证成功"
     );
 
+    // 每条已认证连接随机选择 2h–6h 生存期；到期主动优雅关闭当前连接并按正常流程快速重连，
+    // 避免单条 TLS 连接寿命异常长形成稳定指纹。全局 shutdown 仍优先并返回 Shutdown。
+    let lifetime = random_session_lifetime();
+    info!(
+        lifetime_secs = lifetime.as_secs(),
+        "本次连接生存期（到期后周期性重连）"
+    );
+    let conn_shutdown = shutdown.child_token();
     // run_client_connection 拥有 TLS 流并响应 shutdown；收到信号会清理内部任务并返回 Shutdown。
-    let run_result = run_client_connection(tls, auth_ok, shutdown.clone()).await;
-    classify_run_error(run_result)
+    let mut run = Box::pin(run_client_connection(tls, auth_ok, conn_shutdown.clone()));
+    tokio::select! {
+        biased;
+        _ = shutdown.cancelled() => {
+            conn_shutdown.cancel();
+            let _ = (&mut run).await;
+            AttemptOutcome::Shutdown
+        }
+        result = &mut run => classify_run_error(result),
+        _ = tokio::time::sleep(lifetime) => {
+            if shutdown.is_cancelled() {
+                conn_shutdown.cancel();
+                let _ = (&mut run).await;
+                return AttemptOutcome::Shutdown;
+            }
+            info!(
+                lifetime_secs = lifetime.as_secs(),
+                "连接生存期到期，准备周期性重连"
+            );
+            conn_shutdown.cancel();
+            let _ = (&mut run).await;
+            if shutdown.is_cancelled() {
+                AttemptOutcome::Shutdown
+            } else {
+                AttemptOutcome::PeriodicReconnect {
+                    reason: format!(
+                        "连接生存期到期（{} 秒），周期性重连",
+                        lifetime.as_secs()
+                    ),
+                }
+            }
+        }
+    }
 }
 
 /// 前台运行客户端主循环，直到收到 `shutdown`（返回 0）或不可重试错误（返回 1/2/3）。
@@ -394,6 +481,24 @@ pub async fn run_client_loop(
             AttemptOutcome::Shutdown => {
                 info!(exit_code = EXIT_OK, "收到退出信号，正常退出");
                 return EXIT_OK;
+            }
+            AttemptOutcome::PeriodicReconnect { reason } => {
+                backoff.reset();
+                retry_attempt = 0;
+                let delay = random_periodic_reconnect_delay();
+                info!(
+                    reason = %reason,
+                    delay_ms = delay.as_millis() as u64,
+                    "周期性重连（不经过失败退避）"
+                );
+                tokio::select! {
+                    biased;
+                    _ = shutdown.cancelled() => {
+                        info!(exit_code = EXIT_OK, "周期性重连等待期间收到退出信号，正常退出");
+                        return EXIT_OK;
+                    }
+                    _ = tokio::time::sleep(delay) => {}
+                }
             }
             AttemptOutcome::Fatal { exit_code, reason } => {
                 error!(exit_code, reason = %reason, "不可重试错误，客户端退出");
@@ -501,6 +606,56 @@ mod tests {
             "auth success resets to 1s"
         );
         assert_eq!(backoff.next_delay().as_secs(), 2);
+    }
+
+    #[test]
+    fn session_lifetime_samples_cover_two_to_six_hours_and_vary() {
+        assert_eq!(
+            session_lifetime_from_unit(0.0),
+            Duration::from_secs(2 * 3600)
+        );
+        assert_eq!(
+            session_lifetime_from_unit(0.5),
+            Duration::from_secs(4 * 3600)
+        );
+        assert_eq!(
+            session_lifetime_from_unit(1.0),
+            Duration::from_secs(6 * 3600)
+        );
+        assert_eq!(
+            session_lifetime_from_unit(-5.0),
+            Duration::from_secs(2 * 3600)
+        );
+        assert_eq!(
+            session_lifetime_from_unit(9.0),
+            Duration::from_secs(6 * 3600)
+        );
+        let mut min = Duration::MAX;
+        let mut max = Duration::ZERO;
+        for _ in 0..64 {
+            let lifetime = random_session_lifetime();
+            assert!(lifetime >= Duration::from_secs(SESSION_LIFETIME_MIN_SECS));
+            assert!(lifetime <= Duration::from_secs(SESSION_LIFETIME_MAX_SECS));
+            min = min.min(lifetime);
+            max = max.max(lifetime);
+        }
+        assert!(
+            min < max,
+            "session lifetime must be randomized per connection"
+        );
+    }
+
+    #[test]
+    fn periodic_reconnect_delay_is_zero_to_two_seconds() {
+        assert_eq!(periodic_reconnect_delay_from_unit(0.0), Duration::ZERO);
+        assert_eq!(
+            periodic_reconnect_delay_from_unit(1.0),
+            Duration::from_millis(PERIODIC_RECONNECT_MAX_DELAY_MILLIS)
+        );
+        for _ in 0..64 {
+            let delay = random_periodic_reconnect_delay();
+            assert!(delay <= Duration::from_millis(PERIODIC_RECONNECT_MAX_DELAY_MILLIS));
+        }
     }
 
     #[test]

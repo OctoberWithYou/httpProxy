@@ -1,8 +1,13 @@
 //! 目标转发器：对单个 `REQUEST` 用 hyper 1 HTTP/1.1 + tokio-rustls 直连实例固定目标。
 //!
 //! 约定（architecture §9.6 / protocol.md §6）：
-//! - 每次请求建立独立 TCP（必要时 TLS）连接，不池化、不重试、不自动重定向/解压/添加
-//!   `Accept-Encoding`、`User-Agent`、`X-Forwarded-*`；
+//! - 按目标 key（scheme/host/port/tlsInsecure）维护有界 HTTP/1.1 keep-alive 空闲连接池
+//!   （每 key 最多 4 条、总上限 8 条、空闲 90s 过期；取出前检查连接可用性，过期/已关闭连接丢弃），
+//!   优先复用；不自动重试、不自动重定向/解压/添加 `Accept-Encoding`、`User-Agent`、
+//!   `X-Forwarded-*`；仅当复用的空闲连接在请求尚未派发前即不可用时回退新建连接一次（无字节发出）；
+//! - 仅完整正常读完响应体、响应允许持久连接（HTTP/1.1 未带 `Connection: close`，或 HTTP/1.0 带
+//!   `Connection: keep-alive`）且连接未被关闭时才回池；响应中途错误/取消/超时、SSE 流式响应
+//!   一律关闭底层连接不复用；
 //! - 上游请求行使 origin-form：`request.uri()` 直接设为保留原始 `%xx` 大小写、点段、`//`、空 query
 //!   的 `raw_target`（非 `/` 开头时前补 `/`，`*` 除外），由 hyper 原样序列化到请求行；连接目标是
 //!   实例固定的 `targetHost:targetPort`（不解析 URI 中的 authority）；`Host` 头按
@@ -16,21 +21,24 @@
 //! - 失败统一分类为 [`TargetFailure`]（映射 `ABORT` code / `TARGET_RESULT.errorKind`），
 //!   错误文本不含请求头/请求体/令牌。
 
-use std::sync::Arc;
+use std::collections::{HashMap, VecDeque};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use bytes::{Bytes, BytesMut};
-use http::header::{CONTENT_TYPE, HOST};
-use http::{HeaderMap, HeaderName, HeaderValue, Method, Request, Uri};
+use http::header::{CONNECTION, CONTENT_TYPE, HOST};
+use http::{HeaderMap, HeaderName, HeaderValue, Method, Request, Uri, Version};
 use http_body_util::{BodyExt, Full};
 use httpx_proto::{AbortCode, ErrorKind, HeaderField, RequestMsg, ServerAuthOk};
 use httpx_tls::{build_target_tls_config, server_name};
 use httpx_types::{TargetScheme, TargetSpec};
 use hyper::body::Incoming;
+use hyper::client::conn::http1::SendRequest;
 use hyper_util::rt::TokioIo;
 use thiserror::Error;
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::net::TcpStream;
+use tokio::task::JoinHandle;
 use tokio_rustls::TlsConnector;
 
 /// 目标转发失败分类（`AfterHeaders` 用于已收到响应头后的普通响应体读取失败）。
@@ -147,10 +155,24 @@ pub enum TargetResponse {
 
 /// 持有 hyper 连接驱动任务；Drop 时 abort（响应体取消/超时/完成后关闭连接）。
 ///
-/// 内含 `JoinHandle`，不实现 `Clone`。正常收集完普通响应体后 Drop 它释放连接；SSE 响应中
-/// 它随 `TargetResponse::Sse` 存活到响应体读完或被取消（Drop 即取消目标请求）。
+/// 内含 `JoinHandle`，不实现 `Clone`。普通响应完整读完且连接可复用时通过内部 `take_handle`
+/// 解除 abort 并回池；SSE 响应中它随 `TargetResponse::Sse` 存活到响应体读完或被取消
+/// （Drop 即取消目标请求并关闭底层连接，流式连接不复用）。
 pub struct ConnectionGuard {
-    handle: tokio::task::JoinHandle<()>,
+    handle: Option<JoinHandle<()>>,
+}
+
+impl ConnectionGuard {
+    fn new(handle: JoinHandle<()>) -> Self {
+        Self {
+            handle: Some(handle),
+        }
+    }
+
+    /// 解除守卫并取出连接任务句柄（回池路径使用；之后由连接池/空闲连接负责 abort）。
+    fn take_handle(&mut self) -> Option<JoinHandle<()>> {
+        self.handle.take()
+    }
 }
 
 impl std::fmt::Debug for TargetResponse {
@@ -185,7 +207,9 @@ impl std::fmt::Debug for TargetResponse {
 
 impl Drop for ConnectionGuard {
     fn drop(&mut self) {
-        self.handle.abort();
+        if let Some(handle) = self.handle.take() {
+            handle.abort();
+        }
     }
 }
 
@@ -193,18 +217,248 @@ impl std::fmt::Debug for ConnectionGuard {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter
             .debug_struct("ConnectionGuard")
-            .field("finished", &self.handle.is_finished())
+            .field(
+                "finished",
+                &self
+                    .handle
+                    .as_ref()
+                    .is_none_or(tokio::task::JoinHandle::is_finished),
+            )
             .finish()
     }
 }
 
-/// 目标转发器（`Clone` 廉价：仅 `TargetSpec`、超时与可选 HTTPS `ClientConfig`）。
+/// 目标 HTTP/1.1 请求体类型（完整缓冲 Bytes）。
+type OutgoingBody = Full<Bytes>;
+/// hyper HTTP/1.1 客户端发送端（可复用连接）。
+type Http1Sender = SendRequest<OutgoingBody>;
+
+/// 每 key 最多保留的空闲连接数。
+const POOL_MAX_IDLE_PER_KEY: usize = 4;
+/// 空闲连接总数上限（防止多 key 场景无界增长）。
+const POOL_MAX_IDLE_TOTAL: usize = 8;
+/// 空闲连接最长保留时间（超过则在取出/放入时清理并关闭）。
+const POOL_IDLE_TIMEOUT: Duration = Duration::from_secs(90);
+/// 取出复用连接前等待 hyper dispatch 就绪的最短预算（超时/已关闭则丢弃该连接）。
+const POOL_READY_TIMEOUT: Duration = Duration::from_millis(50);
+
+/// 连接池 key：scheme/host/port/tlsInsecure 任一不同均不复用。
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+struct PoolKey {
+    scheme: &'static str,
+    host: String,
+    port: u16,
+    tls_insecure: bool,
+}
+
+/// 连接池参数（测试可缩小上限/超时）。
+#[derive(Clone, Copy, Debug)]
+struct PoolConfig {
+    max_idle_per_key: usize,
+    max_idle_total: usize,
+    idle_timeout: Duration,
+    ready_timeout: Duration,
+}
+
+impl Default for PoolConfig {
+    fn default() -> Self {
+        Self {
+            max_idle_per_key: POOL_MAX_IDLE_PER_KEY,
+            max_idle_total: POOL_MAX_IDLE_TOTAL,
+            idle_timeout: POOL_IDLE_TIMEOUT,
+            ready_timeout: POOL_READY_TIMEOUT,
+        }
+    }
+}
+
+/// 池中的一条空闲 keep-alive 连接：`sender` 用于下一请求，`handle` 持有连接驱动任务
+/// （Drop 时 abort 关闭底层 TCP/TLS，除非通过 `into_parts` 取回并继续使用）。
+struct IdleConn {
+    sender: Option<Http1Sender>,
+    handle: Option<JoinHandle<()>>,
+    idle_since: Instant,
+}
+
+impl IdleConn {
+    fn new(sender: Http1Sender, handle: JoinHandle<()>) -> Self {
+        Self {
+            sender: Some(sender),
+            handle: Some(handle),
+            idle_since: Instant::now(),
+        }
+    }
+
+    fn into_parts(mut self) -> (Http1Sender, JoinHandle<()>) {
+        let sender = self.sender.take().expect("idle connection sender present");
+        let handle = self.handle.take().expect("idle connection handle present");
+        (sender, handle)
+    }
+
+    fn is_expired(&self, now: Instant, idle_timeout: Duration) -> bool {
+        now.saturating_duration_since(self.idle_since) > idle_timeout
+    }
+}
+
+impl Drop for IdleConn {
+    fn drop(&mut self) {
+        if let Some(handle) = self.handle.take() {
+            handle.abort();
+        }
+        // sender 与 handle 一起释放；abort 确保底层连接立即关闭。
+        let _ = self.sender.take();
+    }
+}
+
+struct PoolState {
+    idle: HashMap<PoolKey, VecDeque<IdleConn>>,
+    total_idle: usize,
+}
+
+impl PoolState {
+    fn purge_expired(&mut self, now: Instant, idle_timeout: Duration) {
+        let mut removed = 0usize;
+        for queue in self.idle.values_mut() {
+            let before = queue.len();
+            queue.retain(|conn| !conn.is_expired(now, idle_timeout));
+            removed += before - queue.len();
+        }
+        self.total_idle = self.total_idle.saturating_sub(removed);
+        self.idle.retain(|_, queue| !queue.is_empty());
+    }
+
+    fn pop_oldest_globally(&mut self) -> bool {
+        let mut best_key: Option<PoolKey> = None;
+        let mut best_time: Option<Instant> = None;
+        for (key, queue) in &self.idle {
+            if let Some(front) = queue.front() {
+                if best_time.is_none_or(|time| front.idle_since < time) {
+                    best_time = Some(front.idle_since);
+                    best_key = Some(key.clone());
+                }
+            }
+        }
+        let Some(key) = best_key else {
+            return false;
+        };
+        if let Some(queue) = self.idle.get_mut(&key) {
+            if queue.pop_front().is_some() {
+                self.total_idle = self.total_idle.saturating_sub(1);
+            }
+            if queue.is_empty() {
+                self.idle.remove(&key);
+            }
+            return true;
+        }
+        false
+    }
+}
+
+/// 有界 keep-alive 空闲连接池（按 key 隔离；入池/取用/清空均不跨 await 持锁）。
+struct ConnectionPool {
+    state: Mutex<PoolState>,
+    config: PoolConfig,
+}
+
+impl ConnectionPool {
+    fn new(config: PoolConfig) -> Self {
+        Self {
+            state: Mutex::new(PoolState {
+                idle: HashMap::new(),
+                total_idle: 0,
+            }),
+            config,
+        }
+    }
+
+    fn lock_state(&self) -> std::sync::MutexGuard<'_, PoolState> {
+        self.state
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
+    }
+
+    /// 取出该 key 最旧的一条未过期连接（调用方负责可用性检查）。
+    fn take_candidate(&self, key: &PoolKey) -> Option<IdleConn> {
+        let mut state = self.lock_state();
+        state.purge_expired(Instant::now(), self.config.idle_timeout);
+        let (conn, now_empty) = {
+            let queue = state.idle.get_mut(key)?;
+            let conn = queue.pop_front();
+            (conn, queue.is_empty())
+        };
+        if conn.is_some() {
+            state.total_idle = state.total_idle.saturating_sub(1);
+        }
+        if now_empty {
+            state.idle.remove(key);
+        }
+        conn
+    }
+
+    /// 归还一条可复用连接；超过每 key 或总上限时关闭最旧连接。
+    fn put(&self, key: PoolKey, sender: Http1Sender, handle: JoinHandle<()>) {
+        let now = Instant::now();
+        let mut state = self.lock_state();
+        state.purge_expired(now, self.config.idle_timeout);
+        if self.config.max_idle_per_key == 0 || self.config.max_idle_total == 0 {
+            drop(state);
+            drop(IdleConn::new(sender, handle));
+            return;
+        }
+        // 先腾出总上限/每 key 上限空间，再放入新连接。
+        let key_len = state.idle.get(&key).map_or(0, VecDeque::len);
+        if key_len >= self.config.max_idle_per_key {
+            let evicted = state
+                .idle
+                .get_mut(&key)
+                .and_then(VecDeque::pop_front)
+                .is_some();
+            if evicted {
+                state.total_idle = state.total_idle.saturating_sub(1);
+            }
+        }
+        while state.total_idle >= self.config.max_idle_total && state.pop_oldest_globally() {}
+        state
+            .idle
+            .entry(key)
+            .or_default()
+            .push_back(IdleConn::new(sender, handle));
+        state.total_idle += 1;
+    }
+
+    /// 清空所有空闲连接并关闭底层连接（连接结束/周期重连/转发器销毁时调用）。
+    fn clear(&self) {
+        let drained: Vec<IdleConn> = {
+            let mut state = self.lock_state();
+            let mut all = Vec::new();
+            for (_, mut queue) in state.idle.drain() {
+                all.extend(queue.drain(..));
+            }
+            state.total_idle = 0;
+            all
+        };
+        drop(drained); // Drop IdleConn → abort 连接任务关闭底层连接
+    }
+
+    #[cfg(test)]
+    fn idle_len(&self) -> usize {
+        self.lock_state().total_idle
+    }
+}
+
+impl Drop for ConnectionPool {
+    fn drop(&mut self) {
+        self.clear();
+    }
+}
+
+/// 目标转发器（`Clone` 廉价：`TargetSpec`、超时、可选 HTTPS `ClientConfig` 与共享连接池）。
 #[derive(Clone)]
 pub struct TargetForwarder {
     target: TargetSpec,
     connect_timeout: Duration,
     response_header_timeout: Duration,
     tls_config: Option<Arc<rustls::ClientConfig>>,
+    pool: Arc<ConnectionPool>,
 }
 
 impl TargetForwarder {
@@ -214,6 +468,20 @@ impl TargetForwarder {
         target: TargetSpec,
         connect_timeout: Duration,
         response_header_timeout: Duration,
+    ) -> Result<Self, TargetFailure> {
+        Self::with_pool_config(
+            target,
+            connect_timeout,
+            response_header_timeout,
+            PoolConfig::default(),
+        )
+    }
+
+    fn with_pool_config(
+        target: TargetSpec,
+        connect_timeout: Duration,
+        response_header_timeout: Duration,
+        pool_config: PoolConfig,
     ) -> Result<Self, TargetFailure> {
         let tls_config = match target.scheme {
             TargetScheme::Http => None,
@@ -228,6 +496,7 @@ impl TargetForwarder {
             connect_timeout,
             response_header_timeout,
             tls_config,
+            pool: Arc::new(ConnectionPool::new(pool_config)),
         })
     }
 
@@ -255,32 +524,44 @@ impl TargetForwarder {
         &self.target
     }
 
-    /// 转发一个 `REQUEST`（完整缓冲的请求体）：普通响应整包返回，SSE 返回响应体流。
-    ///
-    /// 取消语义：调用方 Drop 本 future 会取消进行中的连接/握手/请求；SSE 响应体通过
-    /// [`ConnectionGuard`] 在 Drop 时关闭底层连接（取消目标请求）。
-    pub async fn forward(&self, request: &RequestMsg) -> Result<TargetResponse, TargetFailure> {
-        let started = Instant::now();
+    /// 清理并关闭当前所有空闲 keep-alive 连接（tunnel 连接结束/周期重连时调用，避免跨会话泄漏）。
+    pub fn clear_idle_connections(&self) {
+        self.pool.clear();
+    }
+
+    fn pool_key(&self) -> PoolKey {
+        PoolKey {
+            scheme: match self.target.scheme {
+                TargetScheme::Http => "http",
+                TargetScheme::Https => "https",
+            },
+            host: self.target.host.clone(),
+            port: self.target.port,
+            tls_insecure: self.target.tls_insecure,
+        }
+    }
+
+    /// 从池中取出一条当前仍可用的同 key 空闲连接；过期/已关闭/未就绪的连接关闭丢弃。
+    async fn take_pooled(&self, key: &PoolKey) -> Option<(Http1Sender, ConnectionGuard)> {
+        loop {
+            let conn = self.pool.take_candidate(key)?;
+            let (mut sender, handle) = conn.into_parts();
+            if handle.is_finished() || sender.is_closed() {
+                handle.abort();
+                continue;
+            }
+            // HTTP/1 连接在响应体读完后由驱动任务切回空闲；短暂等待 dispatch ready，
+            // 超时/错误说明该连接已不可用，丢弃后继续取或新建。
+            match tokio::time::timeout(self.pool.config.ready_timeout, sender.ready()).await {
+                Ok(Ok(())) => return Some((sender, ConnectionGuard::new(handle))),
+                _ => handle.abort(),
+            }
+        }
+    }
+
+    /// 新建一条到目标的 TCP（必要时 TLS）+ hyper HTTP/1.1 连接，保留原有阶段分类语义。
+    async fn connect_fresh(&self) -> Result<(Http1Sender, ConnectionGuard), TargetFailure> {
         let target = &self.target;
-
-        let raw_target = std::str::from_utf8(&request.raw_target).map_err(|_| {
-            TargetFailure::InvalidRequest("rawTarget is not valid UTF-8".to_owned())
-        })?;
-        // hyper 1 的 http1 客户端按 `req.uri()` 原样写成请求行；上游源站要求 origin-form，因此这里
-        // 只把 raw_target 本身解析为 Uri（不拼 scheme/authority），连接目标由 TCP 连接决定，Host
-        // 头单独按 TargetSpec::authority() 设置。`%xx` 大小写、点段、`//`、空 query 均原样上线。
-        let origin_form = if raw_target == "*" {
-            "*".to_owned()
-        } else if raw_target.starts_with('/') {
-            raw_target.to_owned()
-        } else {
-            format!("/{raw_target}")
-        };
-        let uri = Uri::try_from(origin_form.as_str())
-            .map_err(|err| TargetFailure::InvalidRequest(format!("invalid request URI: {err}")))?;
-        let method = Method::from_bytes(request.method.as_bytes())
-            .map_err(|err| TargetFailure::InvalidRequest(format!("invalid method: {err}")))?;
-
         // 预算：TCP 建连与 TLS 握手共享 `targetConnectTimeoutMs` deadline；分类按阶段，
         // TCP 建连超时→ConnectTimeout（504），TCP 已建立后的 TLS 握手超时/失败→Tls（502）。
         let connect_deadline = tokio::time::Instant::now() + self.connect_timeout;
@@ -320,9 +601,9 @@ impl TargetForwarder {
         // TLS 之后的 hyper HTTP/1 客户端握手不等待目标响应；其超时/错误属于协议/内部错误
         // （下游 502），不归 TCP ConnectTimeout，也不占用响应头超时语义。
         let handshake_deadline = tokio::time::Instant::now() + self.connect_timeout;
-        let (mut sender, conn) = match tokio::time::timeout_at(
+        let (sender, conn) = match tokio::time::timeout_at(
             handshake_deadline,
-            hyper::client::conn::http1::handshake(TokioIo::new(stream)),
+            hyper::client::conn::http1::handshake::<_, OutgoingBody>(TokioIo::new(stream)),
         )
         .await
         {
@@ -334,12 +615,19 @@ impl TargetForwarder {
             Ok(Err(err)) => return Err(TargetFailure::Protocol(err.to_string())),
             Ok(Ok(pair)) => pair,
         };
-        let guard = ConnectionGuard {
-            handle: tokio::spawn(async move {
-                let _ = conn.await;
-            }),
-        };
+        let handle = tokio::spawn(async move {
+            let _ = conn.await;
+        });
+        Ok((sender, ConnectionGuard::new(handle)))
+    }
 
+    /// 构造发往目标的 hyper 请求（保留原方法/URI/请求头过滤后透传 + 强制 Host 语义）。
+    fn build_hyper_request(
+        &self,
+        request: &RequestMsg,
+        method: Method,
+        uri: Uri,
+    ) -> Result<Request<OutgoingBody>, TargetFailure> {
         let mut builder = Request::builder().method(method).uri(uri);
         {
             let headers = builder.headers_mut().ok_or_else(|| {
@@ -356,30 +644,103 @@ impl TargetForwarder {
                     headers.append(name.clone(), value);
                 }
             }
-            let host = HeaderValue::from_str(&target.authority())
+            let host = HeaderValue::from_str(&self.target.authority())
                 .map_err(|err| TargetFailure::Internal(format!("invalid Host authority: {err}")))?;
             headers.insert(HOST, host);
         }
-        let hyper_request = builder
+        builder
             .body(Full::new(request.body.clone()))
-            .map_err(|err| TargetFailure::InvalidRequest(err.to_string()))?;
+            .map_err(|err| TargetFailure::InvalidRequest(err.to_string()))
+    }
 
-        let response = match tokio::time::timeout(
-            self.response_header_timeout,
-            sender.send_request(hyper_request),
-        )
-        .await
-        {
-            Err(_elapsed) => return Err(TargetFailure::ResponseTimeout),
-            Ok(Err(err)) => return Err(TargetFailure::Protocol(err.to_string())),
-            Ok(Ok(response)) => response,
+    /// 转发一个 `REQUEST`（完整缓冲的请求体）：普通响应整包返回，SSE 返回响应体流。
+    ///
+    /// 连接复用：优先取同目标 key 的空闲 keep-alive 连接；无可用空闲连接时新建。仅当复用的
+    /// 空闲连接在请求尚未派发前即不可用（`TrySendError` 带回未发送的请求）时才丢弃该连接并
+    /// 使用新连接发送一次；已派发的请求绝不自动重试。
+    ///
+    /// 取消语义：调用方 Drop 本 future 会取消进行中的连接/握手/请求；SSE 响应体通过
+    /// [`ConnectionGuard`] 在 Drop 时关闭底层连接（取消目标请求，流式连接不复用）。
+    pub async fn forward(&self, request: &RequestMsg) -> Result<TargetResponse, TargetFailure> {
+        let started = Instant::now();
+
+        let raw_target = std::str::from_utf8(&request.raw_target).map_err(|_| {
+            TargetFailure::InvalidRequest("rawTarget is not valid UTF-8".to_owned())
+        })?;
+        // hyper 1 的 http1 客户端按 `req.uri()` 原样写成请求行；上游源站要求 origin-form，因此这里
+        // 只把 raw_target 本身解析为 Uri（不拼 scheme/authority），连接目标由 TCP 连接决定，Host
+        // 头单独按 TargetSpec::authority() 设置。`%xx` 大小写、点段、`//`、空 query 均原样上线。
+        let origin_form = if raw_target == "*" {
+            "*".to_owned()
+        } else if raw_target.starts_with('/') {
+            raw_target.to_owned()
+        } else {
+            format!("/{raw_target}")
+        };
+        let uri = Uri::try_from(origin_form.as_str())
+            .map_err(|err| TargetFailure::InvalidRequest(format!("invalid request URI: {err}")))?;
+        let method = Method::from_bytes(request.method.as_bytes())
+            .map_err(|err| TargetFailure::InvalidRequest(format!("invalid method: {err}")))?;
+        let request_forbids_reuse = request_forbids_reuse(request);
+        let hyper_request = self.build_hyper_request(request, method, uri)?;
+
+        let key = self.pool_key();
+        let mut sender: Http1Sender;
+        let mut guard: ConnectionGuard;
+        let mut from_pool = false;
+        match self.take_pooled(&key).await {
+            Some((pooled_sender, pooled_guard)) => {
+                sender = pooled_sender;
+                guard = pooled_guard;
+                from_pool = true;
+            }
+            None => {
+                let (fresh_sender, fresh_guard) = self.connect_fresh().await?;
+                sender = fresh_sender;
+                guard = fresh_guard;
+            }
+        }
+
+        let mut pending_request = Some(hyper_request);
+        let response = loop {
+            let req = pending_request
+                .take()
+                .expect("request available before send attempt");
+            match tokio::time::timeout(self.response_header_timeout, sender.try_send_request(req))
+                .await
+            {
+                Err(_elapsed) => return Err(TargetFailure::ResponseTimeout),
+                Ok(Ok(response)) => break response,
+                Ok(Err(mut err)) => {
+                    // 只有从池中复用的连接在请求尚未派发前失败（错误带回原请求）才允许丢弃该连接
+                    // 并用新连接发送一次；该请求尚未向目标写出任何字节，不构成重试。
+                    if from_pool {
+                        if let Some(req) = err.take_message() {
+                            drop(guard);
+                            drop(sender);
+                            let (fresh_sender, fresh_guard) = self.connect_fresh().await?;
+                            sender = fresh_sender;
+                            guard = fresh_guard;
+                            from_pool = false;
+                            pending_request = Some(req);
+                            continue;
+                        }
+                    }
+                    return Err(TargetFailure::Protocol(err.into_error().to_string()));
+                }
+            }
         };
         let status = response.status().as_u16();
+        let version = response.version();
         let response_headers = response.headers().clone();
+        let response_reusable = !request_forbids_reuse
+            && response_allows_reuse(version, &response_headers)
+            && status != 101;
         let headers = header_map_to_fields(&response_headers);
         let is_sse = is_event_stream(&response_headers);
         let mut body = response.into_body();
         if is_sse {
+            // SSE/流式响应不参与连接复用：连接守卫随响应体存活，结束后/取消时 abort 关闭连接。
             return Ok(TargetResponse::Sse {
                 status,
                 headers,
@@ -397,6 +758,7 @@ impl TargetForwarder {
                     }
                 }
                 Some(Err(err)) => {
+                    // 响应体中途中断：Drop guard 会 abort 连接任务，该连接不得回池。
                     return Err(TargetFailure::AfterHeaders {
                         status,
                         response_bytes: buffer.len() as u64,
@@ -406,7 +768,16 @@ impl TargetForwarder {
                 }
             }
         }
-        drop(guard);
+        drop(body);
+        // 响应完整读完且目标允许持久连接、连接未被关闭 → 解除守卫并回池；否则关闭连接。
+        if response_reusable && !sender.is_closed() {
+            if let Some(handle) = guard.take_handle() {
+                self.pool.put(key, sender, handle);
+            }
+        } else {
+            drop(sender);
+            drop(guard);
+        }
         Ok(TargetResponse::Normal {
             status,
             headers,
@@ -414,6 +785,59 @@ impl TargetForwarder {
             duration_ms: elapsed_ms(started),
         })
     }
+}
+
+/// 请求头是否显式要求关闭/升级连接（此类请求完成后不复用连接）。
+fn request_forbids_reuse(request: &RequestMsg) -> bool {
+    for field in &request.headers {
+        if field.name.eq_ignore_ascii_case(b"upgrade") {
+            return true;
+        }
+        if field.name.eq_ignore_ascii_case(b"connection")
+            && field
+                .values
+                .iter()
+                .any(|value| header_value_has_token(value, b"close"))
+        {
+            return true;
+        }
+    }
+    false
+}
+
+/// 响应是否允许复用连接：HTTP/1.1 未带 `Connection: close`；HTTP/1.0 需显式 `keep-alive`；
+/// 其它版本（如未知/HTTP2）不复用。
+fn response_allows_reuse(version: Version, headers: &HeaderMap) -> bool {
+    match version {
+        Version::HTTP_11 => !connection_header_has_token(headers, b"close"),
+        Version::HTTP_10 => connection_header_has_token(headers, b"keep-alive"),
+        _ => false,
+    }
+}
+
+fn connection_header_has_token(headers: &HeaderMap, token: &[u8]) -> bool {
+    headers
+        .get_all(CONNECTION)
+        .iter()
+        .any(|value| header_value_has_token(value.as_bytes(), token))
+}
+
+/// 逗号分隔的 Connection 头值中是否包含指定 token（ASCII 大小写不敏感、忽略空白）。
+fn header_value_has_token(value: &[u8], token: &[u8]) -> bool {
+    value.split(|byte| *byte == b',').any(|part| {
+        let trimmed: &[u8] = {
+            let mut start = 0usize;
+            let mut end = part.len();
+            while start < end && part[start].is_ascii_whitespace() {
+                start += 1;
+            }
+            while end > start && part[end - 1].is_ascii_whitespace() {
+                end -= 1;
+            }
+            &part[start..end]
+        };
+        trimmed.eq_ignore_ascii_case(token)
+    })
 }
 
 /// 对象安全的双向异步流（plain TCP 与 TLS 流统一交给 hyper 驱动）。
@@ -721,6 +1145,501 @@ mod tests {
             other => panic!("unexpected response: {other:?}"),
         }
         ok.await.expect("ok target task");
+    }
+
+    struct TestReply {
+        head: String,
+        body: Vec<u8>,
+        close: bool,
+        delay: Duration,
+    }
+
+    impl TestReply {
+        fn keepalive(body: impl Into<Vec<u8>>) -> Self {
+            let body = body.into();
+            Self {
+                head: format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n", body.len()),
+                body,
+                close: false,
+                delay: Duration::ZERO,
+            }
+        }
+
+        fn with_close(mut self) -> Self {
+            self.head = self
+                .head
+                .replacen("\r\n\r\n", "\r\nConnection: close\r\n\r\n", 1);
+            self.close = true;
+            self
+        }
+
+        fn with_delay(mut self, delay: Duration) -> Self {
+            self.delay = delay;
+            self
+        }
+    }
+
+    struct PoolTestTarget {
+        addr: std::net::SocketAddr,
+        accepts: Arc<std::sync::atomic::AtomicUsize>,
+        shutdown: tokio_util::sync::CancellationToken,
+        task: JoinHandle<()>,
+    }
+
+    impl PoolTestTarget {
+        fn port(&self) -> u16 {
+            self.addr.port()
+        }
+
+        fn accepts(&self) -> usize {
+            self.accepts.load(std::sync::atomic::Ordering::SeqCst)
+        }
+    }
+
+    impl Drop for PoolTestTarget {
+        fn drop(&mut self) {
+            self.shutdown.cancel();
+            self.task.abort();
+        }
+    }
+
+    async fn start_pool_target<F>(handler: F) -> PoolTestTarget
+    where
+        F: Fn(&str) -> TestReply + Send + Sync + 'static,
+    {
+        let listener = TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind pool test target");
+        let addr = listener.local_addr().expect("pool target addr");
+        let accepts = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let accepts_task = Arc::clone(&accepts);
+        let shutdown = tokio_util::sync::CancellationToken::new();
+        let shutdown_task = shutdown.clone();
+        let handler = Arc::new(handler);
+        let task = tokio::spawn(async move {
+            loop {
+                tokio::select! {
+                    _ = shutdown_task.cancelled() => break,
+                    accepted = listener.accept() => {
+                        let Ok((mut stream, _peer)) = accepted else { break; };
+                        accepts_task.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                        let handler = Arc::clone(&handler);
+                        let shutdown_conn = shutdown_task.clone();
+                        tokio::spawn(async move {
+                            loop {
+                                let raw = tokio::select! {
+                                    _ = shutdown_conn.cancelled() => return,
+                                    bytes = read_request_headers(&mut stream) => bytes,
+                                };
+                                let head = String::from_utf8_lossy(&raw);
+                                let request_line = head.lines().next().unwrap_or_default();
+                                let target = request_line
+                                    .split_whitespace()
+                                    .nth(1)
+                                    .unwrap_or_default();
+                                let reply = handler(target);
+                                if !reply.delay.is_zero() {
+                                    tokio::time::sleep(reply.delay).await;
+                                }
+                                if stream.write_all(reply.head.as_bytes()).await.is_err() {
+                                    return;
+                                }
+                                if stream.write_all(&reply.body).await.is_err() {
+                                    return;
+                                }
+                                if stream.flush().await.is_err() {
+                                    return;
+                                }
+                                if reply.close {
+                                    let _ = stream.shutdown().await;
+                                    return;
+                                }
+                            }
+                        });
+                    }
+                }
+            }
+        });
+        PoolTestTarget {
+            addr,
+            accepts,
+            shutdown,
+            task,
+        }
+    }
+
+    fn pooled_http_forwarder(port: u16, config: PoolConfig) -> TargetForwarder {
+        TargetForwarder::with_pool_config(
+            TargetSpec::new(TargetScheme::Http, "127.0.0.1", port, false),
+            Duration::from_secs(2),
+            Duration::from_secs(2),
+            config,
+        )
+        .expect("build pooled http forwarder")
+    }
+
+    fn normal_body(response: TargetResponse) -> (u16, Bytes) {
+        match response {
+            TargetResponse::Normal { status, body, .. } => (status, body),
+            other => panic!("expected Normal response, got {other:?}"),
+        }
+    }
+
+    #[tokio::test]
+    async fn sequential_requests_reuse_one_keepalive_connection() {
+        let target = start_pool_target(|_| TestReply::keepalive(b"OK")).await;
+        let forwarder = pooled_http_forwarder(target.port(), PoolConfig::default());
+
+        let (status, body) = normal_body(
+            forwarder
+                .forward(&get_request("/one"))
+                .await
+                .expect("first request"),
+        );
+        assert_eq!(status, 200);
+        assert_eq!(body.as_ref(), b"OK");
+        assert_eq!(target.accepts(), 1);
+        assert_eq!(forwarder.pool.idle_len(), 1);
+
+        let (status, body) = normal_body(
+            forwarder
+                .forward(&get_request("/two"))
+                .await
+                .expect("second request"),
+        );
+        assert_eq!(status, 200);
+        assert_eq!(body.as_ref(), b"OK");
+        assert_eq!(
+            target.accepts(),
+            1,
+            "sequential keep-alive requests must reuse the pooled connection"
+        );
+        assert_eq!(forwarder.pool.idle_len(), 1);
+    }
+
+    #[tokio::test]
+    async fn connection_close_response_is_not_returned_to_pool() {
+        let target = start_pool_target(|path| match path {
+            "/close" => TestReply::keepalive(b"BYE").with_close(),
+            _ => TestReply::keepalive(b"NEXT"),
+        })
+        .await;
+        let forwarder = pooled_http_forwarder(target.port(), PoolConfig::default());
+
+        let (_, body) = normal_body(
+            forwarder
+                .forward(&get_request("/close"))
+                .await
+                .expect("close response"),
+        );
+        assert_eq!(body.as_ref(), b"BYE");
+        assert_eq!(target.accepts(), 1);
+        assert_eq!(forwarder.pool.idle_len(), 0);
+
+        let (_, body) = normal_body(
+            forwarder
+                .forward(&get_request("/next"))
+                .await
+                .expect("next request"),
+        );
+        assert_eq!(body.as_ref(), b"NEXT");
+        assert_eq!(
+            target.accepts(),
+            2,
+            "Connection: close response must not be reused"
+        );
+    }
+
+    #[tokio::test]
+    async fn chunked_response_is_reused_after_terminal_chunk() {
+        let target = start_pool_target(|_| TestReply {
+            head: "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n".to_owned(),
+            body: b"2\r\nOK\r\n0\r\n\r\n".to_vec(),
+            close: false,
+            delay: Duration::ZERO,
+        })
+        .await;
+        let forwarder = pooled_http_forwarder(target.port(), PoolConfig::default());
+
+        let (_, body) = normal_body(
+            forwarder
+                .forward(&get_request("/chunk-1"))
+                .await
+                .expect("first chunked response"),
+        );
+        assert_eq!(body.as_ref(), b"OK");
+        let (_, body) = normal_body(
+            forwarder
+                .forward(&get_request("/chunk-2"))
+                .await
+                .expect("second chunked response"),
+        );
+        assert_eq!(body.as_ref(), b"OK");
+        assert_eq!(target.accepts(), 1, "chunked keep-alive should be reused");
+    }
+
+    #[tokio::test]
+    async fn concurrent_requests_use_separate_connections_and_all_succeed() {
+        let target = start_pool_target(|path| {
+            TestReply::keepalive(format!("ok:{path}")).with_delay(Duration::from_millis(120))
+        })
+        .await;
+        let forwarder = pooled_http_forwarder(target.port(), PoolConfig::default());
+
+        let req_a = get_request("/a");
+        let req_b = get_request("/b");
+        let (first, second) = tokio::join!(forwarder.forward(&req_a), forwarder.forward(&req_b));
+        let (_, body_a) = normal_body(first.expect("concurrent request a"));
+        let (_, body_b) = normal_body(second.expect("concurrent request b"));
+        assert_eq!(body_a.as_ref(), b"ok:/a");
+        assert_eq!(body_b.as_ref(), b"ok:/b");
+        assert_eq!(
+            target.accepts(),
+            2,
+            "concurrent requests cannot share one in-flight HTTP/1 connection"
+        );
+        assert_eq!(forwarder.pool.idle_len(), 2);
+    }
+
+    #[tokio::test]
+    async fn pool_limits_bound_idle_connections_and_evict_oldest() {
+        let target = start_pool_target(|path| {
+            TestReply::keepalive(format!("ok:{path}")).with_delay(Duration::from_millis(80))
+        })
+        .await;
+        let config = PoolConfig {
+            max_idle_per_key: 2,
+            max_idle_total: 2,
+            ..PoolConfig::default()
+        };
+        let forwarder = pooled_http_forwarder(target.port(), config);
+        let req_a = get_request("/a");
+        let req_b = get_request("/b");
+        let req_c = get_request("/c");
+        let (a, b, c) = tokio::join!(
+            forwarder.forward(&req_a),
+            forwarder.forward(&req_b),
+            forwarder.forward(&req_c)
+        );
+        normal_body(a.expect("request a"));
+        normal_body(b.expect("request b"));
+        normal_body(c.expect("request c"));
+        assert_eq!(target.accepts(), 3);
+        assert_eq!(
+            forwarder.pool.idle_len(),
+            2,
+            "per-key/total idle cap must close excess connections"
+        );
+        // 后续请求仍复用池中连接，不新建 TCP。
+        let (_, body) = normal_body(
+            forwarder
+                .forward(&get_request("/reuse"))
+                .await
+                .expect("reuse after cap"),
+        );
+        assert_eq!(body.as_ref(), b"ok:/reuse");
+        assert_eq!(target.accepts(), 3);
+    }
+
+    #[tokio::test]
+    async fn idle_timeout_closes_expired_connection() {
+        let target = start_pool_target(|_| TestReply::keepalive(b"OK")).await;
+        let config = PoolConfig {
+            idle_timeout: Duration::from_millis(80),
+            ..PoolConfig::default()
+        };
+        let forwarder = pooled_http_forwarder(target.port(), config);
+        normal_body(forwarder.forward(&get_request("/one")).await.expect("one"));
+        normal_body(forwarder.forward(&get_request("/two")).await.expect("two"));
+        assert_eq!(target.accepts(), 1);
+        tokio::time::sleep(Duration::from_millis(160)).await;
+        normal_body(
+            forwarder
+                .forward(&get_request("/three"))
+                .await
+                .expect("three"),
+        );
+        assert_eq!(
+            target.accepts(),
+            2,
+            "expired idle connection must be closed and replaced"
+        );
+        assert_eq!(forwarder.pool.idle_len(), 1);
+    }
+
+    #[tokio::test]
+    async fn interrupted_body_connection_is_not_reused() {
+        let target = start_pool_target(|path| match path {
+            "/interrupt" => TestReply {
+                head: "HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n".to_owned(),
+                body: b"short".to_vec(),
+                close: true,
+                delay: Duration::ZERO,
+            },
+            _ => TestReply::keepalive(b"AFTER"),
+        })
+        .await;
+        let forwarder = pooled_http_forwarder(target.port(), PoolConfig::default());
+        let failure = forwarder
+            .forward(&get_request("/interrupt"))
+            .await
+            .expect_err("truncated body must fail after headers");
+        assert!(matches!(failure, TargetFailure::AfterHeaders { .. }));
+        assert_eq!(forwarder.pool.idle_len(), 0);
+
+        let (_, body) = normal_body(
+            forwarder
+                .forward(&get_request("/after"))
+                .await
+                .expect("request after interrupted body"),
+        );
+        assert_eq!(body.as_ref(), b"AFTER");
+        assert_eq!(target.accepts(), 2);
+    }
+
+    #[tokio::test]
+    async fn response_header_timeout_connection_is_not_reused() {
+        let target = start_pool_target(|path| match path {
+            "/slow-headers" => TestReply::keepalive(b"LATE").with_delay(Duration::from_millis(250)),
+            _ => TestReply::keepalive(b"FAST"),
+        })
+        .await;
+        let forwarder = TargetForwarder::with_pool_config(
+            TargetSpec::new(TargetScheme::Http, "127.0.0.1", target.port(), false),
+            Duration::from_millis(1000),
+            Duration::from_millis(80),
+            PoolConfig::default(),
+        )
+        .expect("forwarder");
+        let failure = forwarder
+            .forward(&get_request("/slow-headers"))
+            .await
+            .expect_err("slow response headers must timeout");
+        assert!(matches!(failure, TargetFailure::ResponseTimeout));
+        assert_eq!(forwarder.pool.idle_len(), 0);
+
+        // 放宽响应头超时后再发请求：不得复用已取消的连接（新连接 + 正常响应）。
+        let relaxed = TargetForwarder::with_pool_config(
+            TargetSpec::new(TargetScheme::Http, "127.0.0.1", target.port(), false),
+            Duration::from_millis(1000),
+            Duration::from_millis(1000),
+            PoolConfig::default(),
+        )
+        .expect("relaxed forwarder");
+        let (_, body) = normal_body(
+            relaxed
+                .forward(&get_request("/fast"))
+                .await
+                .expect("fast request"),
+        );
+        assert_eq!(body.as_ref(), b"FAST");
+        assert_eq!(target.accepts(), 2);
+    }
+
+    #[tokio::test]
+    async fn sse_response_closes_connection_and_is_not_reused() {
+        let target = start_pool_target(|path| match path {
+            "/sse" => TestReply {
+                head: "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n\r\n".to_owned(),
+                body: b"data: one\n\n".to_vec(),
+                close: false,
+                delay: Duration::ZERO,
+            },
+            _ => TestReply::keepalive(b"AFTER-SSE"),
+        })
+        .await;
+        let forwarder = pooled_http_forwarder(target.port(), PoolConfig::default());
+        let response = forwarder
+            .forward(&get_request("/sse"))
+            .await
+            .expect("SSE response");
+        match response {
+            TargetResponse::Sse {
+                status,
+                mut body,
+                connection,
+                ..
+            } => {
+                assert_eq!(status, 200);
+                let frame = body.frame().await.expect("SSE data frame");
+                assert_eq!(
+                    frame.expect("SSE frame ok").into_data().expect("data"),
+                    "data: one\n\n"
+                );
+                drop(body);
+                drop(connection);
+            }
+            other => panic!("expected Sse response, got {other:?}"),
+        }
+        assert_eq!(forwarder.pool.idle_len(), 0, "SSE must not enter pool");
+        let (_, body) = normal_body(
+            forwarder
+                .forward(&get_request("/after-sse"))
+                .await
+                .expect("request after SSE"),
+        );
+        assert_eq!(body.as_ref(), b"AFTER-SSE");
+        assert_eq!(
+            target.accepts(),
+            2,
+            "SSE connection must be closed and next request opens a new connection"
+        );
+    }
+
+    #[tokio::test]
+    async fn stale_idle_connection_closed_by_peer_is_replaced_before_sending() {
+        let target = start_pool_target(|path| match path {
+            "/stale" => TestReply {
+                // 响应本身是 keep-alive（无 Connection: close），但目标随后立即关闭 TCP：
+                // 下次复用前必须发现连接不可用并改用新连接，请求仍成功。
+                head: "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\n".to_owned(),
+                body: b"STALE".to_vec(),
+                close: true,
+                delay: Duration::ZERO,
+            },
+            _ => TestReply::keepalive(b"RECOVERED"),
+        })
+        .await;
+        let forwarder = pooled_http_forwarder(target.port(), PoolConfig::default());
+        let (_, body) = normal_body(
+            forwarder
+                .forward(&get_request("/stale"))
+                .await
+                .expect("stale first response"),
+        );
+        assert_eq!(body.as_ref(), b"STALE");
+        tokio::time::sleep(Duration::from_millis(80)).await;
+        let (_, body) = normal_body(
+            forwarder
+                .forward(&get_request("/recover"))
+                .await
+                .expect("request must recover from stale idle connection"),
+        );
+        assert_eq!(body.as_ref(), b"RECOVERED");
+        assert_eq!(target.accepts(), 2);
+    }
+
+    #[test]
+    fn pool_key_distinguishes_scheme_host_port_and_insecure() {
+        let make = |scheme: TargetScheme, host: &str, port: u16, insecure: bool| {
+            let forwarder = TargetForwarder::new(
+                TargetSpec::new(scheme, host, port, insecure),
+                Duration::from_secs(1),
+                Duration::from_secs(1),
+            )
+            .expect("http forwarder");
+            forwarder.pool_key()
+        };
+        let base = make(TargetScheme::Http, "example.invalid", 80, false);
+        assert_eq!(base, make(TargetScheme::Http, "example.invalid", 80, false));
+        assert_ne!(base, make(TargetScheme::Http, "example.invalid", 81, false));
+        assert_ne!(base, make(TargetScheme::Http, "other.invalid", 80, false));
+        let https = make(TargetScheme::Https, "example.invalid", 443, false);
+        assert_ne!(
+            https,
+            make(TargetScheme::Https, "example.invalid", 443, true)
+        );
+        assert_ne!(base, https);
     }
 
     /// 阶段分类映射表：Tls/Protocol/Unreachable→502 类错误；ConnectTimeout/ResponseTimeout→504 类错误。

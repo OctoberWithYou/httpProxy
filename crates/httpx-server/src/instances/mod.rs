@@ -305,7 +305,10 @@ fn is_ipv6_unavailable(error: &io::Error) -> bool {
 fn bind_dual_stack_port(port: u16) -> io::Result<StdTcpListener> {
     let bind_v4 = || -> io::Result<StdTcpListener> {
         let socket = Socket::new(Domain::IPV4, Type::STREAM, Some(Protocol::TCP))?;
-        socket.set_reuse_address(false)?;
+        // 允许在旧连接 TIME_WAIT/FIN_WAIT 期间重新绑定（不影响与活跃监听/占位端口的
+        // AddrInUse 冲突检测），避免崩溃重启后实例端口长时间绑定失败。
+        #[cfg(unix)]
+        socket.set_reuse_address(true)?;
         socket.bind(&SocketAddr::from(([0u8; 4], port)).into())?;
         socket.listen(1024)?;
         let listener: StdTcpListener = socket.into();
@@ -315,7 +318,8 @@ fn bind_dual_stack_port(port: u16) -> io::Result<StdTcpListener> {
     let bind_v6_dual = || -> io::Result<StdTcpListener> {
         let socket = Socket::new(Domain::IPV6, Type::STREAM, Some(Protocol::TCP))?;
         socket.set_only_v6(false)?;
-        socket.set_reuse_address(false)?;
+        #[cfg(unix)]
+        socket.set_reuse_address(true)?;
         socket.bind(&SocketAddr::from(([0u16; 8], port)).into())?;
         socket.listen(1024)?;
         let listener: StdTcpListener = socket.into();
@@ -350,7 +354,7 @@ fn bind_instance_listeners(config: &InstanceConfig) -> Result<InstanceListeners,
     Ok(InstanceListeners { proxy, tunnel })
 }
 
-const INSTANCE_FILE_FIELDS: [&str; 17] = [
+const INSTANCE_FILE_FIELDS: [&str; 18] = [
     "id",
     "name",
     "proxyPort",
@@ -359,6 +363,7 @@ const INSTANCE_FILE_FIELDS: [&str; 17] = [
     "targetHost",
     "targetPort",
     "ipWhitelist",
+    "tunnelIpWhitelist",
     "compressionLevel",
     "tunnelToken",
     "maxRequestBodyBytes",
@@ -370,7 +375,7 @@ const INSTANCE_FILE_FIELDS: [&str; 17] = [
     "desiredState",
 ];
 
-const INSTANCE_CONFIG_FIELDS: [&str; 15] = [
+const INSTANCE_CONFIG_FIELDS: [&str; 16] = [
     "name",
     "proxyPort",
     "tunnelPort",
@@ -378,6 +383,7 @@ const INSTANCE_CONFIG_FIELDS: [&str; 15] = [
     "targetHost",
     "targetPort",
     "ipWhitelist",
+    "tunnelIpWhitelist",
     "compressionLevel",
     "tunnelToken",
     "maxRequestBodyBytes",
@@ -393,7 +399,8 @@ const INSTANCE_CONFIG_FIELDS: [&str; 15] = [
 /// （`maxRequestBodyBytes`）。HPX3 v3 wire/AUTH_OK 格式不变：这些字段实际变化时服务端在
 /// `update_hot` 后关闭既有客户端，客户端按既有重连逻辑取得含新值的 `SERVER_AUTH_OK`。
 /// `compressionLevel`/`heartbeatIntervalSeconds` 是连接级语义（K-07），`ipWhitelist`/
-/// `maxConcurrentRequests`/`name` 由服务端每请求即时读取，均不在此集合、不得触发断连。
+/// `tunnelIpWhitelist`/`maxConcurrentRequests`/`name` 由服务端每请求/每次新接入即时读取，
+/// 均不在此集合、不得触发断连。
 const CLIENT_AUTH_SNAPSHOT_FIELDS: [&str; 4] = [
     "targetTlsInsecure",
     "targetConnectTimeoutMs",
@@ -892,7 +899,7 @@ impl InstanceManager {
     /// `targetConnectTimeoutMs`、`targetResponseHeaderTimeoutMs`、`maxRequestBodyBytes`）实际变化时
     /// `close_all_clients()` 让既有客户端重连取新 AUTH_OK（实例不重启、since/desiredState/token 不变）
     /// → 审计（令牌仅记 changed）。仅 `compressionLevel`/`heartbeatIntervalSeconds`/`ipWhitelist`/
-    /// `maxConcurrentRequests`/`name` 变化不触发断连。
+    /// `tunnelIpWhitelist`/`maxConcurrentRequests`/`name` 变化不触发断连。
     pub async fn patch(
         &self,
         id: uuid::Uuid,
@@ -1163,6 +1170,7 @@ impl InstanceManager {
             config.clone(),
             listeners,
             self.inner.tls.acceptor.clone(),
+            self.inner.tls.tunnel_acceptor.clone(),
             Arc::new(self.inner.metrics.metrics()),
             cancel.clone(),
         ) {
@@ -1680,6 +1688,7 @@ mod tests {
             target_host: "127.0.0.1".to_owned(),
             target_port: 18080,
             ip_whitelist: Vec::new(),
+            tunnel_ip_whitelist: Vec::new(),
             compression_level: 12,
             tunnel_token: None,
             max_request_body_bytes: 67_108_864,
@@ -2582,6 +2591,7 @@ mod tests {
             "compressionLevel",
             "heartbeatIntervalSeconds",
             "ipWhitelist",
+            "tunnelIpWhitelist",
             "maxConcurrentRequests",
             "name",
             "tunnelToken",
@@ -2601,6 +2611,7 @@ mod tests {
             "compressionLevel",
             "heartbeatIntervalSeconds",
             "ipWhitelist",
+            "tunnelIpWhitelist",
             "maxConcurrentRequests",
             "name",
         ])));

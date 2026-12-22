@@ -14,8 +14,10 @@
 //!   两个自签文件都已存在但校验失败时统一包装为 [`TlsError::InvalidSelfSigned`]：保留原始
 //!   原因并提示运维确认文件来源，或**同时删除两个自签文件后重试以重新生成**。
 //! - 只配置其中一个路径属于调用方校验缺口，这里返回 [`TlsError::IncompletePair`] 兜底。
-//! - 生成的 acceptor 使用 ring provider、仅 TLS 1.3/1.2、不要求客户端证书；同一
-//!   [`ServerTlsMaterial`] 的 acceptor 可廉价克隆后由管理入口、代理端口与隧道端口共享。
+//! - 生成的 acceptor 使用 ring provider、仅 TLS 1.3/1.2、不要求客户端证书；为管理入口/代理
+//!   入口（HTTP/1.1）与隧道端口分别提供 acceptor：`acceptor` 不协商 ALPN，`tunnel_acceptor`
+//!   声明 ALPN `h2`/`http/1.1`（仅降低 TLS 指纹特征，应用层仍是 HPX3）并显式启用有界的内存
+//!   会话恢复存储（供客户端周期重连走 session resumption）。两者可廉价克隆共享。
 //!
 //! # 私钥保护
 //! 私钥 PEM 字节只在本模块内用于构建 rustls 配置，不写入错误消息或公开结构；磁盘上
@@ -28,11 +30,11 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
-use rustls::server::ServerConfig;
+use rustls::server::{ServerConfig, ServerSessionMemoryCache};
 use tokio_rustls::TlsAcceptor;
 
 use crate::error::TlsError;
-use crate::{ring_provider, PROTOCOL_VERSIONS};
+use crate::{ring_provider, PROTOCOL_VERSIONS, SESSION_CACHE_CAPACITY, TUNNEL_ALPN_PROTOCOLS};
 
 /// 自签证书的 SAN：与 config.md §8 / R-04 一致（`CertificateParams::new` 自动把可解析为 IP
 /// 的条目编码为 iPAddress，其余编码为 dNSName）。
@@ -58,8 +60,13 @@ const SELF_SIGNED_NOT_BEFORE_SKEW_MINUTES: i64 = 5;
 /// `cert_path` / `key_path` 仅供日志与诊断展示（只含路径，不含内容）。
 #[derive(Clone)]
 pub struct ServerTlsMaterial {
-    /// 使用 ring provider、仅启用 TLS 1.3/1.2、不要求客户端证书的 acceptor。
+    /// 管理入口与代理入口（HTTP/1.1 HTTPS 服务）使用的 acceptor：ring provider、仅 TLS 1.3/1.2、
+    /// 不要求客户端证书、**不协商 ALPN**（避免 HTTP/1.1 服务被浏览器协商成 h2）。
     pub acceptor: TlsAcceptor,
+    /// 隧道端口使用的 acceptor：证书/密钥与 `acceptor` 相同，但声明 ALPN `h2`/`http/1.1`
+    /// （仅降低 TLS 指纹特征，应用层仍是 HPX3），并显式启用有界的内存会话恢复存储
+    /// （`ServerSessionMemoryCache`，容量 256），所有实例监听共享同一份会话缓存。
+    pub tunnel_acceptor: TlsAcceptor,
     /// 证书 PEM 的实际来源路径：配置证书时是按 `dataDir` 解析后的路径；自签时为
     /// `<dataDir>/tls/self-signed.crt`。
     pub cert_path: PathBuf,
@@ -190,9 +197,12 @@ fn validate_and_build(
 ) -> Result<ServerTlsMaterial, TlsError> {
     let cert_chain = parse_certificates(cert_bytes, cert_path)?;
     let key_der = parse_private_key(key_bytes, key_path)?;
-    let config = build_server_config(cert_chain, key_der)?;
+    // 管理/代理入口保持默认（无 ALPN）；隧道入口使用独立配置声明 ALPN 并启用会话恢复。
+    let tunnel_config = build_server_config(cert_chain.clone(), key_der.clone_key(), true)?;
+    let config = build_server_config(cert_chain, key_der, false)?;
     Ok(ServerTlsMaterial {
         acceptor: TlsAcceptor::from(Arc::new(config)),
+        tunnel_acceptor: TlsAcceptor::from(Arc::new(tunnel_config)),
         cert_path: cert_path.to_path_buf(),
         key_path: key_path.to_path_buf(),
         generated_self_signed,
@@ -203,21 +213,37 @@ fn validate_and_build(
 ///
 /// `with_single_cert` 同时校验证书 DER/链可用性与私钥配对关系；失败归为
 /// [`TlsError::InvalidMaterial`]。
+/// - `tunnel == false`（管理/代理入口）：保持 rustls 默认，`alpn_protocols` 为空（不协商 ALPN）。
+/// - `tunnel == true`（隧道入口）：声明 [`TUNNEL_ALPN_PROTOCOLS`]（`h2`/`http/1.1`），并显式
+///   启用容量 [`SESSION_CACHE_CAPACITY`] 的 `ServerSessionMemoryCache` 与 TLS 1.3 tickets，
+///   支持客户端周期重连后的会话恢复（同一 `ServerConfig` 的所有连接共享该内存缓存）。
 fn build_server_config(
     cert_chain: Vec<CertificateDer<'static>>,
     key_der: PrivateKeyDer<'static>,
+    tunnel: bool,
 ) -> Result<ServerConfig, TlsError> {
     let builder = ServerConfig::builder_with_provider(ring_provider())
         .with_protocol_versions(PROTOCOL_VERSIONS)
         .map_err(|err| TlsError::InvalidServerConfig {
             reason: err.to_string(),
         })?;
-    builder
+    let mut config = builder
         .with_no_client_auth()
         .with_single_cert(cert_chain, key_der)
         .map_err(|err| TlsError::InvalidMaterial {
             reason: err.to_string(),
-        })
+        })?;
+    if tunnel {
+        config.alpn_protocols = TUNNEL_ALPN_PROTOCOLS
+            .iter()
+            .map(|protocol| protocol.to_vec())
+            .collect();
+        // 显式启用有界内存会话存储（rustls std 默认也是内存缓存，这里固定容量并写清楚）；
+        // TLS 1.3 默认发送 2 个 NewSessionTicket，供客户端下次重连走 resumption。
+        config.session_storage = ServerSessionMemoryCache::new(SESSION_CACHE_CAPACITY);
+        config.send_tls13_tickets = 2;
+    }
+    Ok(config)
 }
 
 /// 从 PEM 字节解析证书链（保持文件中的叶→中间顺序）。

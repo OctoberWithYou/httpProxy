@@ -7,14 +7,14 @@
 
 import type { Instance, InstanceConfigFields, InstanceCreate, InstancePatch, TargetScheme } from "@/lib/types";
 
-/** 实例 15 个可配置字段的键。 */
+/** 实例 16 个可配置字段的键。 */
 export type InstanceFormField = keyof InstanceConfigFields;
 
 export type InstanceFormMode = "create" | "edit";
 
 /**
  * 表单状态：所有输入都以字符串保存（数字输入保留用户原始文本，便于显示字段级校验错误），
- * `targetScheme` 为枚举，`targetTlsInsecure` 为布尔，`ipWhitelist` 为多行/逗号分隔的原始文本。
+ * `targetScheme` 为枚举，`targetTlsInsecure` 为布尔，`ipWhitelist`/`tunnelIpWhitelist` 为多行/逗号分隔的原始文本。
  */
 export type InstanceFormValues = {
   [K in keyof InstanceConfigFields]: K extends "targetTlsInsecure"
@@ -70,7 +70,7 @@ const NUMERIC_FORM_FIELDS: readonly NumericFormField[] = [
   "targetResponseHeaderTimeoutMs",
 ];
 
-/** 实例 15 个可配置字段的中文标签（与 `config.md` §4.2 字段一一对应）。 */
+/** 实例 16 个可配置字段的中文标签（与 `config.md` §4.2 字段一一对应）。 */
 export const INSTANCE_FORM_FIELD_LABELS: Record<InstanceFormField, string> = {
   name: "实例名称",
   proxyPort: "代理端口",
@@ -78,7 +78,8 @@ export const INSTANCE_FORM_FIELD_LABELS: Record<InstanceFormField, string> = {
   targetScheme: "目标协议",
   targetHost: "目标主机",
   targetPort: "目标端口",
-  ipWhitelist: "IP 白名单",
+  ipWhitelist: "IP 白名单（代理入口）",
+  tunnelIpWhitelist: "隧道客户端 IP 白名单",
   compressionLevel: "压缩级别",
   tunnelToken: "隧道令牌",
   maxRequestBodyBytes: "请求体上限（字节）",
@@ -97,8 +98,9 @@ export const INSTANCE_FORM_FIELD_HINTS: Record<InstanceFormField, string> = {
   targetScheme: "目标服务使用的协议：http 或 https（默认 http）。",
   targetHost: "必填；1–253 个字符的主机名、IPv4 或 IPv6 字面量（IPv6 不要加方括号），不能包含协议前缀、端口或路径。",
   targetPort: "必填；1–65535 的整数。目标服务监听的端口。",
-  ipWhitelist: "每行一条 IP 或 CIDR，也可用逗号分隔；以 # 开头的行为注释；留空表示不限制来源 IP。",
-  compressionLevel: "1–22 的整数，默认 12。1–12 → 512KB 窗口，13–15 → 1MB，16–18 → 2MB，19–22 → 4MB。",
+  ipWhitelist: "每行一条 IP 或 CIDR，也可用逗号分隔；以 # 开头的行为注释；留空表示拒绝所有来源 IP（默认拒绝）。需要放行全部时填写 0.0.0.0/0（IPv4）和 ::/0（IPv6），或直接点击上方“允许所有 IP”。",
+  tunnelIpWhitelist: "限制可连接隧道端口（tunnelPort）的客户端来源 IP；每行一条 IP 或 CIDR，也可用逗号分隔；# 开头为注释；留空表示拒绝所有隧道客户端（默认拒绝）。需要放行全部时填写 0.0.0.0/0（IPv4）和 ::/0（IPv6），或直接点击上方“允许所有 IP”。",
+  compressionLevel: "1–22 的整数，默认 12。1–12 → 512KB 窗口，13–15 → 1MB，16–18 → 2MB，19–22 → 4MB。注意：高等级（尤其 19–22）编码器内存占用很高（单连接可达数百 MB），内存较小的服务器请使用 3–12。",
   tunnelToken: "16–128 位，仅允许字母、数字、下划线和连字符。",
   maxRequestBodyBytes: "1024–1073741824 的整数（字节），默认 67108864（64 MiB）。",
   maxConcurrentRequests: "1–65536 的整数，默认 1024。",
@@ -118,6 +120,7 @@ export function createDefaultFormValues(): InstanceFormValues {
     targetHost: "",
     targetPort: "",
     ipWhitelist: "",
+    tunnelIpWhitelist: "",
     compressionLevel: "12",
     tunnelToken: "",
     maxRequestBodyBytes: "67108864",
@@ -129,7 +132,7 @@ export function createDefaultFormValues(): InstanceFormValues {
   };
 }
 
-/** 把已有实例转换为编辑表单初值（所有 15 个可配置字段均回填）。 */
+/** 把已有实例转换为编辑表单初值（所有 16 个可配置字段均回填）。 */
 export function instanceToFormValues(instance: Instance): InstanceFormValues {
   return {
     name: instance.name,
@@ -139,6 +142,7 @@ export function instanceToFormValues(instance: Instance): InstanceFormValues {
     targetHost: instance.targetHost,
     targetPort: String(instance.targetPort),
     ipWhitelist: instance.ipWhitelist.join("\n"),
+    tunnelIpWhitelist: instance.tunnelIpWhitelist.join("\n"),
     compressionLevel: String(instance.compressionLevel),
     tunnelToken: instance.tunnelToken,
     maxRequestBodyBytes: String(instance.maxRequestBodyBytes),
@@ -228,6 +232,7 @@ export interface ValidatedInstanceForm {
   targetHost: string;
   targetPort: number;
   ipWhitelist: string[];
+  tunnelIpWhitelist: string[];
   compressionLevel: number;
   tunnelToken: string;
   maxRequestBodyBytes: number;
@@ -317,6 +322,7 @@ export function validateInstanceForm(values: InstanceFormValues): InstanceFormVa
       targetHost: values.targetHost.trim(),
       targetPort: targetPort.value,
       ipWhitelist: splitIpWhitelist(values.ipWhitelist),
+      tunnelIpWhitelist: splitIpWhitelist(values.tunnelIpWhitelist),
       compressionLevel: compressionLevel.value,
       tunnelToken: values.tunnelToken.trim(),
       maxRequestBodyBytes: maxRequestBodyBytes.value,
@@ -339,6 +345,7 @@ export function toInstanceCreate(parsed: ValidatedInstanceForm): InstanceCreate 
     targetHost: parsed.targetHost,
     targetPort: parsed.targetPort,
     ipWhitelist: parsed.ipWhitelist,
+    tunnelIpWhitelist: parsed.tunnelIpWhitelist,
     compressionLevel: parsed.compressionLevel,
     maxRequestBodyBytes: parsed.maxRequestBodyBytes,
     maxConcurrentRequests: parsed.maxConcurrentRequests,
@@ -367,6 +374,10 @@ export function toInstancePatch(parsed: ValidatedInstanceForm, initial: Instance
     parsed.ipWhitelist.length !== initial.ipWhitelist.length ||
     parsed.ipWhitelist.some((item, index) => item !== initial.ipWhitelist[index]);
   if (whitelistChanged) patch.ipWhitelist = parsed.ipWhitelist;
+  const tunnelWhitelistChanged =
+    parsed.tunnelIpWhitelist.length !== initial.tunnelIpWhitelist.length ||
+    parsed.tunnelIpWhitelist.some((item, index) => item !== initial.tunnelIpWhitelist[index]);
+  if (tunnelWhitelistChanged) patch.tunnelIpWhitelist = parsed.tunnelIpWhitelist;
   if (parsed.compressionLevel !== initial.compressionLevel) patch.compressionLevel = parsed.compressionLevel;
   if (parsed.tunnelToken !== "" && parsed.tunnelToken !== initial.tunnelToken) patch.tunnelToken = parsed.tunnelToken;
   if (parsed.maxRequestBodyBytes !== initial.maxRequestBodyBytes) patch.maxRequestBodyBytes = parsed.maxRequestBodyBytes;

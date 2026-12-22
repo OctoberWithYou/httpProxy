@@ -22,7 +22,7 @@
 //!
 //! # 与 `httpx-server`（WP-10/11）的接线
 //! 1. 实例管理器绑定并设非阻塞两个 `std::net::TcpListener` → [`InstanceListeners`]；
-//! 2. `let handles = spawn_instance_servers(instance_id, config, listeners, acceptor, metrics, cancel)?;`
+//! 2. `let handles = spawn_instance_servers(instance_id, config, listeners, acceptor, tunnel_acceptor, metrics, cancel)?;`
 //! 3. 运行中热 PATCH：`handles.runtime.update_hot(&new_config, true)`（一次性重写代理/隧道快照）；
 //!    令牌轮换：`handles.runtime.close_all_clients()`；
 //! 4. 停止：`handles.runtime.clone().request_stop()`（可选，立刻拒绝新请求/停止 accept）→

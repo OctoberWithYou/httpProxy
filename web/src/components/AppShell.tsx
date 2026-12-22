@@ -245,12 +245,12 @@ export function AppShell({ children }: { children: ReactNode }): ReactNode {
             <BrandIcon />
           </span>
           <span className="sidebar-brand-text">
-            <span className="sidebar-brand-name">httpProxy</span>
-            <span className="sidebar-brand-sub">管理台</span>
+            <span className="sidebar-brand-name">服务管理平台</span>
+            <span className="sidebar-brand-sub">控制台</span>
           </span>
         </div>
 
-        <nav className="sidebar-nav" aria-label="管理台导航">
+        <nav className="sidebar-nav" aria-label="平台导航">
           <p className="sidebar-section-label">管理</p>
           {NAV_ITEMS.map((item) => {
             const active = isActivePath(item.href, pathname);
@@ -272,7 +272,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactNode {
         </nav>
 
         <div className="sidebar-footer">
-          <p className="sidebar-footer-title">httpProxy 管理台</p>
+          <p className="sidebar-footer-title">服务管理平台</p>
           <p className="sidebar-footer-text">会话仅保存在内存中，请通过 HTTPS 访问。</p>
         </div>
       </aside>
@@ -280,7 +280,7 @@ export function AppShell({ children }: { children: ReactNode }): ReactNode {
       <div className="app-main">
         <header className="app-topbar">
           <div className="topbar-title">
-            <span className="topbar-title-muted">管理台</span>
+            <span className="topbar-title-muted">控制台</span>
             <span className="topbar-title-sep" aria-hidden="true">
               /
             </span>

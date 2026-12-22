@@ -209,8 +209,8 @@ pub const SERVER_READONLY_FIELDS: [&str; 4] = ["dataDir", "staticDir", "metricsD
 /// `GET /api/config` 中只读的视图/元信息键（不得出现在 `PATCH /api/config` 请求体中）。
 pub const SERVER_VIEW_FIELDS: [&str; 4] = ["effective", "pendingRestart", "applyMode", "readOnly"];
 
-/// 实例配置字段的规范 JSON 名（15 个可配置字段，顺序与 `Instance` 响应一致）。
-pub const INSTANCE_CONFIG_FIELDS: [&str; 15] = [
+/// 实例配置字段的规范 JSON 名（16 个可配置字段，顺序与 `Instance` 响应一致）。
+pub const INSTANCE_CONFIG_FIELDS: [&str; 16] = [
     "name",
     "proxyPort",
     "tunnelPort",
@@ -218,6 +218,7 @@ pub const INSTANCE_CONFIG_FIELDS: [&str; 15] = [
     "targetHost",
     "targetPort",
     "ipWhitelist",
+    "tunnelIpWhitelist",
     "compressionLevel",
     "tunnelToken",
     "maxRequestBodyBytes",
@@ -974,9 +975,12 @@ pub struct InstanceCreate {
     pub target_host: String,
     /// 目标端口（1–65535，结构字段）。
     pub target_port: u16,
-    /// IP/CIDR 白名单原始条目；缺省 `[]`。保存时按 [`parse_whitelist`] 规范化。
+    /// IP/CIDR 白名单原始条目（代理入口来源）；缺省 `[]`。保存时按 [`parse_whitelist`] 规范化。
     #[serde(default)]
     pub ip_whitelist: Vec<String>,
+    /// 隧道客户端来源 IP/CIDR 白名单原始条目；缺省 `[]`。保存时按 [`parse_whitelist`] 规范化。
+    #[serde(default)]
+    pub tunnel_ip_whitelist: Vec<String>,
     /// zstd 压缩级别（1–22，缺省 `12`）。
     #[serde(default = "default_compression_level")]
     pub compression_level: u8,
@@ -1019,6 +1023,7 @@ impl fmt::Debug for InstanceCreate {
             .field("target_host", &self.target_host)
             .field("target_port", &self.target_port)
             .field("ip_whitelist", &self.ip_whitelist)
+            .field("tunnel_ip_whitelist", &self.tunnel_ip_whitelist)
             .field("compression_level", &self.compression_level)
             .field(
                 "tunnel_token",
@@ -1095,13 +1100,20 @@ pub struct InstancePatch {
         deserialize_with = "deserialize_some"
     )]
     pub target_port: Option<u16>,
-    /// 新白名单原始条目（保存时规范化）。
+    /// 新代理入口白名单原始条目（保存时规范化）。
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
         deserialize_with = "deserialize_some"
     )]
     pub ip_whitelist: Option<Vec<String>>,
+    /// 新隧道客户端来源白名单原始条目（保存时规范化）。
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "deserialize_some"
+    )]
+    pub tunnel_ip_whitelist: Option<Vec<String>>,
     /// 新压缩级别。
     #[serde(
         default,
@@ -1172,6 +1184,7 @@ impl fmt::Debug for InstancePatch {
             .field("target_host", &self.target_host)
             .field("target_port", &self.target_port)
             .field("ip_whitelist", &self.ip_whitelist)
+            .field("tunnel_ip_whitelist", &self.tunnel_ip_whitelist)
             .field("compression_level", &self.compression_level)
             .field(
                 "tunnel_token",
@@ -1203,6 +1216,7 @@ impl InstancePatch {
             && self.target_host.is_none()
             && self.target_port.is_none()
             && self.ip_whitelist.is_none()
+            && self.tunnel_ip_whitelist.is_none()
             && self.compression_level.is_none()
             && self.tunnel_token.is_none()
             && self.max_request_body_bytes.is_none()
@@ -1240,9 +1254,12 @@ pub struct InstanceConfig {
     pub target_host: String,
     /// 目标端口（结构字段）。
     pub target_port: u16,
-    /// 规范化后的 IP/CIDR 白名单（空 = 白名单关闭、放行全部）。
+    /// 规范化后的代理入口来源 IP/CIDR 白名单（空 = 默认拒绝；显式通配放行全部）。
     #[serde(default)]
     pub ip_whitelist: Vec<String>,
+    /// 规范化后的隧道客户端来源 IP/CIDR 白名单（空 = 默认拒绝；显式通配放行全部）。
+    #[serde(default)]
+    pub tunnel_ip_whitelist: Vec<String>,
     /// zstd 压缩级别（1–22）。
     #[serde(default = "default_compression_level")]
     pub compression_level: u8,
@@ -1281,6 +1298,7 @@ impl fmt::Debug for InstanceConfig {
             .field("target_host", &self.target_host)
             .field("target_port", &self.target_port)
             .field("ip_whitelist", &self.ip_whitelist)
+            .field("tunnel_ip_whitelist", &self.tunnel_ip_whitelist)
             .field("compression_level", &self.compression_level)
             .field("tunnel_token", &RedactedToken)
             .field("max_request_body_bytes", &self.max_request_body_bytes)
@@ -1406,6 +1424,7 @@ pub fn validate_instance_create(req: &InstanceCreate) -> Result<(), ApiError> {
         &mut details,
     );
     validate_whitelist_value(&req.ip_whitelist, &mut details);
+    validate_tunnel_whitelist_value(&req.tunnel_ip_whitelist, &mut details);
     validate_inclusive(
         "compressionLevel",
         u64::from(req.compression_level),
@@ -1538,6 +1557,7 @@ pub fn apply_instance_create(
         target_host: req.target_host.clone(),
         target_port: req.target_port,
         ip_whitelist: req.ip_whitelist.clone(),
+        tunnel_ip_whitelist: req.tunnel_ip_whitelist.clone(),
         compression_level: req.compression_level,
         tunnel_token,
         max_request_body_bytes: req.max_request_body_bytes,
@@ -1695,6 +1715,7 @@ pub fn parse_instance_create_json(value: &Value) -> Result<InstanceCreate, ApiEr
     let mut target_host: Option<String> = None;
     let mut target_port: Option<u16> = None;
     let mut ip_whitelist = Vec::new();
+    let mut tunnel_ip_whitelist = Vec::new();
     let mut compression_level = DEFAULT_COMPRESSION_LEVEL;
     let mut tunnel_token: Option<String> = None;
     let mut max_request_body_bytes = DEFAULT_MAX_REQUEST_BODY_BYTES;
@@ -1730,8 +1751,14 @@ pub fn parse_instance_create_json(value: &Value) -> Result<InstanceCreate, ApiEr
             }
             "targetPort" => target_port = expect_port(field, raw, &mut details),
             "ipWhitelist" => {
-                if let Some(list) = collect_whitelist_value(raw, &mut details) {
+                if let Some(list) = collect_whitelist_value("ipWhitelist", raw, &mut details) {
                     ip_whitelist = list;
+                }
+            }
+            "tunnelIpWhitelist" => {
+                if let Some(list) = collect_whitelist_value("tunnelIpWhitelist", raw, &mut details)
+                {
+                    tunnel_ip_whitelist = list;
                 }
             }
             "compressionLevel" => {
@@ -1848,6 +1875,7 @@ pub fn parse_instance_create_json(value: &Value) -> Result<InstanceCreate, ApiEr
         target_host,
         target_port,
         ip_whitelist,
+        tunnel_ip_whitelist,
         compression_level,
         tunnel_token,
         max_request_body_bytes,
@@ -1874,7 +1902,7 @@ pub fn parse_instance_patch_json(value: &Value) -> Result<InstancePatch, ApiErro
     let mut patch = InstancePatch::default();
     let mut details = Vec::new();
 
-    // 保持单函数穷尽 match：PATCH 可提交的 15 个字段与创建 DTO 使用相同的严格解析规则，便于逐项
+    // 保持单函数穷尽 match：PATCH 可提交的 16 个字段与创建 DTO 使用相同的严格解析规则，便于逐项
     // 对照 config.md §4.2；跨字段/与当前实例相关的规则由 validate_instance_patch* 负责。
     for (key, raw) in object {
         let field = key.as_str();
@@ -1900,8 +1928,14 @@ pub fn parse_instance_patch_json(value: &Value) -> Result<InstancePatch, ApiErro
             }
             "targetPort" => patch.target_port = expect_port(field, raw, &mut details),
             "ipWhitelist" => {
-                if let Some(list) = collect_whitelist_value(raw, &mut details) {
+                if let Some(list) = collect_whitelist_value("ipWhitelist", raw, &mut details) {
                     patch.ip_whitelist = Some(list);
+                }
+            }
+            "tunnelIpWhitelist" => {
+                if let Some(list) = collect_whitelist_value("tunnelIpWhitelist", raw, &mut details)
+                {
+                    patch.tunnel_ip_whitelist = Some(list);
                 }
             }
             "compressionLevel" => {
@@ -1999,8 +2033,10 @@ pub fn parse_instance_patch_json(value: &Value) -> Result<InstancePatch, ApiErro
 pub struct HotProxyConfig {
     /// 所属实例 ID。
     pub instance_id: Uuid,
-    /// 已解析的白名单（空 = 放行全部）。
+    /// 已解析的代理入口白名单（空 = 默认拒绝）。
     pub ip_whitelist: ParsedWhitelist,
+    /// 已解析的隧道客户端来源白名单（空 = 默认拒绝）。
+    pub tunnel_ip_whitelist: ParsedWhitelist,
     /// 请求体大小上限字节数。
     pub max_request_body_bytes: u64,
     /// 并发在途请求上限。
@@ -2014,9 +2050,12 @@ impl HotProxyConfig {
     pub fn from_instance(config: &InstanceConfig, accepting: bool) -> Result<Self, ApiError> {
         let ip_whitelist = parse_whitelist(&config.ip_whitelist)
             .map_err(|message| ApiError::validation_field("ipWhitelist", message))?;
+        let tunnel_ip_whitelist = parse_whitelist(&config.tunnel_ip_whitelist)
+            .map_err(|message| ApiError::validation_field("tunnelIpWhitelist", message))?;
         Ok(Self {
             instance_id: config.id,
             ip_whitelist,
+            tunnel_ip_whitelist,
             max_request_body_bytes: config.max_request_body_bytes,
             max_concurrent_requests: config.max_concurrent_requests,
             accepting,
@@ -2329,6 +2368,12 @@ fn validate_whitelist_value(list: &[String], details: &mut Vec<FieldError>) {
     }
 }
 
+fn validate_tunnel_whitelist_value(list: &[String], details: &mut Vec<FieldError>) {
+    if let Err(message) = parse_whitelist(list) {
+        details.push(FieldError::new("tunnelIpWhitelist", message));
+    }
+}
+
 fn validate_tunnel_token_value(token: &str, details: &mut Vec<FieldError>) {
     if let Err(message) = validate_tunnel_token(token) {
         details.push(FieldError::new("tunnelToken", message));
@@ -2393,6 +2438,7 @@ fn collect_instance_config_errors(config: &InstanceConfig) -> Vec<FieldError> {
         &mut details,
     );
     validate_whitelist_value(&config.ip_whitelist, &mut details);
+    validate_tunnel_whitelist_value(&config.tunnel_ip_whitelist, &mut details);
     validate_inclusive(
         "compressionLevel",
         u64::from(config.compression_level),
@@ -2462,6 +2508,9 @@ fn merge_instance_patch(current: &InstanceConfig, patch: &InstancePatch) -> Inst
     if let Some(value) = &patch.ip_whitelist {
         next.ip_whitelist = value.clone();
     }
+    if let Some(value) = &patch.tunnel_ip_whitelist {
+        next.tunnel_ip_whitelist = value.clone();
+    }
     if let Some(value) = patch.compression_level {
         next.compression_level = value;
     }
@@ -2495,6 +2544,9 @@ fn normalize_instance_fields(config: &mut InstanceConfig) -> Result<(), ApiError
     let parsed = parse_whitelist(&config.ip_whitelist)
         .map_err(|message| ApiError::validation_field("ipWhitelist", message))?;
     config.ip_whitelist = parsed.normalized_strings();
+    let parsed_tunnel = parse_whitelist(&config.tunnel_ip_whitelist)
+        .map_err(|message| ApiError::validation_field("tunnelIpWhitelist", message))?;
+    config.tunnel_ip_whitelist = parsed_tunnel.normalized_strings();
     Ok(())
 }
 
@@ -2638,10 +2690,14 @@ fn expect_string_array(
     Some(strings)
 }
 
-fn collect_whitelist_value(value: &Value, details: &mut Vec<FieldError>) -> Option<Vec<String>> {
-    let list = expect_string_array("ipWhitelist", value, details)?;
+fn collect_whitelist_value(
+    field: &str,
+    value: &Value,
+    details: &mut Vec<FieldError>,
+) -> Option<Vec<String>> {
+    let list = expect_string_array(field, value, details)?;
     if let Err(message) = parse_whitelist(&list) {
-        details.push(FieldError::new("ipWhitelist", message));
+        details.push(FieldError::new(field, message));
         return None;
     }
     Some(list)

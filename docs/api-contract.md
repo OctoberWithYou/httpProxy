@@ -198,6 +198,7 @@ HTTP 200；`version` 非空（来自服务端包版本）。
   "targetHost": "127.0.0.1",
   "targetPort": 18080,
   "ipWhitelist": [],
+  "tunnelIpWhitelist": [],
   "compressionLevel": 12,
   "tunnelToken": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA",
   "maxRequestBodyBytes": 67108864,
@@ -234,7 +235,7 @@ HTTP 200；`version` 非空（来自服务端包版本）。
 
 **`POST /api/instances` 请求体**：
 - 必填：`name`、`proxyPort`、`tunnelPort`、`targetHost`、`targetPort`。
-- 可选（缺省取默认）：`targetScheme`（`"http"`）、`ipWhitelist`（`[]`）、`compressionLevel`（`12`）、`tunnelToken`（省略则服务端生成 43 字符 base64url；显式提供按 `config.md` 校验）、`maxRequestBodyBytes`（`67108864`）、`maxConcurrentRequests`（`1024`）、`heartbeatIntervalSeconds`（`30`）、`targetConnectTimeoutMs`（`10000`）、`targetResponseHeaderTimeoutMs`（`60000`）、`targetTlsInsecure`（`false`）。
+- 可选（缺省取默认）：`targetScheme`（`"http"`）、`ipWhitelist`（`[]`）、`tunnelIpWhitelist`（`[]`）、`compressionLevel`（`12`）、`tunnelToken`（省略则服务端生成 43 字符 base64url；显式提供按 `config.md` 校验）、`maxRequestBodyBytes`（`67108864`）、`maxConcurrentRequests`（`1024`）、`heartbeatIntervalSeconds`（`30`）、`targetConnectTimeoutMs`（`10000`）、`targetResponseHeaderTimeoutMs`（`60000`）、`targetTlsInsecure`（`false`）。
 - 只读/未知字段（`id`、`status`、`desiredState` 等）出现 → 422（`details[].field` 为该键）。JSON 非对象 → 400。
 - 字段类型/范围严格校验（§`config.md` §3/§4）：任何一项非法 → 422（`details[]` 可多项），不创建。
 - 名称冲突（trim、忽略大小写）→ 409 `NAME_CONFLICT`；端口冲突（互异、与生效 `adminPort`/待重启 `values.adminPort`/其他实例任一端口）→ 409 `PORT_CONFLICT`（details 指字段）。
@@ -244,8 +245,8 @@ HTTP 200；`version` 非空（来自服务端包版本）。
 - 部分更新（只提交要改字段；未出现字段不变）；未知/只读字段 → 422；无变化 → 200 返回当前视图（无副作用）。
 - 校验全部通过后原子应用；任一失败不产生任何变更（同请求中的合法字段也不生效）。
 - 结构字段（`proxyPort`、`tunnelPort`、`targetScheme`、`targetHost`、`targetPort`）：`running` 时若提交了与当前不同的值 → **409 `INSTANCE_RUNNING`**（整单拒绝）；显式提交相同值视为未修改。`stopped` 时可改，下次 start 生效。
-- 热字段（`name`、`ipWhitelist`、`compressionLevel`、`tunnelToken`、`maxRequestBodyBytes`、`maxConcurrentRequests`、`heartbeatIntervalSeconds`、`targetConnectTimeoutMs`、`targetResponseHeaderTimeoutMs`、`targetTlsInsecure`）：`stopped`/`running` 均可改；`running` 时 ≤2s 对新请求/新连接生效。`tunnelToken` 变化时旧隧道立即被服务端断开（见 §4.4.1）。
-- `ipWhitelist` 规范化：去首尾空白，丢弃空白项与 `#` 开头项，保留其余顺序；非法项 → 422；`[]` 关闭白名单。
+- 热字段（`name`、`ipWhitelist`、`tunnelIpWhitelist`、`compressionLevel`、`tunnelToken`、`maxRequestBodyBytes`、`maxConcurrentRequests`、`heartbeatIntervalSeconds`、`targetConnectTimeoutMs`、`targetResponseHeaderTimeoutMs`、`targetTlsInsecure`）：`stopped`/`running` 均可改；`running` 时 ≤2s 对新请求/新连接生效。`tunnelToken` 变化时旧隧道立即被服务端断开（见 §4.4.1）。
+- `ipWhitelist`/`tunnelIpWhitelist` 规范化：去首尾空白，丢弃空白项与 `#` 开头项，保留其余顺序；非法项 → 422（details 指对应字段）；规范化后 `[]` 表示默认拒绝（`tunnelIpWhitelist` 约束 tunnelPort 隧道客户端来源 IP，拒绝发生在 TLS 握手/认证前并记录 warn 日志；需显式通配如 `0.0.0.0/0`、`::/0` 才放行全部）。
 - 名称变更查重 → 409 `NAME_CONFLICT`；端口变更查冲突 → 409 `PORT_CONFLICT`。
 - 成功 200 返回完整 `Instance`；审计 `instance.update`（detail `changedFields` 为实际变化字段名数组；`tunnelToken` 只记 `"tunnelToken":"changed"` 或字段名，不含值）。
 

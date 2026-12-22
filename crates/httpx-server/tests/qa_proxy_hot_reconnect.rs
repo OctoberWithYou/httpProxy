@@ -324,7 +324,7 @@ try:
 
     # ===== QA-PROXY-02: HTTPS target -> silent plaintext port (TCP established, TLS handshake timeout) =====
     plain_proxy, plain_tunnel = freeport(), freeport()
-    plain_inst = create(session, {'name': 'qa-proxy02-plaintext', 'proxyPort': plain_proxy, 'tunnelPort': plain_tunnel, 'targetScheme': 'https', 'targetHost': '127.0.0.1', 'targetPort': plain_port, 'targetTlsInsecure': True, 'targetConnectTimeoutMs': 1000, 'targetResponseHeaderTimeoutMs': 3000})
+    plain_inst = create(session, {'name': 'qa-proxy02-plaintext', 'proxyPort': plain_proxy, 'tunnelPort': plain_tunnel, 'targetScheme': 'https', 'targetHost': '127.0.0.1', 'targetPort': plain_port, 'tunnelIpWhitelist': ['0.0.0.0/0', '::/0'], 'targetTlsInsecure': True, 'targetConnectTimeoutMs': 1000, 'targetResponseHeaderTimeoutMs': 3000})
     plain_id = plain_inst['id']
     start_inst(session, plain_id)
     plain_client = spawn_client(plain_tunnel, plain_inst['tunnelToken'], 'plain', client_exe)
@@ -359,7 +359,7 @@ try:
 
     # ===== QA-PROXY-02: TCP refused (no listener) -> 502 =====
     ref_proxy, ref_tunnel = freeport(), freeport()
-    ref_inst = create(session, {'name': 'qa-proxy02-refused', 'proxyPort': ref_proxy, 'tunnelPort': ref_tunnel, 'targetScheme': 'http', 'targetHost': '127.0.0.1', 'targetPort': refuse_port, 'targetConnectTimeoutMs': 8000, 'targetResponseHeaderTimeoutMs': 3000})
+    ref_inst = create(session, {'name': 'qa-proxy02-refused', 'proxyPort': ref_proxy, 'tunnelPort': ref_tunnel, 'targetScheme': 'http', 'targetHost': '127.0.0.1', 'targetPort': refuse_port, 'tunnelIpWhitelist': ['0.0.0.0/0', '::/0'], 'targetConnectTimeoutMs': 8000, 'targetResponseHeaderTimeoutMs': 3000})
     ref_id = ref_inst['id']
     start_inst(session, ref_id)
     ref_client = spawn_client(ref_tunnel, ref_inst['tunnelToken'], 'refused', client_exe)
@@ -374,7 +374,7 @@ try:
 
     # ===== QA-PROXY-02: TCP connect timeout to unroutable TEST-NET-1 blackhole -> still 504 GATEWAY_TIMEOUT =====
     bh_proxy, bh_tunnel = freeport(), freeport()
-    bh_inst = create(session, {'name': 'qa-proxy02-blackhole', 'proxyPort': bh_proxy, 'tunnelPort': bh_tunnel, 'targetScheme': 'http', 'targetHost': '192.0.2.1', 'targetPort': 81, 'targetConnectTimeoutMs': 500, 'targetResponseHeaderTimeoutMs': 3000})
+    bh_inst = create(session, {'name': 'qa-proxy02-blackhole', 'proxyPort': bh_proxy, 'tunnelPort': bh_tunnel, 'targetScheme': 'http', 'targetHost': '192.0.2.1', 'targetPort': 81, 'tunnelIpWhitelist': ['0.0.0.0/0', '::/0'], 'targetConnectTimeoutMs': 500, 'targetResponseHeaderTimeoutMs': 3000})
     bh_id = bh_inst['id']
     start_inst(session, bh_id)
     bh_client = spawn_client(bh_tunnel, bh_inst['tunnelToken'], 'blackhole', client_exe)
@@ -389,7 +389,7 @@ try:
 
     # ===== QA-PROXY-01: main instance with HTTPS self-signed target, two existing clients =====
     proxy_port, tunnel_port = freeport(), freeport()
-    main = create(session, {'name': 'qa-hot-fields', 'proxyPort': proxy_port, 'tunnelPort': tunnel_port, 'targetScheme': 'https', 'targetHost': '127.0.0.1', 'targetPort': https_port, 'ipWhitelist': [], 'compressionLevel': 12, 'maxRequestBodyBytes': 1024, 'maxConcurrentRequests': 1024, 'heartbeatIntervalSeconds': 30, 'targetConnectTimeoutMs': 1000, 'targetResponseHeaderTimeoutMs': 5000, 'targetTlsInsecure': False})
+    main = create(session, {'name': 'qa-hot-fields', 'proxyPort': proxy_port, 'tunnelPort': tunnel_port, 'targetScheme': 'https', 'targetHost': '127.0.0.1', 'targetPort': https_port, 'ipWhitelist': ['0.0.0.0/0', '::/0'], 'tunnelIpWhitelist': ['0.0.0.0/0', '::/0'], 'compressionLevel': 12, 'maxRequestBodyBytes': 1024, 'maxConcurrentRequests': 1024, 'heartbeatIntervalSeconds': 30, 'targetConnectTimeoutMs': 1000, 'targetResponseHeaderTimeoutMs': 5000, 'targetTlsInsecure': False})
     iid = main['id']
     token = main['tunnelToken']
     target_ref = 'instance:' + iid
@@ -469,7 +469,7 @@ try:
     print('QA_PROXY_01_TLS_INSECURE_OK reconnect_s=%.2f same_client_200=true clients=2 since_unchanged=true' % elapsed)
 
     # Negative cases: connection-scoped / server-side-read fields must not force reconnect.
-    for body in [{'compressionLevel': 15}, {'heartbeatIntervalSeconds': 20}, {'ipWhitelist': ['127.0.0.1']}, {'maxConcurrentRequests': 512}, {'name': 'qa-hot-fields-renamed'}]:
+    for body in [{'compressionLevel': 15}, {'heartbeatIntervalSeconds': 20}, {'ipWhitelist': ['127.0.0.1']}, {'tunnelIpWhitelist': ['127.0.0.1']}, {'maxConcurrentRequests': 512}, {'name': 'qa-hot-fields-renamed'}]:
         expect_no_reconnect(body, ','.join(body.keys()), list(body.keys()))
     print('QA_PROXY_01_NEGATIVES_OK compressionLevel heartbeatIntervalSeconds ipWhitelist maxConcurrentRequests name')
 

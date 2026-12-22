@@ -94,6 +94,7 @@ fn instance_create_defaults_apply_and_json_shape_match_contract() {
     assert_eq!(request.target_scheme, TargetScheme::Http);
     assert_eq!(request.target_host, "127.0.0.1");
     assert_eq!(request.ip_whitelist, Vec::<String>::new());
+    assert_eq!(request.tunnel_ip_whitelist, Vec::<String>::new());
     assert_eq!(request.compression_level, DEFAULT_COMPRESSION_LEVEL);
     assert_eq!(request.compression_level, 12);
     assert_eq!(
@@ -127,6 +128,7 @@ fn instance_create_defaults_apply_and_json_shape_match_contract() {
     assert_eq!(config.tunnel_token, generated_token());
     assert_eq!(config.target_scheme, TargetScheme::Http);
     assert_eq!(config.ip_whitelist, Vec::<String>::new());
+    assert_eq!(config.tunnel_ip_whitelist, Vec::<String>::new());
     assert_eq!(config.compression_level, 12);
     assert_eq!(config.max_request_body_bytes, 67_108_864);
     assert_eq!(config.max_concurrent_requests, 1024);
@@ -136,7 +138,7 @@ fn instance_create_defaults_apply_and_json_shape_match_contract() {
     assert!(!config.target_tls_insecure);
     assert!(config.validate().is_ok());
 
-    // InstanceConfig 的 JSON 形状（16 个字段，camelCase，无 status/desiredState）。
+    // InstanceConfig 的 JSON 形状（17 个字段，camelCase，无 status/desiredState）。
     let config_value = serde_json::to_value(&config).expect("serializable");
     assert_eq!(
         config_value,
@@ -149,6 +151,7 @@ fn instance_create_defaults_apply_and_json_shape_match_contract() {
             "targetHost": "127.0.0.1",
             "targetPort": 18080,
             "ipWhitelist": [],
+            "tunnelIpWhitelist": [],
             "compressionLevel": 12,
             "tunnelToken": generated_token(),
             "maxRequestBodyBytes": 67_108_864u64,
@@ -199,8 +202,8 @@ fn instance_view_and_status_serialize_contract_shape_with_rfc3339_millis() {
     assert_eq!(value["status"]["connectedClients"], 0);
     assert_eq!(
         value.as_object().map(|object| object.len()),
-        Some(18),
-        "16 config fields + desiredState + status"
+        Some(19),
+        "17 config fields + desiredState + status"
     );
     // JSON 字段顺序与 api-contract §4.4 示例一致。
     let text = serde_json::to_string(&view).expect("serializable");
@@ -213,6 +216,7 @@ fn instance_view_and_status_serialize_contract_shape_with_rfc3339_millis() {
         "targetHost",
         "targetPort",
         "ipWhitelist",
+        "tunnelIpWhitelist",
         "compressionLevel",
         "tunnelToken",
         "maxRequestBodyBytes",
@@ -427,6 +431,11 @@ fn instance_create_strict_types_and_enums_reject_implicit_conversions() {
         ("ipWhitelist", json!([123])),
         ("ipWhitelist", json!(["127.0.0.1", 1])),
         ("ipWhitelist", json!({})),
+        ("tunnelIpWhitelist", json!(null)),
+        ("tunnelIpWhitelist", json!("127.0.0.1")),
+        ("tunnelIpWhitelist", json!([123])),
+        ("tunnelIpWhitelist", json!(["127.0.0.1", 1])),
+        ("tunnelIpWhitelist", json!({})),
         ("tunnelToken", json!(123)),
         ("tunnelToken", json!(null)),
         ("tunnelToken", json!(true)),
@@ -845,14 +854,23 @@ fn ip_whitelist_normalization_dedup_comments_and_validation() {
     );
     assert!(config.validate().is_ok());
 
-    // 规范化后为空 = 关闭白名单（放行全部）。
+    // 规范化后为空 = 默认拒绝（不放行任何来源）。
     let empty = apply_create(&create_with("ipWhitelist", json!(["# c", "", "  "])));
     assert!(empty.ip_whitelist.is_empty());
     let projection = HotProxyConfig::from_instance(&empty, true).expect("valid projection");
     assert!(projection.ip_whitelist.is_empty());
+    assert!(!projection
+        .ip_whitelist
+        .allows("203.0.113.1".parse().expect("ip")));
+    // 显式通配放行全部。
+    let wildcard = apply_create(&create_with("ipWhitelist", json!(["0.0.0.0/0", "::/0"])));
+    let projection = HotProxyConfig::from_instance(&wildcard, true).expect("valid projection");
     assert!(projection
         .ip_whitelist
         .allows("203.0.113.1".parse().expect("ip")));
+    assert!(projection
+        .ip_whitelist
+        .allows("2001:db8::1".parse().expect("ip")));
 
     // 合法条目：原文本与顺序保留（包含主机位、大小写 IPv6、IPv4-mapped）。
     let original = [
@@ -921,6 +939,98 @@ fn ip_whitelist_normalization_dedup_comments_and_validation() {
 }
 
 #[test]
+fn tunnel_ip_whitelist_normalization_default_deny_and_validation() {
+    let raw = json!([
+        " 10.0.0.0/8 ",
+        "127.0.0.1",
+        "# 本地注释",
+        "",
+        "   ",
+        "127.0.0.1",
+        "::1",
+        "2001:DB8::/32"
+    ]);
+    let request = parse_create(&create_with("tunnelIpWhitelist", raw.clone()));
+    assert_eq!(request.tunnel_ip_whitelist.len(), 8);
+    let config = apply_create(&create_with("tunnelIpWhitelist", raw));
+    assert_eq!(
+        config.tunnel_ip_whitelist,
+        vec!["10.0.0.0/8", "127.0.0.1", "::1", "2001:DB8::/32"]
+    );
+    assert!(config.validate().is_ok());
+
+    // 规范化后为空 = 默认拒绝所有隧道客户端来源。
+    let empty = apply_create(&create_with("tunnelIpWhitelist", json!(["# c", "", "  "])));
+    assert!(empty.tunnel_ip_whitelist.is_empty());
+    let projection = HotProxyConfig::from_instance(&empty, true).expect("valid projection");
+    assert!(projection.tunnel_ip_whitelist.is_empty());
+    assert!(!projection
+        .tunnel_ip_whitelist
+        .allows("203.0.113.1".parse().expect("ip")));
+    // 与 ipWhitelist 互不影响：代理白名单默认拒绝不代表隧道白名单放行（反之亦然）。
+    assert!(!projection
+        .ip_whitelist
+        .allows("203.0.113.1".parse().expect("ip")));
+
+    // 显式通配放行对应地址族全部来源。
+    let wildcard = apply_create(&create_with(
+        "tunnelIpWhitelist",
+        json!(["0.0.0.0/0", "::/0"]),
+    ));
+    let projection = HotProxyConfig::from_instance(&wildcard, true).expect("valid projection");
+    assert!(projection
+        .tunnel_ip_whitelist
+        .allows("203.0.113.1".parse().expect("ip")));
+    assert!(projection
+        .tunnel_ip_whitelist
+        .allows("2001:db8::1".parse().expect("ip")));
+    let v4_only = apply_create(&create_with("tunnelIpWhitelist", json!(["0.0.0.0"])));
+    let projection = HotProxyConfig::from_instance(&v4_only, true).expect("valid projection");
+    assert!(projection
+        .tunnel_ip_whitelist
+        .allows("203.0.113.1".parse().expect("ip")));
+    assert!(!projection
+        .tunnel_ip_whitelist
+        .allows("::1".parse().expect("ip")));
+
+    // 非法项：任何一项非法 → 422 tunnelIpWhitelist（整单失败）。
+    for bad in [
+        json!("10.0.0.0/99"),
+        json!("127.0.0.1/33"),
+        json!("2001:db8::/129"),
+        json!("127.0.0.1,10.0.0.0/8"),
+        json!("not-an-ip"),
+    ] {
+        let error = parse_instance_create_json(&create_with(
+            "tunnelIpWhitelist",
+            json!(["127.0.0.1", bad.clone()]),
+        ))
+        .expect_err("invalid tunnel whitelist entry must reject the whole request");
+        assert_validation_error(&error, "tunnelIpWhitelist");
+    }
+    let mut bad_request = valid_create();
+    bad_request.tunnel_ip_whitelist = vec!["127.0.0.1".to_owned(), "10.0.0.0/99".to_owned()];
+    let error = validate_instance_create(&bad_request).expect_err("typed whitelist validation");
+    assert_validation_error(&error, "tunnelIpWhitelist");
+    let error = apply_instance_create(&bad_request, id(1), &generated_token())
+        .expect_err("apply validates tunnel whitelist");
+    assert_validation_error(&error, "tunnelIpWhitelist");
+
+    // PATCH 规范化 + 热字段投影。
+    let current = base_config();
+    let patch = parse_instance_patch_json(&json!({
+        "tunnelIpWhitelist": [" 0.0.0.0/0 ", "# c", "::/0", "0.0.0.0/0", ""]
+    }))
+    .expect("tunnel whitelist patch");
+    let next = apply_instance_patch(&current, &patch).expect("apply tunnel whitelist patch");
+    assert_eq!(next.tunnel_ip_whitelist, vec!["0.0.0.0/0", "::/0"]);
+    let projection = HotProxyConfig::from_instance(&next, true).expect("projection");
+    assert!(projection
+        .tunnel_ip_whitelist
+        .allows("121.15.186.83".parse().expect("ip")));
+}
+
+#[test]
 fn instance_patch_parse_is_partial_strict_and_rejects_unknown_fields() {
     let empty = parse_instance_patch_json(&json!({})).expect("empty patch is allowed");
     assert_eq!(empty, InstancePatch::default());
@@ -983,6 +1093,9 @@ fn instance_patch_parse_is_partial_strict_and_rejects_unknown_fields() {
         ("ipWhitelist", json!(null)),
         ("ipWhitelist", json!([1])),
         ("ipWhitelist", json!(["10.0.0.0/99"])),
+        ("tunnelIpWhitelist", json!(null)),
+        ("tunnelIpWhitelist", json!([1])),
+        ("tunnelIpWhitelist", json!(["10.0.0.0/99"])),
         ("compressionLevel", json!(null)),
         ("compressionLevel", json!(23)),
         ("tunnelToken", json!(null)),
@@ -1013,6 +1126,8 @@ fn instance_patch_parse_is_partial_strict_and_rejects_unknown_fields() {
         ("targetScheme", json!(null)),
         ("ipWhitelist", json!(null)),
         ("ipWhitelist", json!([1])),
+        ("tunnelIpWhitelist", json!(null)),
+        ("tunnelIpWhitelist", json!([1])),
         ("targetTlsInsecure", json!("true")),
         ("tunnelToken", json!(123)),
         ("maxConcurrentRequests", json!("1")),
@@ -1059,6 +1174,7 @@ fn instance_patch_validation_and_apply_are_atomic_pure_and_normalizing() {
         "targetHost": "Example.COM",
         "targetPort": 18443,
         "ipWhitelist": [" 127.0.0.1 ", "# comment", "10.0.0.0/8", "127.0.0.1", ""],
+        "tunnelIpWhitelist": [" 127.0.0.1 ", "# comment", "10.0.0.0/8", "127.0.0.1", ""],
         "compressionLevel": 15,
         "tunnelToken": "explicit-token-1234567890_ABCDEFG",
         "maxRequestBodyBytes": 2048,
@@ -1092,6 +1208,7 @@ fn instance_patch_validation_and_apply_are_atomic_pure_and_normalizing() {
     assert_eq!(next.target_scheme, TargetScheme::Https);
     assert_eq!(next.target_host, "example.com");
     assert_eq!(next.ip_whitelist, vec!["127.0.0.1", "10.0.0.0/8"]);
+    assert_eq!(next.tunnel_ip_whitelist, vec!["127.0.0.1", "10.0.0.0/8"]);
     assert_eq!(next.compression_level, 15);
     assert_eq!(next.tunnel_token, "explicit-token-1234567890_ABCDEFG");
     assert_eq!(next.max_request_body_bytes, 2048);
@@ -1129,6 +1246,10 @@ fn instance_patch_validation_and_apply_are_atomic_pure_and_normalizing() {
         (
             json!({"ipWhitelist": ["127.0.0.1", "10.0.0.0/99"]}),
             "ipWhitelist",
+        ),
+        (
+            json!({"tunnelIpWhitelist": ["127.0.0.1", "10.0.0.0/99"]}),
+            "tunnelIpWhitelist",
         ),
         (json!({"targetHost": "[::1]"}), "targetHost"),
         (json!({"tunnelToken": "short"}), "tunnelToken"),
@@ -1407,6 +1528,7 @@ fn typed_instance_config_deserialize_defaults_ignores_unknown_and_validates() {
         ("targetTlsInsecure", json!("false")),
         ("targetScheme", json!("HTTP")),
         ("ipWhitelist", json!("127.0.0.1")),
+        ("tunnelIpWhitelist", json!("127.0.0.1")),
         ("tunnelToken", json!(null)),
         ("id", json!("not-a-uuid")),
     ] {
@@ -1468,6 +1590,13 @@ fn typed_instance_config_deserialize_defaults_ignores_unknown_and_validates() {
                 ..full.clone()
             },
             "ipWhitelist",
+        ),
+        (
+            InstanceConfig {
+                tunnel_ip_whitelist: vec!["10.0.0.0/99".to_owned()],
+                ..full.clone()
+            },
+            "tunnelIpWhitelist",
         ),
         (
             InstanceConfig {
@@ -1584,7 +1713,7 @@ fn typed_instance_config_deserialize_defaults_ignores_unknown_and_validates() {
     let request = valid_create();
     assert!(validate_instance_create(&request).is_ok());
     assert_eq!(INSTANCE_REQUIRED_FIELDS.len(), 5);
-    assert_eq!(INSTANCE_CONFIG_FIELDS.len(), 15);
+    assert_eq!(INSTANCE_CONFIG_FIELDS.len(), 16);
     assert_eq!(INSTANCE_READONLY_FIELDS.len(), 4);
     assert_eq!(INSTANCE_STRUCTURAL_FIELDS.len(), 5);
     assert_eq!(
@@ -1606,6 +1735,7 @@ fn hot_projections_derive_whitelist_and_target_from_instance_config() {
         "targetHost": "2001:0DB8::1",
         "targetPort": 8443,
         "ipWhitelist": ["127.0.0.1", "# c", "10.0.0.0/8"],
+        "tunnelIpWhitelist": ["192.0.2.10", "# t", "2001:db8::/32"],
         "compressionLevel": 19,
         "tunnelToken": "projection-token-1234567890",
         "maxRequestBodyBytes": 4096,
@@ -1628,6 +1758,16 @@ fn hot_projections_derive_whitelist_and_target_from_instance_config() {
     );
     assert!(proxy.ip_whitelist.allows("10.9.8.7".parse().expect("ip")));
     assert!(!proxy.ip_whitelist.allows("192.0.2.1".parse().expect("ip")));
+    assert_eq!(
+        proxy.tunnel_ip_whitelist.normalized_strings(),
+        vec!["192.0.2.10", "2001:db8::/32"]
+    );
+    assert!(proxy
+        .tunnel_ip_whitelist
+        .allows("192.0.2.10".parse().expect("ip")));
+    assert!(!proxy
+        .tunnel_ip_whitelist
+        .allows("192.0.2.11".parse().expect("ip")));
     let proxy_stopping =
         HotProxyConfig::from_instance(&config, false).expect("stopping projection");
     assert!(!proxy_stopping.accepting);
@@ -1662,11 +1802,18 @@ fn hot_projections_derive_whitelist_and_target_from_instance_config() {
     // 手工构造非法白名单的配置（绕过 apply）→ 投影返回 422 ipWhitelist，而不是 panic。
     let broken = InstanceConfig {
         ip_whitelist: vec!["10.0.0.0/99".to_owned()],
-        ..config
+        ..config.clone()
     };
     let error =
         HotProxyConfig::from_instance(&broken, true).expect_err("invalid whitelist projection");
     assert_validation_error(&error, "ipWhitelist");
+    let broken_tunnel = InstanceConfig {
+        tunnel_ip_whitelist: vec!["10.0.0.0/99".to_owned()],
+        ..config.clone()
+    };
+    let error = HotProxyConfig::from_instance(&broken_tunnel, true)
+        .expect_err("invalid tunnel whitelist projection");
+    assert_validation_error(&error, "tunnelIpWhitelist");
 }
 
 // 已知秘密令牌：前缀 "ZzQqVvWw" 与其余字段无关，用于断言 Debug 不泄露任何片段。

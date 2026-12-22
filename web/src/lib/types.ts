@@ -146,6 +146,7 @@ export interface Instance {
   targetHost: string;
   targetPort: number;
   ipWhitelist: string[];
+  tunnelIpWhitelist: string[];
   compressionLevel: number;
   /** 完整明文令牌（仅登录后的管理 API 返回；前端只在内存中展示）。 */
   tunnelToken: string;
@@ -159,7 +160,7 @@ export interface Instance {
   status: InstanceStatus;
 }
 
-/** 实例 15 个可配置字段（`InstancePatch` 可提交的字段集合）。 */
+/** 实例 16 个可配置字段（`InstancePatch` 可提交的字段集合）。 */
 export interface InstanceConfigFields {
   name: string;
   proxyPort: number;
@@ -168,6 +169,7 @@ export interface InstanceConfigFields {
   targetHost: string;
   targetPort: number;
   ipWhitelist: string[];
+  tunnelIpWhitelist: string[];
   compressionLevel: number;
   tunnelToken: string;
   maxRequestBodyBytes: number;
@@ -186,6 +188,7 @@ export interface InstanceCreate
         InstanceConfigFields,
         | "targetScheme"
         | "ipWhitelist"
+        | "tunnelIpWhitelist"
         | "compressionLevel"
         | "tunnelToken"
         | "maxRequestBodyBytes"

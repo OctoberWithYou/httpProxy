@@ -3,7 +3,7 @@
 //! 规则来源：`docs/requirements.md` R-20/R-83/R-93/R-105、`docs/architecture.md` §10.1、
 //! `docs/config.md` §4.2。所有函数均为纯函数，不进行 DNS、网络或文件 I/O。
 
-use std::net::IpAddr;
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use ipnet::{IpNet, Ipv4Net, Ipv6Net};
 
@@ -47,7 +47,8 @@ pub struct WhitelistEntry {
 
 /// 解析并规范化后的白名单（保持首次出现的顺序，已去除空白项、`#` 注释项与重复项）。
 ///
-/// 空列表表示白名单关闭、放行全部来源；由 [`whitelist_allows`] 实现该语义。
+/// 空列表表示默认拒绝（不放行任何来源）；需要放行全部时显式配置通配项（如
+/// `0.0.0.0/0`、`::/0` 或单独的 `0.0.0.0` / `::`）。
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ParsedWhitelist {
     /// 有效条目（按首次出现顺序，`text` 去重）。
@@ -55,7 +56,7 @@ pub struct ParsedWhitelist {
 }
 
 impl ParsedWhitelist {
-    /// 是否没有任何有效条目（等价于白名单关闭、放行全部）。
+    /// 是否没有任何有效条目（等价于默认拒绝、不放行任何来源）。
     pub fn is_empty(&self) -> bool {
         self.entries.is_empty()
     }
@@ -68,7 +69,7 @@ impl ParsedWhitelist {
             .collect()
     }
 
-    /// 判断来源 IP 是否命中白名单；空列表返回 `true`（放行全部）。
+    /// 判断来源 IP 是否命中白名单；空列表返回 `false`（默认拒绝）。
     pub fn allows(&self, ip: IpAddr) -> bool {
         whitelist_allows(self, ip)
     }
@@ -101,6 +102,17 @@ pub fn parse_whitelist(raw_entries: &[String]) -> Result<ParsedWhitelist, String
 fn parse_whitelist_network(text: &str) -> Result<IpNet, String> {
     match text.split_once('/') {
         None => {
+            // 裸的通配地址 `0.0.0.0` / `::` 按“允许该地址族全部来源”处理，方便显式放行全部。
+            if text == "0.0.0.0" {
+                return Ipv4Net::new(Ipv4Addr::UNSPECIFIED, 0)
+                    .map(IpNet::V4)
+                    .map_err(|error| error.to_string());
+            }
+            if text == "::" {
+                return Ipv6Net::new(Ipv6Addr::UNSPECIFIED, 0)
+                    .map(IpNet::V6)
+                    .map_err(|error| error.to_string());
+            }
             let ip: IpAddr = text.parse().map_err(|_| "不是合法的 IP 地址".to_owned())?;
             match canonical_ip(ip) {
                 IpAddr::V4(v4) => Ipv4Net::new(v4, 32)
@@ -161,11 +173,12 @@ fn canonicalize_ipv6_network(network: Ipv6Net) -> IpNet {
     IpNet::V6(network)
 }
 
-/// 判断来源 IP 是否被白名单放行：白名单为空时放行全部；否则来源 IP 先按 [`normalize_ip`] 规则
-/// 规范化（IPv4-mapped → IPv4），再与任一有效项做同地址族的前缀匹配。
+/// 判断来源 IP 是否被白名单放行：白名单为空时默认拒绝（不放行任何来源）；否则来源 IP 先按
+/// [`normalize_ip`] 规则规范化（IPv4-mapped → IPv4），再与任一有效项做同地址族的前缀匹配。
+/// 需要显式放行全部时配置 `0.0.0.0/0`（IPv4）/`::/0`（IPv6），或裸 `0.0.0.0` / `::`。
 pub fn whitelist_allows(whitelist: &ParsedWhitelist, ip: IpAddr) -> bool {
     if whitelist.entries.is_empty() {
-        return true;
+        return false;
     }
     let candidate = canonical_ip(ip);
     whitelist
@@ -390,13 +403,27 @@ mod tests {
     }
 
     #[test]
-    fn empty_whitelist_allows_everything_and_specific_entries_filter_by_family() {
+    fn empty_whitelist_denies_all_and_specific_entries_filter_by_family() {
         let empty = parsed(&["# only comment", "", "   "]);
         assert!(empty.is_empty());
         assert_eq!(empty.normalized_strings(), Vec::<String>::new());
-        assert!(whitelist_allows(&empty, "127.0.0.1".parse().expect("ip")));
-        assert!(empty.allows("::1".parse().expect("ip")));
-        assert!(whitelist_allows(&empty, "203.0.113.9".parse().expect("ip")));
+        assert!(!whitelist_allows(&empty, "127.0.0.1".parse().expect("ip")));
+        assert!(!empty.allows("::1".parse().expect("ip")));
+        assert!(!whitelist_allows(
+            &empty,
+            "203.0.113.9".parse().expect("ip")
+        ));
+
+        // 显式通配：裸 0.0.0.0 / :: 以及 /0 CIDR 放行对应地址族全部来源。
+        let wildcard_v4 = parsed(&["0.0.0.0"]);
+        assert!(wildcard_v4.allows("203.0.113.9".parse().expect("ip")));
+        assert!(!wildcard_v4.allows("::1".parse().expect("ip")));
+        let wildcard_v6 = parsed(&["::"]);
+        assert!(wildcard_v6.allows("::1".parse().expect("ip")));
+        assert!(!wildcard_v6.allows("127.0.0.1".parse().expect("ip")));
+        let all = parsed(&["0.0.0.0/0", "::/0"]);
+        assert!(all.allows("203.0.113.9".parse().expect("ip")));
+        assert!(all.allows("2001:db8::1".parse().expect("ip")));
 
         let only_v6 = parsed(&["::1", "2001:db8::/32"]);
         assert!(only_v6.allows("::1".parse().expect("ip")));

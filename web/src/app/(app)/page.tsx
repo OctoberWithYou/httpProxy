@@ -369,7 +369,7 @@ export default function OverviewPage(): ReactNode {
               </span>
               <p className="empty-state-title">暂无实例</p>
               <p className="empty-state-text">
-                还没有配置任何代理或隧道实例。前往实例管理创建第一个实例并启动，即可在此查看状态、连接数与指标。
+                还没有配置任何服务实例。前往实例管理创建第一个实例并启动，即可在此查看状态、连接数与指标。
               </p>
               <div className={styles.emptyActions}>
                 <Link href="/instances" className="btn btn-primary btn-sm">
@@ -413,11 +413,11 @@ export default function OverviewPage(): ReactNode {
                         </td>
                         <td>
                           <div className={styles.portLine}>
-                            <span className={styles.portTag}>代理</span>
+                            <span className={styles.portTag}>入口</span>
                             <span className="mono">{instance.proxyPort}</span>
                           </div>
                           <div className={styles.portLine}>
-                            <span className={styles.portTag}>隧道</span>
+                            <span className={styles.portTag}>通道</span>
                             <span className="mono">{instance.tunnelPort}</span>
                           </div>
                         </td>

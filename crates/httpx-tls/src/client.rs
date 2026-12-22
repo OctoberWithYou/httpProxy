@@ -10,8 +10,11 @@
 //!   主机名与有效期校验（用于自签证书的测试/受控环境）。握手签名仍由 ring 校验，因此
 //!   对端仍须持有与所出示证书匹配的私钥。`insecure = true` 时不加载任何信任根（忽略
 //!   `tls_ca`，不访问系统证书库）。
-//! - 不要求客户端证书（无 mTLS）；协议版本与全项目一致：TLS 1.3 / TLS 1.2。会话恢复沿用 rustls
-//!   对 `ClientConfig` 的默认策略（仅内存票据缓存）；无客户端证书、无 PSK 外部配置。
+//! - 不要求客户端证书（无 mTLS）；协议版本与全项目一致：TLS 1.3 / TLS 1.2。两个配置都显式
+//!   启用有界的内存会话恢复缓存（`Resumption::in_memory_sessions(256)`），同一进程复用的
+//!   connector/config 可在重连时恢复 TLS 会话（配合客户端周期重连）；无客户端证书、无 PSK 外部配置。
+//! - 隧道客户端连接器（[`build_client_tls_connector`]）声明 ALPN `h2`/`http/1.1`（仅降低 TLS
+//!   指纹特征；应用层仍是 HPX3 自定义协议，不做 HTTP/2）；目标侧配置保持 ALPN `http/1.1`。
 //!
 //! # 主机名与 SNI
 //! rustls 的主机名校验发生在握手时：调用方须把 `server_host` / `target_host` 交给
@@ -28,6 +31,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use rustls::client::danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier};
+use rustls::client::Resumption;
 use rustls::crypto::{verify_tls12_signature, verify_tls13_signature, CryptoProvider};
 use rustls::pki_types::{CertificateDer, ServerName, UnixTime};
 use rustls::{
@@ -36,7 +40,7 @@ use rustls::{
 use tokio_rustls::TlsConnector;
 
 use crate::error::TlsError;
-use crate::{ring_provider, PROTOCOL_VERSIONS};
+use crate::{ring_provider, PROTOCOL_VERSIONS, SESSION_CACHE_CAPACITY, TUNNEL_ALPN_PROTOCOLS};
 
 /// 目标侧 HTTPS 唯一声明的 ALPN 协议（`httpx-tunnel::forward` 使用 hyper HTTP/1.1）。
 const TARGET_ALPN: &[u8] = b"http/1.1";
@@ -90,7 +94,7 @@ pub fn build_client_tls_connector(
 ) -> Result<TlsConnector, TlsError> {
     // 配置阶段先校验主机名：即使尚未发起连接，非法 --server-host 也会立即得到明确错误。
     let _validated_host = server_name(server_host)?;
-    let config = if insecure {
+    let mut config = if insecure {
         insecure_client_config()?
     } else {
         let roots = match tls_ca {
@@ -99,6 +103,11 @@ pub fn build_client_tls_connector(
         };
         verified_client_config(roots)?
     };
+    // 仅用于降低 TLS 指纹特征：声明常见浏览器 ALPN；应用层仍是 HPX3 自定义协议。
+    config.alpn_protocols = TUNNEL_ALPN_PROTOCOLS
+        .iter()
+        .map(|protocol| protocol.to_vec())
+        .collect();
     Ok(TlsConnector::from(Arc::new(config)))
 }
 
@@ -135,7 +144,9 @@ fn verified_client_config(roots: RootCertStore) -> Result<ClientConfig, TlsError
         .map_err(|err| TlsError::InvalidClientConfig {
             reason: err.to_string(),
         })?;
-    Ok(builder.with_root_certificates(roots).with_no_client_auth())
+    Ok(with_resumption(
+        builder.with_root_certificates(roots).with_no_client_auth(),
+    ))
 }
 
 /// 使用 [`InsecureServerVerifier`] 构建跳过证书校验的 `ClientConfig`。
@@ -147,10 +158,19 @@ fn insecure_client_config() -> Result<ClientConfig, TlsError> {
         .map_err(|err| TlsError::InvalidClientConfig {
             reason: err.to_string(),
         })?;
-    Ok(builder
-        .dangerous()
-        .with_custom_certificate_verifier(verifier)
-        .with_no_client_auth())
+    Ok(with_resumption(
+        builder
+            .dangerous()
+            .with_custom_certificate_verifier(verifier)
+            .with_no_client_auth(),
+    ))
+}
+
+/// 显式启用有界内存会话恢复缓存（容量 256）：同一 `ClientConfig`/connector 多次连接（例如
+/// 客户端周期重连）可恢复此前协商的 TLS 会话；仅内存、进程重启后自然失效。
+fn with_resumption(mut config: ClientConfig) -> ClientConfig {
+    config.resumption = Resumption::in_memory_sessions(SESSION_CACHE_CAPACITY);
+    config
 }
 
 /// 加载操作系统根证书库并尽可能多地加入可用根证书。

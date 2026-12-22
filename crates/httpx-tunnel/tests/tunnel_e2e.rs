@@ -1278,7 +1278,7 @@ async fn https_target_uses_tokio_rustls_and_insecure_switch() {
 }
 
 #[tokio::test]
-async fn server_closes_silent_peer_after_two_heartbeat_intervals() {
+async fn server_closes_silent_peer_after_three_heartbeat_intervals() {
     let target = start_mock_target().await;
     let metrics = Arc::new(Metrics::enabled());
     let mut runtime = runtime_for(target.addr.port());
@@ -1306,7 +1306,7 @@ async fn server_closes_silent_peer_after_two_heartbeat_intervals() {
         .expect("accept_tunnel ok");
     assert!(!session.is_closed());
     let mut closed = session.closed();
-    let observed = tokio::time::timeout(Duration::from_secs(5), async {
+    let observed = tokio::time::timeout(Duration::from_secs(8), async {
         loop {
             if *closed.borrow() {
                 break true;
@@ -1317,7 +1317,7 @@ async fn server_closes_silent_peer_after_two_heartbeat_intervals() {
         }
     })
     .await
-    .expect("heartbeat timeout must close connection within 5s");
+    .expect("heartbeat timeout must close connection within 8s");
     let elapsed = started.elapsed();
     assert!(observed, "session must report closed");
     assert_eq!(
@@ -1326,8 +1326,8 @@ async fn server_closes_silent_peer_after_two_heartbeat_intervals() {
         "first close reason must be recorded for tunnel client disconnected logs"
     );
     assert!(
-        elapsed >= Duration::from_millis(1700) && elapsed <= Duration::from_secs(4),
-        "silent peer should be closed around 2×1s, took {elapsed:?}"
+        elapsed >= Duration::from_millis(2800) && elapsed <= Duration::from_secs(6),
+        "silent peer should be closed around 3×1s (+grace), took {elapsed:?}"
     );
     // 静默客户端保持连接存活（不关闭 client_io），证明关闭来自服务端心跳判定而非 EOF。
     drop(client_io);
@@ -2000,7 +2000,7 @@ async fn reader_stays_responsive_while_writer_blocked_and_flushes_pending_credit
         other => panic!("expected Buffered response, got {other:?}"),
     }
 
-    // 4) 持续发 HEARTBEAT 超过 2×1s 心跳窗口；reader 必须持续刷新 last_rx，不能误报心跳/接收错误。
+    // 4) 持续发 HEARTBEAT 超过旧 2×1s 心跳窗口；reader 必须持续刷新 last_rx，不能误报心跳/接收错误。
     for _ in 0..10 {
         peer.send(FrameType::Heartbeat, 0, 0, Bytes::new()).await;
         tokio::time::sleep(Duration::from_millis(260)).await;

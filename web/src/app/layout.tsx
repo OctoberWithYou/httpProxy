@@ -6,10 +6,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "httpProxy 管理台",
-    template: "%s · httpProxy 管理台",
+    default: "服务管理平台",
+    template: "%s · 服务管理平台",
   },
-  description: "httpProxy 管理台：管理代理与隧道实例、服务端配置、指标、日志、审计与封禁记录。",
+  description: "服务管理平台：管理服务实例、系统配置、指标、日志与审计记录。",
 };
 
 export const viewport: Viewport = {

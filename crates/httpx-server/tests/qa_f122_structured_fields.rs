@@ -240,7 +240,7 @@ try:
     client_exe = os.path.join(root, 'target', 'debug', 'httpx-client.exe')
     assert os.path.isfile(client_exe), ('debug httpx-client.exe missing', client_exe)
     proxy_port, tunnel_port, target_port = freeport(), freeport(), freeport()
-    st, inst = api('POST', '/api/instances', {'name': 'f122-tunnel', 'proxyPort': proxy_port, 'tunnelPort': tunnel_port, 'targetScheme': 'http', 'targetHost': '127.0.0.1', 'targetPort': target_port})
+    st, inst = api('POST', '/api/instances', {'name': 'f122-tunnel', 'proxyPort': proxy_port, 'tunnelPort': tunnel_port, 'targetScheme': 'http', 'targetHost': '127.0.0.1', 'targetPort': target_port, 'tunnelIpWhitelist': ['0.0.0.0/0', '::/0']})
     assert st == 201, (st, inst)
     iid = inst['id']
     token0 = inst['tunnelToken']
