@@ -845,6 +845,114 @@ async fn basic_get_post_preserves_headers_path_body_and_records_metrics() {
 }
 
 #[tokio::test]
+async fn no_client_waits_for_client_reconnect_window_then_dispatches() {
+    let target = start_target("A").await;
+    let metrics = Arc::new(Metrics::enabled());
+    let mut config = base_config(target.addr.port());
+    config.max_concurrent_requests = 1;
+    let runtime = ProxyRuntime::new(config.id, &config, Arc::clone(&metrics)).expect("runtime");
+    let ip: IpAddr = TEST_IP.parse().expect("ip");
+
+    // 无客户端请求进入等待窗口；等待期间不占用并发名额（max_concurrent_requests=1 时
+    // 另一个无效方法请求仍能立即完成 405，而不是 CONCURRENCY_LIMIT）。
+    let waiter_runtime = Arc::clone(&runtime);
+    let waiter =
+        tokio::spawn(async move { send_full(&waiter_runtime, ip, "GET", "/ok", &[], b"").await });
+    tokio::time::sleep(Duration::from_millis(120)).await;
+    let (status, _, _) = tokio::time::timeout(
+        Duration::from_secs(1),
+        send_full(&runtime, ip, "CONNECT", "/ok", &[], b""),
+    )
+    .await
+    .expect(
+        "invalid-method request must not wait for client and must not be blocked by concurrency",
+    );
+    assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED);
+
+    // 窗口内客户端接入：等待中的请求被唤醒并成功派发。
+    let (session, _driver) = create_session(
+        runtime.tunnel_settings(),
+        Arc::clone(&metrics),
+        "late-client",
+    )
+    .await;
+    let _lease = runtime.add_client(session);
+    let started = Instant::now();
+    let (status, _, body) = tokio::time::timeout(Duration::from_secs(2), waiter)
+        .await
+        .expect("waiting request completes after client connects")
+        .expect("join");
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body.as_ref(), b"0123456789");
+    assert!(
+        started.elapsed() < Duration::from_secs(2),
+        "must resume immediately after client connect"
+    );
+    assert_eq!(target.captured().len(), 1);
+}
+
+#[tokio::test]
+async fn concurrent_no_client_requests_all_wake_and_dispatch_after_connect() {
+    let target = start_target("A").await;
+    let metrics = Arc::new(Metrics::enabled());
+    let config = base_config(target.addr.port());
+    let runtime = ProxyRuntime::new(config.id, &config, Arc::clone(&metrics)).expect("runtime");
+    let ip: IpAddr = TEST_IP.parse().expect("ip");
+
+    let mut waiters = Vec::new();
+    for _ in 0..3 {
+        let rt = Arc::clone(&runtime);
+        waiters.push(tokio::spawn(async move {
+            send_full(&rt, ip, "GET", "/ok", &[], b"").await
+        }));
+    }
+    tokio::time::sleep(Duration::from_millis(120)).await;
+    let (session, _driver) = create_session(
+        runtime.tunnel_settings(),
+        Arc::clone(&metrics),
+        "late-client",
+    )
+    .await;
+    let _lease = runtime.add_client(session);
+    for waiter in waiters {
+        let (status, _, body) = tokio::time::timeout(Duration::from_secs(3), waiter)
+            .await
+            .expect("waiting request completes")
+            .expect("join");
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body.as_ref(), b"0123456789");
+    }
+    assert_eq!(target.captured().len(), 3);
+}
+
+#[tokio::test]
+async fn no_client_wait_is_cancelled_immediately_on_instance_stop() {
+    let target = start_target("A").await;
+    let metrics = Arc::new(Metrics::enabled());
+    let config = base_config(target.addr.port());
+    let runtime = ProxyRuntime::new(config.id, &config, Arc::clone(&metrics)).expect("runtime");
+    let ip: IpAddr = TEST_IP.parse().expect("ip");
+
+    let waiter_runtime = Arc::clone(&runtime);
+    let waiter =
+        tokio::spawn(async move { send_full(&waiter_runtime, ip, "GET", "/ok", &[], b"").await });
+    tokio::time::sleep(Duration::from_millis(120)).await;
+    let started = Instant::now();
+    runtime.request_stop();
+    let (status, _, body) = tokio::time::timeout(Duration::from_secs(1), waiter)
+        .await
+        .expect("stop must wake waiting request promptly")
+        .expect("join");
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(error_code(&body), "SERVICE_UNAVAILABLE");
+    assert!(
+        started.elapsed() < Duration::from_secs(1),
+        "stop must not wait for no-client window"
+    );
+    assert!(target.captured().is_empty());
+}
+
+#[tokio::test]
 async fn no_client_method_whitelist_and_body_limits() {
     let target = start_target("A").await;
     let metrics = Arc::new(Metrics::enabled());
@@ -853,11 +961,16 @@ async fn no_client_method_whitelist_and_body_limits() {
     let runtime = ProxyRuntime::new(config.id, &config, Arc::clone(&metrics)).expect("runtime");
     let ip: IpAddr = TEST_IP.parse().expect("ip");
 
-    // 无客户端：GET 无体与 POST 空体均在读完体后、派发前返回 503 NO_CLIENT_CONNECTED（不等待客户端）。
+    // 无客户端：GET 无体与 POST 空体均在读完体后、派发前等待无客户端窗口（约 3s），
+    // 窗口耗尽仍无客户端才返回 503 NO_CLIENT_CONNECTED。
     let started = Instant::now();
     let (status, headers, body) = send_full(&runtime, ip, "GET", "/ok", &[], b"").await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
-    assert!(started.elapsed() < Duration::from_secs(2));
+    let waited = started.elapsed();
+    assert!(
+        waited >= Duration::from_millis(2_800) && waited < Duration::from_secs(5),
+        "no-client wait window should be ~3s, got {waited:?}"
+    );
     assert_eq!(
         headers.get("content-type").and_then(|v| v.to_str().ok()),
         Some("application/json; charset=utf-8")
@@ -867,7 +980,9 @@ async fn no_client_method_whitelist_and_body_limits() {
         target.captured().is_empty(),
         "no client => target not contacted"
     );
-    let _ = send_full(&runtime, ip, "POST", "/echo", &[], b"").await;
+    let (status, _, body) = send_full(&runtime, ip, "POST", "/echo", &[], b"").await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(error_code(&body), "NO_CLIENT_CONNECTED");
 
     // 接入真实客户端（真实 run_client_connection → 本机目标）。
     let (session, _driver) =
@@ -2185,7 +2300,7 @@ async fn tls_listeners_auth_rejection_connect_disconnect_reconnect_and_stop_rele
         assert_eq!(hosts, vec![expected_host.as_str()]);
     }
 
-    // 客户端停止（关闭 TLS 流）→ 池自动移除（≤2s）→ 下一个请求 503 NO_CLIENT_CONNECTED。
+    // 客户端停止（关闭 TLS 流）→ 池自动移除（≤2s）→ 下一个请求等待约 3s 窗口后 503 NO_CLIENT_CONNECTED。
     first_shutdown.cancel();
     let first_result = tokio::time::timeout(Duration::from_secs(3), first_task)
         .await

@@ -645,7 +645,7 @@ v1 没有其他管理资源端点；未定义路径按 §1.2 处理。管理 SSE
 | 405 | `METHOD_NOT_ALLOWED` | `CONNECT`/`TRACE`/未知方法 | 附 `Allow: GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS`；不转发；计入 `http.requests+1`、`requests.failed+1`、状态类 4xx；`methods` 归对应标准方法或 `OTHER` |
 | 413 | `PAYLOAD_TOO_LARGE` | 请求体超过实例 `maxRequestBodyBytes`（按 `Content-Length` 或实际读取字节） | 不转发（目标无该请求）；计入 `http.requests+1`、`requests.failed+1`、4xx；`http.requestBytes` 计已读字节（实现固定：仅计成功读完的请求体；超限请求计 0 或已读字节均可——测试不对此断言） |
 | 502 | `BAD_GATEWAY` | 目标连接被拒/DNS 失败/目标 TLS 校验失败/目标协议错误/目标在响应头前重置/客户端在响应头前断连/客户端返回 `ABORT(1,4,5,8,9,10)` | 计入 `http.requests+1`、`requests.failed+1`、5xx；按情况计 `target.failures`/`errors[target]` |
-| 503 | `NO_CLIENT_CONNECTED` | 实例 running 但 `connectedClients==0` | 不联系目标；计入 `http.requests+1`、`requests.failed+1`、5xx；不计 `errors` 分类 |
+| 503 | `NO_CLIENT_CONNECTED` | 实例 running 且等待约 3s 无客户端重连窗口后仍无可用隧道客户端 | 不联系目标；等待期间释放并发名额；计入 `http.requests+1`、`requests.failed+1`、5xx；不计 `errors` 分类 |
 | 503 | `CONCURRENCY_LIMIT` | 在途请求数达 `maxConcurrentRequests` | 不读体、不转发；计入 `http.requests+1`、`requests.failed+1`、5xx；不计 `errors` |
 | 503 | `SERVICE_UNAVAILABLE` | 实例正在停止（`accepting=false`）期间到达的已建立连接上的新请求 | 可返回该码或直接关闭连接；不计入正常请求统计（停止期间） |
 | 504 | `GATEWAY_TIMEOUT` | 目标连接超时（`targetConnectTimeoutMs`）或等待目标响应头超时（`targetResponseHeaderTimeoutMs`） | 计入 `http.requests+1`、`requests.failed+1`、5xx、`target.failures`、`errors[target]` |

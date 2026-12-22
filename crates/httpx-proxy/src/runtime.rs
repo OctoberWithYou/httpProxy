@@ -42,6 +42,17 @@ struct InflightState {
     accepting: bool,
 }
 
+/// 无客户端时等待代理请求获得可用隧道客户端的结果（见 `ProxyRuntime::wait_for_client`）。
+#[derive(Debug)]
+pub(crate) enum WaitClientOutcome {
+    /// 等待期间有可用客户端接入，返回 round-robin 选中的会话。
+    Client(Arc<TunnelSession>),
+    /// 实例进入停止/不再接受请求（accepting=false），应立即失败。
+    Stopped,
+    /// 等待窗口耗尽仍无可用客户端。
+    TimedOut,
+}
+
 /// 并发名额获取失败原因。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum AcquireError {
@@ -147,6 +158,8 @@ pub struct ProxyRuntime {
     inflight: Mutex<InflightState>,
     /// `InflightGuard::drop` 唤醒 `wait_idle`。
     notify: Notify,
+    /// 客户端池接入/实例停止/配置更新时唤醒等待无客户端的代理请求（`wait_for_client`）。
+    client_notify: Notify,
     /// accept 任务全部退出（listener 已 drop）时唤醒 `join`/`finish_stop`。
     accept_notify: Notify,
     accept_remaining: AtomicUsize,
@@ -235,6 +248,7 @@ impl ProxyRuntime {
                 accepting: true,
             }),
             notify: Notify::new(),
+            client_notify: Notify::new(),
             accept_notify: Notify::new(),
             accept_remaining: AtomicUsize::new(0),
             accept_cancel: CancellationToken::new(),
@@ -316,6 +330,8 @@ impl ProxyRuntime {
             InstanceState::Stopping
         };
         self.sync_metrics();
+        // accepting 变化可能唤醒等待客户端的请求（尤其是进入停止）。
+        self.client_notify.notify_waiters();
         info!(
             target: "proxy",
             instance_id = %self.instance_id,
@@ -335,6 +351,39 @@ impl ProxyRuntime {
     /// 当前在途请求数（由并发守卫计数；SSE 流占用至流结束或下游 Drop）。
     pub fn inflight(&self) -> usize {
         lock_mutex(&self.inflight).count
+    }
+
+    /// 无客户端时短暂等待客户端重连/接入（最多 `wait`）：
+    ///
+    /// - 先注册 `client_notify` 再检查池/accepting，避免 `add_client`/`request_stop` 并发时丢唤醒；
+    /// - 有可用客户端立即返回 [`WaitClientOutcome::Client`]（round-robin 选取一次）；
+    /// - 实例停止（`accepting=false`）立即返回 [`WaitClientOutcome::Stopped`]；
+    /// - 窗口耗尽仍无客户端返回 [`WaitClientOutcome::TimedOut`]；
+    /// - 不持锁跨 `.await`。
+    pub(crate) async fn wait_for_client(&self, wait: Duration) -> WaitClientOutcome {
+        let deadline = tokio::time::Instant::now() + wait;
+        loop {
+            let notified = self.client_notify.notified();
+            tokio::pin!(notified);
+            notified.as_mut().enable();
+            if !self.is_accepting() {
+                return WaitClientOutcome::Stopped;
+            }
+            if let Some(session) = self.pick_client() {
+                return WaitClientOutcome::Client(session);
+            }
+            if !self.is_accepting() {
+                return WaitClientOutcome::Stopped;
+            }
+            let remaining = deadline.saturating_duration_since(tokio::time::Instant::now());
+            if remaining.is_zero() {
+                return WaitClientOutcome::TimedOut;
+            }
+            tokio::select! {
+                _ = notified => {}
+                _ = tokio::time::sleep(remaining) => {}
+            }
+        }
     }
 
     /// 当前存活的代理入口连接任务数（TLS 握手 + HTTP 请求处理；含尚未读到请求头的连接）。
@@ -409,6 +458,7 @@ impl ProxyRuntime {
             Arc::new(next)
         });
         self.accept_cancel.cancel();
+        self.client_notify.notify_waiters();
         if was_accepting {
             *lock_mutex(&self.state) = InstanceState::Stopping;
             self.sync_metrics();
@@ -543,6 +593,8 @@ impl ProxyRuntime {
             });
         }
         self.sync_metrics();
+        // 唤醒所有等待无客户端重连窗口的代理请求。
+        self.client_notify.notify_waiters();
         info!(
             target: "proxy",
             instance_id = %self.instance_id,

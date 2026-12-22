@@ -35,10 +35,12 @@ use std::time::Duration;
 
 use httpx_tls::TlsError;
 use httpx_tunnel::{
-    perform_client_handshake, run_client_connection, ClientHandshakeError, ClientRunError,
+    perform_client_handshake, run_client_connection_with_activity, ClientHandshakeError,
+    ClientRunError,
 };
 use rand::Rng;
 use tokio::net::TcpStream;
+use tokio::sync::watch;
 use tokio_rustls::TlsConnector;
 use tokio_util::sync::CancellationToken;
 use tracing::{debug, error, info, warn};
@@ -66,6 +68,9 @@ pub const SESSION_LIFETIME_MIN_SECS: u64 = 2 * 60 * 60;
 pub const SESSION_LIFETIME_MAX_SECS: u64 = 6 * 60 * 60;
 /// 周期性重连前的短暂随机延迟上限（毫秒）；正常重连不进入失败退避序列。
 pub const PERIODIC_RECONNECT_MAX_DELAY_MILLIS: u64 = 2_000;
+/// 周期重连要求连接连续空闲的确认窗口（毫秒）：生存期到期后需连续空闲该时长才断开重连，
+/// 避免打断在途请求/SSE 流；期间仍正常接收新请求。
+pub const PERIODIC_RECONNECT_IDLE_MIN_MILLIS: u64 = 2_000;
 
 /// 把 `[0.0, 1.0]` 采样值映射为 `[2h, 6h]` 的连接生存期（纯函数便于单测边界）。
 pub fn session_lifetime_from_unit(unit: f64) -> Duration {
@@ -316,6 +321,60 @@ pub fn classify_run_error(err: ClientRunError) -> AttemptOutcome {
     }
 }
 
+/// 等待周期性重连窗口：先等待 `lifetime` 到期，再等到连接**无活跃请求且连续空闲 `idle`**。
+///
+/// - 到期后若仍有在途流（`activity > 0`），等待其归零；期间不主动拒绝/阻塞新请求；
+/// - 归零后需连续保持空闲 `idle`；期间若有新请求开始，重新等待空闲；
+/// - 返回 `true` 表示可以执行周期性重连；返回 `false` 表示收到 `shutdown` 或活动通道关闭
+///   （隧道连接已结束，由调用方按实际连接结果处理）。
+async fn wait_for_periodic_reconnect(
+    lifetime: Duration,
+    mut activity: watch::Receiver<usize>,
+    idle: Duration,
+    shutdown: &CancellationToken,
+) -> bool {
+    tokio::select! {
+        biased;
+        _ = shutdown.cancelled() => return false,
+        _ = tokio::time::sleep(lifetime) => {}
+    }
+    info!(
+        lifetime_secs = lifetime.as_secs(),
+        "连接生存期到期，等待连接空闲后周期性重连"
+    );
+    loop {
+        if shutdown.is_cancelled() {
+            return false;
+        }
+        if *activity.borrow_and_update() != 0 {
+            tokio::select! {
+                biased;
+                _ = shutdown.cancelled() => return false,
+                result = activity.wait_for(|active| *active == 0) => {
+                    if result.is_err() {
+                        return false;
+                    }
+                }
+            }
+            continue;
+        }
+        tokio::select! {
+            biased;
+            _ = shutdown.cancelled() => return false,
+            _ = tokio::time::sleep(idle) => {
+                if *activity.borrow_and_update() == 0 {
+                    return true;
+                }
+            }
+            changed = activity.changed() => {
+                if changed.is_err() {
+                    return false;
+                }
+            }
+        }
+    }
+}
+
 /// 单次连接生命周期：TCP（10s 超时）→ TLS（10s 超时）→ 认证 → 运行；所有等待均可被 `shutdown`
 /// 打断并立即 drop 当前流（关闭 TCP/TLS）。结果为纯策略枚举，由 [`run_client_loop`] 决定退避/退出。
 async fn connect_and_run(
@@ -409,16 +468,30 @@ async fn connect_and_run(
         "认证成功"
     );
 
-    // 每条已认证连接随机选择 2h–6h 生存期；到期主动优雅关闭当前连接并按正常流程快速重连，
-    // 避免单条 TLS 连接寿命异常长形成稳定指纹。全局 shutdown 仍优先并返回 Shutdown。
+    // 每条已认证连接随机选择 2h–6h 生存期；到期后不立即断开，而是进入 draining：等待所有
+    // 在途请求完成并连续空闲 2s 后再优雅关闭、按正常流程快速重连，避免打断在途请求/SSE；
+    // 持续有流量时重连顺延到下一个空闲窗口。全局 shutdown 仍优先并立即退出 Shutdown。
     let lifetime = random_session_lifetime();
     info!(
         lifetime_secs = lifetime.as_secs(),
-        "本次连接生存期（到期后周期性重连）"
+        "本次连接生存期（到期后空闲窗口周期性重连）"
     );
     let conn_shutdown = shutdown.child_token();
+    let (activity_tx, activity_rx) = watch::channel(0usize);
     // run_client_connection 拥有 TLS 流并响应 shutdown；收到信号会清理内部任务并返回 Shutdown。
-    let mut run = Box::pin(run_client_connection(tls, auth_ok, conn_shutdown.clone()));
+    let mut run = Box::pin(run_client_connection_with_activity(
+        tls,
+        auth_ok,
+        conn_shutdown.clone(),
+        activity_tx,
+    ));
+    let idle_window = Duration::from_millis(PERIODIC_RECONNECT_IDLE_MIN_MILLIS);
+    let mut draining = Box::pin(wait_for_periodic_reconnect(
+        lifetime,
+        activity_rx,
+        idle_window,
+        &shutdown,
+    ));
     tokio::select! {
         biased;
         _ = shutdown.cancelled() => {
@@ -427,26 +500,38 @@ async fn connect_and_run(
             AttemptOutcome::Shutdown
         }
         result = &mut run => classify_run_error(result),
-        _ = tokio::time::sleep(lifetime) => {
+        idle_ready = &mut draining => {
             if shutdown.is_cancelled() {
                 conn_shutdown.cancel();
                 let _ = (&mut run).await;
                 return AttemptOutcome::Shutdown;
             }
-            info!(
-                lifetime_secs = lifetime.as_secs(),
-                "连接生存期到期，准备周期性重连"
-            );
-            conn_shutdown.cancel();
-            let _ = (&mut run).await;
-            if shutdown.is_cancelled() {
-                AttemptOutcome::Shutdown
+            if idle_ready {
+                info!(
+                    lifetime_secs = lifetime.as_secs(),
+                    "连接已空闲，执行周期性重连"
+                );
+                conn_shutdown.cancel();
+                let run_result = (&mut run).await;
+                if shutdown.is_cancelled() {
+                    AttemptOutcome::Shutdown
+                } else if matches!(run_result, ClientRunError::Shutdown) {
+                    AttemptOutcome::PeriodicReconnect {
+                        reason: format!(
+                            "连接生存期到期（{} 秒）且连接空闲，周期性重连",
+                            lifetime.as_secs()
+                        ),
+                    }
+                } else {
+                    classify_run_error(run_result)
+                }
             } else {
-                AttemptOutcome::PeriodicReconnect {
-                    reason: format!(
-                        "连接生存期到期（{} 秒），周期性重连",
-                        lifetime.as_secs()
-                    ),
+                // 活动通道关闭（隧道连接已结束）或 shutdown：按连接真实结果分类。
+                let run_result = (&mut run).await;
+                if shutdown.is_cancelled() {
+                    AttemptOutcome::Shutdown
+                } else {
+                    classify_run_error(run_result)
                 }
             }
         }
@@ -643,6 +728,102 @@ mod tests {
             min < max,
             "session lifetime must be randomized per connection"
         );
+    }
+
+    #[tokio::test]
+    async fn periodic_reconnect_waits_for_active_streams_then_idle_window() {
+        let (tx, rx) = watch::channel(1usize);
+        let shutdown = CancellationToken::new();
+        let task = tokio::spawn(async move {
+            wait_for_periodic_reconnect(
+                Duration::from_millis(10),
+                rx,
+                Duration::from_millis(80),
+                &shutdown,
+            )
+            .await
+        });
+        // 有在途流时到期也不返回。
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        assert!(!task.is_finished(), "must not reconnect with active stream");
+        tx.send(0).unwrap();
+        // 流结束但空闲窗口尚未满足。
+        tokio::time::sleep(Duration::from_millis(30)).await;
+        assert!(!task.is_finished(), "must wait for the idle window");
+        let ready = tokio::time::timeout(Duration::from_secs(2), task)
+            .await
+            .expect("idle window completes")
+            .expect("join");
+        assert!(ready, "idle window reached");
+    }
+
+    #[tokio::test]
+    async fn periodic_reconnect_new_stream_during_idle_window_restarts_wait() {
+        let (tx, rx) = watch::channel(0usize);
+        let shutdown = CancellationToken::new();
+        let task = tokio::spawn(async move {
+            wait_for_periodic_reconnect(
+                Duration::from_millis(10),
+                rx,
+                Duration::from_millis(100),
+                &shutdown,
+            )
+            .await
+        });
+        tokio::time::sleep(Duration::from_millis(40)).await;
+        tx.send(1).unwrap();
+        tokio::time::sleep(Duration::from_millis(30)).await;
+        assert!(!task.is_finished());
+        tx.send(0).unwrap();
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        assert!(
+            !task.is_finished(),
+            "idle timer must restart after a new stream"
+        );
+        let ready = tokio::time::timeout(Duration::from_secs(2), task)
+            .await
+            .expect("idle window completes")
+            .expect("join");
+        assert!(ready);
+    }
+
+    #[tokio::test]
+    async fn periodic_reconnect_immediate_when_already_idle() {
+        let (_tx, rx) = watch::channel(0usize);
+        let shutdown = CancellationToken::new();
+        let started = tokio::time::Instant::now();
+        let ready = wait_for_periodic_reconnect(
+            Duration::from_millis(10),
+            rx,
+            Duration::from_millis(20),
+            &shutdown,
+        )
+        .await;
+        assert!(ready);
+        assert!(started.elapsed() >= Duration::from_millis(20));
+    }
+
+    #[tokio::test]
+    async fn periodic_reconnect_shutdown_wins_immediately() {
+        let (_tx, rx) = watch::channel(1usize);
+        let shutdown = CancellationToken::new();
+        let cancel = shutdown.clone();
+        let task = tokio::spawn(async move {
+            wait_for_periodic_reconnect(
+                Duration::from_secs(3600),
+                rx,
+                Duration::from_secs(30),
+                &cancel,
+            )
+            .await
+        });
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        shutdown.cancel();
+        let ready = tokio::time::timeout(Duration::from_secs(1), task)
+            .await
+            .expect("shutdown interrupts promptly")
+            .expect("join");
+        assert!(!ready, "shutdown must abort periodic reconnect wait");
     }
 
     #[test]

@@ -55,7 +55,9 @@ pub mod server;
 mod types;
 pub mod zstd_stream;
 
-pub use client::{perform_client_handshake, run_client_connection};
+pub use client::{
+    perform_client_handshake, run_client_connection, run_client_connection_with_activity,
+};
 pub use error::{
     ClientHandshakeError, ClientRunError, TunnelReject, TunnelRequestError, TunnelStreamError,
 };

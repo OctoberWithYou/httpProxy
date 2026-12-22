@@ -36,7 +36,13 @@ use tracing::{debug, info, warn};
 use uuid::Uuid;
 
 use crate::headers;
-use crate::runtime::{AcquireError, InflightGuard, ProxyRuntime};
+use crate::runtime::{AcquireError, InflightGuard, ProxyRuntime, WaitClientOutcome};
+
+/// 无在线隧道客户端时，代理请求等待客户端接入/重连的短窗口。
+///
+/// 覆盖客户端周期重连、配置热更新断连重连、服务端重启后客户端退避重连等空窗；窗口耗尽仍无
+/// 可用客户端才返回 `503 NO_CLIENT_CONNECTED`。实例停止/accepting=false 会立即唤醒等待并失败。
+const NO_CLIENT_WAIT: Duration = Duration::from_secs(3);
 
 /// 响应体类型：`axum::body::Body` 擦除 `Full<Bytes>` 与 SSE 流，并直接实现 hyper 需要的
 /// `http_body::Body`（无需本 crate 直接依赖 `http-body`）。
@@ -581,15 +587,63 @@ where
     // 成功读取完整请求体（含 0 字节）后计入 requestBytes/size.request；413 不调用（计 0）。
     lifecycle.record_body_read(body.len() as u64);
 
-    // round-robin 选一个在线隧道；池空/全部关闭 → 503 NO_CLIENT_CONNECTED（不重试、不等待客户端）。
-    let Some(session) = runtime.pick_client() else {
-        let (response, bytes) = json_error(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "NO_CLIENT_CONNECTED",
-            "当前没有可用客户端连接",
-        );
-        lifecycle.fail(503, "no_client", bytes);
-        return response;
+    // round-robin 选一个在线隧道；池空/全部关闭时先等待一个短窗口（NO_CLIENT_WAIT）等待客户端
+    // 接入/重连，窗口耗尽仍无客户端才返回 503 NO_CLIENT_CONNECTED（不重试、不联系目标）。
+    // 等待发生在方法/读体校验之后，保持 405/413 与并发上限的原有优先级；等待期间释放并发
+    // 名额（不占用 maxConcurrentRequests），客户端接入后重新获取名额并正常派发；实例停止
+    // （accepting=false）会立即唤醒返回 503 SERVICE_UNAVAILABLE。
+    let session = match runtime.pick_client() {
+        Some(session) => session,
+        None => {
+            lifecycle.inflight.take();
+            match runtime.wait_for_client(NO_CLIENT_WAIT).await {
+                WaitClientOutcome::Client(session) => {
+                    match runtime.try_acquire(hot.max_concurrent_requests) {
+                        Ok(guard) => {
+                            lifecycle.inflight = Some(guard);
+                            session
+                        }
+                        Err(err) => {
+                            let (status, code, message, category) = match err {
+                                AcquireError::AtLimit => (
+                                    StatusCode::SERVICE_UNAVAILABLE,
+                                    "CONCURRENCY_LIMIT",
+                                    "并发请求数已达上限",
+                                    "limit.concurrent",
+                                ),
+                                AcquireError::NotAccepting => (
+                                    StatusCode::SERVICE_UNAVAILABLE,
+                                    "SERVICE_UNAVAILABLE",
+                                    "实例正在停止，暂不可用",
+                                    "service_unavailable",
+                                ),
+                            };
+                            let (response, bytes) = json_error(status, code, message);
+                            lifecycle.fail(status.as_u16(), category, bytes);
+                            return response;
+                        }
+                    }
+                }
+                WaitClientOutcome::Stopped => {
+                    let (response, bytes) = json_error(
+                        StatusCode::SERVICE_UNAVAILABLE,
+                        "SERVICE_UNAVAILABLE",
+                        "实例正在停止，暂不可用",
+                    );
+                    lifecycle.fail(503, "service_unavailable", bytes);
+                    return response;
+                }
+                WaitClientOutcome::TimedOut => {
+                    let (response, bytes) = json_error(
+                        StatusCode::SERVICE_UNAVAILABLE,
+                        "NO_CLIENT_CONNECTED",
+                        "当前没有可用客户端连接",
+                    );
+                    lifecycle.fail(503, "no_client", bytes);
+                    return response;
+                }
+            }
+        }
     };
     let outbound = OutboundRequest {
         method: parts.method.clone(),

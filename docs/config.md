@@ -322,7 +322,7 @@ DNS 失败、TCP 连接被拒/超时、TLS 握手网络错误、已认证后的�
 
 - 退避（秒）：`1, 2, 4, 8, 16, 30, 30, …`；收到 `SERVER_AUTH_OK` 后重置；退避等待可被退出信号打断立即退出 0。每次重连重新 TCP/TLS/`CLIENT_HELLO` 认证。
 - 目标连接复用：客户端到实例固定目标按 `(targetScheme, targetHost, targetPort, targetTlsInsecure)` 维护有界 HTTP/1.1 keep-alive 空闲连接池（每 key 最多 4 条、总上限 8 条、空闲 90s 过期）；顺序请求优先复用同一连接，并发请求各自使用连接；仅当响应完整正常读完（Content-Length/chunked 终止块/无体）、响应允许持久连接（HTTP/1.1 未带 `Connection: close` 或 HTTP/1.0 `keep-alive`）且连接未被关闭时回池；`Connection: close`、响应中途错误/取消/超时、SSE/流式响应一律关闭底层连接不复用；隧道连接结束/周期重连时清空并关闭池中空闲连接；仅当复用的空闲连接在请求尚未派发前不可用时改用新连接发送一次（不重试已发送请求）。HPX3 wire 不变。
-- 周期性重连：认证成功后为本次连接随机选择生存期 `uniform(2h, 6h)`（避免单条 TLS 长连接寿命过长形成固定指纹）；到期主动优雅关闭当前连接，短暂随机延迟 `[0, 2s]` 后按正常流程重连（不计失败、不进入退避序列；认证成功后重新随机下一次生存期并重置退避）。退出信号仍立即打断并退出 0。
+- 周期性重连（空闲窗口）：认证成功后为本次连接随机选择生存期 `uniform(2h, 6h)`（避免单条 TLS 长连接寿命过长形成固定指纹）；到期后进入 draining，等待所有在途请求完成且连接连续空闲 2s 后才主动优雅关闭当前连接，短暂随机延迟 `[0, 2s]` 后按正常流程重连（不计失败、不进入退避序列；认证成功后重新随机下一次生存期并重置退避）。draining 期间仍正常接收/处理新请求（不打断在途请求/SSE），持续有流量时重连顺延到下一个空闲窗口；退出信号仍立即打断并退出 0。
 - 日志：按行可读文本到 stdout（或 stderr），含 UTC 时间（毫秒）、级别、事件语义：连接中、TLS 握手完成、认证成功、令牌被拒、证书校验失败、断开原因、第 n 次退避重试、正常退出等。不打印请求体、`Authorization`/`Cookie`、完整令牌。
 - `--insecure` 启动时打印一次 warn 级别"已跳过服务端证书校验（不安全，仅用于测试）"；未使用时无该警告。
 - 信号：`Ctrl+C`（SIGINT）与 Unix SIGTERM → 取消连接/重试等待 → 退出码 0。
@@ -403,7 +403,7 @@ $env:HTTPPROXY_TUNNEL_TOKEN = '<43字符tunnelToken>'
 | 管理入口打不开 | 进程是否启动（退出码/日志）；`adminBind/adminPort` 是否被 CLI 覆盖；防火墙；是否用了 HTTPS；证书信任（自签） |
 | 登录 429 | `GET /api/bans` 看记录与 `bannedUntil`；按 §5.5 调整文件或等待；确认是否共享出口 IP |
 | 实例 start 409 `PORT_IN_USE` | `GET /api/instances/{id}` 的 `lastError`；端口是否被其他进程占用；IPv6 降级提示 |
-| 代理请求 503 `NO_CLIENT_CONNECTED` | 实例 `connectedClients`；客户端是否在运行/认证被拒（客户端退出码 2/3）；`--server-host/port/token`；证书信任 |
+| 代理请求 503 `NO_CLIENT_CONNECTED` | 实例 running 且当前无客户端时会先等待约 3s 重连窗口（客户端接入/重连即可成功）；仍失败时检查 `connectedClients`、客户端是否在运行/认证被拒（客户端退出码 2/3）、`--server-host/port/token`、证书信任 |
 | 代理 502/504 | 目标是否可达；`targetScheme/host/port`；`targetConnectTimeoutMs/targetResponseHeaderTimeoutMs`；目标 TLS 信任（`targetTlsInsecure`）；隧道客户端日志 |
 | 白名单 403 | 实例 `ipWhitelist` 是否包含来源 IP（注意代理/NAT 后真实来源 IP）；管理入口不受白名单影响 |
 | 隧道客户端无法连接 | 实例 `tunnelIpWhitelist` 是否包含客户端出口 IP（日志中搜索“隧道客户端 IP 不在白名单”可见被拒 `client_ip`）；为空时默认拒绝所有隧道客户端；管理入口与代理入口的 `ipWhitelist` 均不影响它 |

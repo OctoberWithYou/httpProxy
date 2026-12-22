@@ -40,7 +40,7 @@ use httpx_proto::{
     TargetOutcome as ProtoTargetOutcome, TargetResultMsg, WindowUpdate,
 };
 use tokio::io::{AsyncRead, AsyncWrite, WriteHalf};
-use tokio::sync::{mpsc, Notify};
+use tokio::sync::{mpsc, watch, Notify};
 use tokio_util::sync::CancellationToken;
 use tracing::debug;
 
@@ -141,6 +141,34 @@ pub async fn run_client_connection<S>(
 where
     S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
 {
+    run_client_connection_inner(stream, auth_ok, shutdown, None).await
+}
+
+/// 与 [`run_client_connection`] 相同，同时把当前活跃请求流数量发布到 `activity`（`watch` 通道）。
+///
+/// 调用方可用它感知“连接是否空闲”：插入 `REQUEST` 流时计数 +1，流结束/取消/出错移除时计数 -1；
+/// 仅用于客户端上层在空闲窗口执行周期性重连，不影响 HPX3 wire 协议。
+pub async fn run_client_connection_with_activity<S>(
+    stream: S,
+    auth_ok: ServerAuthOk,
+    shutdown: CancellationToken,
+    activity: watch::Sender<usize>,
+) -> ClientRunError
+where
+    S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
+{
+    run_client_connection_inner(stream, auth_ok, shutdown, Some(activity)).await
+}
+
+async fn run_client_connection_inner<S>(
+    stream: S,
+    auth_ok: ServerAuthOk,
+    shutdown: CancellationToken,
+    activity: Option<watch::Sender<usize>>,
+) -> ClientRunError
+where
+    S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
+{
     let forwarder = match TargetForwarder::from_auth_ok(&auth_ok) {
         Ok(forwarder) => Arc::new(forwarder),
         Err(err) => {
@@ -173,6 +201,7 @@ where
         max_chunk,
         last_rx: Mutex::new(Instant::now()),
         last_tx: Mutex::new(Instant::now()),
+        activity,
     });
 
     let writer_handle = tokio::spawn(client_writer_loop(
@@ -265,6 +294,8 @@ struct ClientShared {
     last_rx: Mutex<Instant>,
     /// 本端最近一次成功写出任意帧（数据/控制/心跳）的时刻，用于“空闲才发心跳”判定。
     last_tx: Mutex<Instant>,
+    /// 可选的活跃请求流数量观察通道（供客户端上层判断连接是否空闲以执行周期重连）。
+    activity: Option<watch::Sender<usize>>,
 }
 
 impl ClientShared {
@@ -285,6 +316,22 @@ impl ClientShared {
             stream.closed.store(true, Ordering::Release);
             stream.notify.notify_waiters();
         }
+    }
+
+    /// 发布当前活跃请求流数量（仅在值变化时通知；无观察通道时为空操作）。
+    fn publish_activity(&self) {
+        let Some(tx) = &self.activity else {
+            return;
+        };
+        let count = lock_mutex(&self.streams).len();
+        let _ = tx.send_if_modified(|current| {
+            if *current == count {
+                false
+            } else {
+                *current = count;
+                true
+            }
+        });
     }
 
     async fn send_frame(&self, frame: Frame) -> Result<(), WaitFailure> {
@@ -579,6 +626,7 @@ async fn handle_server_frame(
                         }
                         streams.insert(stream_id, stream);
                     }
+                    shared.publish_activity();
                     let shared_task = Arc::clone(shared);
                     let forwarder_task = Arc::clone(forwarder);
                     tokio::spawn(async move {
@@ -685,6 +733,7 @@ async fn handle_request(
         let mut streams = lock_mutex(&shared.streams);
         streams.remove(&stream_id);
     }
+    shared.publish_activity();
 }
 
 async fn run_request(
